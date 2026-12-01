@@ -2,6 +2,7 @@ import {
   CROP_SUITABILITY_ATLAS,
   detectAgroClimaticZone,
   evaluateCropSuitability,
+  type AgroClimaticZone,
   type CropAtlasEntry,
   type CropCategory,
   type CropSeason,
@@ -378,6 +379,7 @@ export interface DetectedSeasonInfo {
   isIndia: boolean;
   hemisphere: "Northern" | "Southern";
   systemLabel: string;
+  agroClimaticZone: AgroClimaticZone | null;
 }
 
 const NON_INDIA_HINTS = [
@@ -422,6 +424,7 @@ export function detectActiveSeason(
   const currentUtc = Date.UTC(year, month - 1, day);
   const hemisphere: "Northern" | "Southern" = lat >= 0 ? "Northern" : "Southern";
   const inIndia = isIndiaLocation(lat, lon, regionLabel);
+  const agroClimaticZone = inIndia ? detectAgroClimaticZone(lat, lon) : null;
 
   if (inIndia) {
     // Kharif: June 1 – October 31
@@ -442,6 +445,7 @@ export function detectActiveSeason(
         isIndia: true,
         hemisphere,
         systemLabel: "India Crop Calendar (Kharif · Monsoon)",
+        agroClimaticZone,
       };
     }
 
@@ -463,6 +467,7 @@ export function detectActiveSeason(
         isIndia: true,
         hemisphere,
         systemLabel: "India Crop Calendar (Zaid · Dry Summer)",
+        agroClimaticZone,
       };
     }
 
@@ -485,6 +490,7 @@ export function detectActiveSeason(
       isIndia: true,
       hemisphere,
       systemLabel: "India Crop Calendar (Rabi · Cool Winter)",
+      agroClimaticZone,
     };
   }
 
@@ -538,6 +544,7 @@ export function detectActiveSeason(
     isIndia: false,
     hemisphere,
     systemLabel: `${hemisphere} Hemisphere Meteorological Season`,
+    agroClimaticZone: null,
   };
 }
 

@@ -1,4 +1,14 @@
-import { Calendar, Clock, Sprout, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  Compass,
+  Crosshair,
+  Loader2,
+  MapPin,
+  Sprout,
+  CheckCircle2,
+  AlertTriangle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   CatalogCropEntry,
@@ -7,12 +17,16 @@ import type {
   DetectedSeasonInfo,
 } from "@/services/cropCareAndSeasonEngine";
 
+export type GpsLockMode = "map-fallback" | "gps-locked" | "lan-fallback" | "locating";
+
 interface SeasonIndicatorWidgetProps {
   season: DetectedSeasonInfo;
   crop: CatalogCropEntry;
   cycle: CropCycleStatus;
   alignment: CropSeasonAlignment;
   isTimeScrubbed: boolean;
+  gpsMode?: GpsLockMode;
+  onSyncGps?: () => void;
   onJumpToMyCrop?: () => void;
   className?: string;
 }
@@ -23,9 +37,13 @@ export function SeasonIndicatorWidget({
   cycle,
   alignment,
   isTimeScrubbed,
+  gpsMode = "map-fallback",
+  onSyncGps,
   onJumpToMyCrop,
   className,
 }: SeasonIndicatorWidgetProps) {
+  const zone = season.agroClimaticZone;
+
   return (
     <div
       data-testid="season-indicator-widget"
@@ -34,8 +52,8 @@ export function SeasonIndicatorWidget({
         className,
       )}
     >
-      {/* Left: Auto-detected Active Season */}
-      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
+      {/* Left: Auto-detected Season + 15-Zone Agro-Climatic Badge + GPS Sync */}
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
         <span
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold"
           style={{
@@ -62,9 +80,65 @@ export function SeasonIndicatorWidget({
           <Calendar className="size-3 text-[var(--text-muted)]" />
           <span>{season.daysRemaining}d remaining</span>
         </span>
+
+        {zone ? (
+          <span
+            data-testid="agro-zone-badge"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-primary)]"
+            title={`${zone.description} · States: ${zone.statesCovered.join(", ")} · Soil: ${zone.dominantSoil}`}
+          >
+            <MapPin className="size-3 shrink-0 text-[var(--accent)]" />
+            <span className="truncate font-semibold">
+              Zone {zone.zoneNumber} ({zone.code}) · {zone.name}
+            </span>
+          </span>
+        ) : (
+          <span
+            data-testid="agro-zone-badge"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+          >
+            <Compass className="size-3 shrink-0 text-[var(--accent)]" />
+            <span>{season.hemisphere} Hemisphere</span>
+          </span>
+        )}
+
+        {onSyncGps && (
+          <button
+            type="button"
+            data-testid="season-bar-gps-sync"
+            onClick={onSyncGps}
+            disabled={gpsMode === "locating"}
+            title={
+              gpsMode === "lan-fallback"
+                ? "LAN HTTP fallback active (using map coordinates). Click to retry geolocation."
+                : "Detect browser GPS coordinates and update Agro-Climatic Zone"
+            }
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer disabled:opacity-60"
+          >
+            {gpsMode === "locating" ? (
+              <Loader2 className="size-3 animate-spin text-[var(--accent)]" />
+            ) : (
+              <Crosshair
+                className="size-3"
+                style={{
+                  color: gpsMode === "gps-locked" ? "var(--status-ok)" : "var(--accent)",
+                }}
+              />
+            )}
+            <span>
+              {gpsMode === "locating"
+                ? "Detecting GPS…"
+                : gpsMode === "gps-locked"
+                  ? "GPS Live"
+                  : gpsMode === "lan-fallback"
+                    ? "Map Coords (LAN)"
+                    : "Sync GPS"}
+            </span>
+          </button>
+        )}
       </div>
 
-      {/* Right: Synced My Crop + In-Season / Off-Season Badge */}
+      {/* Right: Synced Crop + In-Season / Off-Season Badge */}
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <button
           type="button"
@@ -79,7 +153,7 @@ export function SeasonIndicatorWidget({
             {cycle.isEstimatedDay
               ? `~Day ${cycle.dayNumber}`
               : cycle.dayNumber === 0
-                ? `Pre-sow`
+                ? "Pre-sow"
                 : `Day ${cycle.dayNumber}`}
           </span>
         </button>

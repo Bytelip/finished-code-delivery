@@ -26,6 +26,7 @@ describe("App routing", () => {
       "/dashboard",
       "/console",
       "/reset-password",
+      "/crop/demo-crop-account",
     ];
 
     for (const path of routesToCheck) {

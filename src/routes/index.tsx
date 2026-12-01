@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Radio, Satellite, RefreshCw, UserCheck } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -23,7 +23,17 @@ import { HazardMatrixSlot } from "@/components/agro/HazardMatrixSlot";
 import { CropEngineSlot } from "@/components/agro/CropEngineSlot";
 import { FieldShiftCropAdvisor } from "@/components/agro/FieldShiftCropAdvisor";
 import { MyCropAndCarePanel } from "@/components/agro/MyCropAndCarePanel";
-import { SeasonIndicatorWidget } from "@/components/agro/SeasonIndicatorWidget";
+import { SeasonIndicatorWidget, type GpsLockMode } from "@/components/agro/SeasonIndicatorWidget";
+import { CropPickerModal } from "@/components/agro/CropPickerModal";
+import { CropAccountsStrip } from "@/components/agro/CropAccountsStrip";
+import {
+  CROP_ACCOUNTS_EVENT,
+  createCropAccount,
+  deleteCropAccount,
+  loadCropAccounts,
+  type CropAccount,
+} from "@/services/cropAccountsService";
+import { deleteAllPhotosForAccount } from "@/services/cropPhotoDb";
 import {
   LIVE_TIME_STEP_INDEX,
   TimePlayerPill,
@@ -64,6 +74,7 @@ import {
   consumePendingUrlCoords,
   getStoredLocation,
   getUrlCoords,
+  isInsecureLanContext,
   peekPendingUrlCoords,
   reverseGeocodeAndElevation,
   saveStoredLocation,
@@ -177,6 +188,7 @@ function AgroSpaceDashboard({
 
   const SSR_REFERENCE_MS = Date.UTC(2026, 11, 1, 12, 0, 0);
 
+  const navigate = useNavigate();
   const [lat, setLat] = useState(initialCoords.lat);
   const [lon, setLon] = useState(initialCoords.lon);
   const [borewellDepth, setBorewellDepth] = useState(60);
@@ -186,6 +198,9 @@ function AgroSpaceDashboard({
     plantingDate: "",
     growthStage: "Auto",
   });
+  const [cropAccounts, setCropAccounts] = useState<CropAccount[]>([]);
+  const [showCropPickerModal, setShowCropPickerModal] = useState(false);
+  const [gpsMode, setGpsMode] = useState<GpsLockMode>("map-fallback");
   const [timeStepIndex, setTimeStepIndex] = useState<number>(
     LIVE_TIME_STEP_INDEX >= 0 ? LIVE_TIME_STEP_INDEX : 4,
   );
@@ -434,13 +449,79 @@ function AgroSpaceDashboard({
     saveMyCropState(next);
   }, []);
 
-  // Hydrate persisted My Crop state + sync live system clock immediately on mount
+  // Hydrate persisted My Crop state & crop accounts + sync live clock + graceful GPS detection
   useEffect(() => {
     setMyCropState(loadMyCropState());
+    setCropAccounts(loadCropAccounts());
     setLiveClockTick(Date.now());
+
+    const syncAccounts = () => setCropAccounts(loadCropAccounts());
+    window.addEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
+
+    if (isInsecureLanContext()) {
+      setGpsMode("lan-fallback");
+    } else if (
+      !getUrlCoords() &&
+      !getStoredLocation() &&
+      typeof navigator !== "undefined" &&
+      "geolocation" in navigator
+    ) {
+      setGpsMode("locating");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const nextLat = Math.round(pos.coords.latitude * 10000) / 10000;
+          const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
+          setLat(nextLat);
+          setLon(nextLon);
+          saveStoredLocation(nextLat, nextLon);
+          setGpsMode("gps-locked");
+        },
+        () => {
+          setGpsMode("map-fallback");
+        },
+        { enableHighAccuracy: false, timeout: 4500, maximumAge: 300_000 },
+      );
+    }
+
     const id = window.setInterval(() => setLiveClockTick(Date.now()), 60_000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
+    };
   }, []);
+
+  const handleSyncGps = useCallback(() => {
+    if (isInsecureLanContext()) {
+      setGpsMode("lan-fallback");
+      toast.info(
+        `Browser geolocation requires HTTPS on LAN. Using selected map coordinates (${lat.toFixed(4)}°, ${lon.toFixed(4)}°).`,
+      );
+      return;
+    }
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      setGpsMode("map-fallback");
+      toast.info("Geolocation unavailable in this browser; using selected map coordinates.");
+      return;
+    }
+    setGpsMode("locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const nextLat = Math.round(pos.coords.latitude * 10000) / 10000;
+        const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
+        setLat(nextLat);
+        setLon(nextLon);
+        saveStoredLocation(nextLat, nextLon);
+        syncUrlCoords(nextLat, nextLon);
+        setGpsMode("gps-locked");
+        toast.success(`GPS coordinates locked (${nextLat}°, ${nextLon}°)`);
+      },
+      () => {
+        setGpsMode("map-fallback");
+        toast.info("Could not acquire GPS fix; keeping selected map coordinates.");
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60_000 },
+    );
+  }, [lat, lon]);
 
   // Timeline playback interval for TimePlayerPill
   useEffect(() => {
@@ -641,6 +722,8 @@ function AgroSpaceDashboard({
               cycle={myCropCycle}
               alignment={myCropAlignment}
               isTimeScrubbed={isTimeScrubbed}
+              gpsMode={gpsMode}
+              onSyncGps={handleSyncGps}
               onJumpToMyCrop={() => {
                 if (tab !== "overview" && tab !== "crop-atlas") {
                   setTab("overview");
@@ -671,6 +754,40 @@ function AgroSpaceDashboard({
               className="shrink-0 justify-end"
             />
           </div>
+
+          <CropAccountsStrip
+            accounts={cropAccounts}
+            detectedSeason={detectedSeason}
+            referenceDate={referenceDate}
+            onOpenPicker={() => setShowCropPickerModal(true)}
+            onOpenAccount={(accountId) =>
+              void navigate({ to: "/crop/$accountId", params: { accountId } })
+            }
+            onDeleteAccount={(accountId) => {
+              deleteCropAccount(accountId);
+              void deleteAllPhotosForAccount(accountId);
+              setCropAccounts(loadCropAccounts());
+              toast.info("Crop account removed.");
+            }}
+          />
+
+          <CropPickerModal
+            open={showCropPickerModal}
+            onOpenChange={setShowCropPickerModal}
+            telemetry={telemetry}
+            detectedSeason={detectedSeason}
+            onSelectCrop={(chosen) => {
+              const created = createCropAccount({
+                cropId: chosen.id,
+                lat,
+                lon,
+                regionLabel: telemetry.meta.regionLabel,
+              });
+              setCropAccounts(loadCropAccounts());
+              toast.success(`Created ${created.cropName} account`);
+              void navigate({ to: "/crop/$accountId", params: { accountId: created.id } });
+            }}
+          />
 
           <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,0.8fr)] xl:items-start">
             <GlobeContainer

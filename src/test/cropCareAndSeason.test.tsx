@@ -147,6 +147,7 @@ describe("Daily Maintenance & Safeguard Engine + Open-Meteo Forecast", () => {
         tempMeanC: 21.5,
         humidityMeanPct: 60,
         rainMm: 14,
+        windMaxKmh: 9,
         et0Mm: 3.5,
       },
       {
@@ -159,6 +160,7 @@ describe("Daily Maintenance & Safeguard Engine + Open-Meteo Forecast", () => {
         tempMeanC: 33,
         humidityMeanPct: 22,
         rainMm: 0,
+        windMaxKmh: 14,
         et0Mm: 7.4,
       },
       {
@@ -171,6 +173,7 @@ describe("Daily Maintenance & Safeguard Engine + Open-Meteo Forecast", () => {
         tempMeanC: 14,
         humidityMeanPct: 88,
         rainMm: 0,
+        windMaxKmh: 7,
         et0Mm: 2.2,
       },
     ];
@@ -226,6 +229,7 @@ describe("Daily Maintenance & Safeguard Engine + Open-Meteo Forecast", () => {
           temperature_2m_min: dates.map(() => 18.2),
           relative_humidity_2m_mean: dates.map(() => 64),
           precipitation_sum: dates.map((_, i) => (i === 1 ? 12 : 0)),
+          wind_speed_10m_max: dates.map(() => 11.5),
           et0_fao_evapotranspiration: dates.map(() => 4.2),
         },
       }),
@@ -240,6 +244,7 @@ describe("Daily Maintenance & Safeguard Engine + Open-Meteo Forecast", () => {
     expect(liveRes.days).toHaveLength(8);
     expect(liveRes.days[0]?.isToday).toBe(true);
     expect(liveRes.days[1]?.rainMm).toBe(12);
+    expect(liveRes.days[0]?.windMaxKmh).toBe(11.5);
 
     // Clear storage and simulate network failure -> deterministic NASA POWER baseline fallback
     window.localStorage.clear();

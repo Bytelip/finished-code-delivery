@@ -10,6 +10,7 @@ export interface DailyMeteorologyPoint {
   tempMeanC: number;
   humidityMeanPct: number;
   rainMm: number;
+  windMaxKmh: number;
   et0Mm: number;
 }
 
@@ -23,7 +24,7 @@ export interface DailyMeteorologyResponse {
   timezone: string;
 }
 
-const STORAGE_KEY = "agrospace_openmeteo_daily_v1";
+const STORAGE_KEY = "agrospace_openmeteo_daily_v2";
 const MEMORY_CACHE_TTL_MS = 10 * 60 * 1000;
 const STORAGE_CACHE_TTL_MS = 60 * 60 * 1000;
 const MAX_STORED_ENTRIES = 10;
@@ -160,6 +161,7 @@ export function buildBaselineDailyForecast(
     const iso = toLocalIsoDate(dt);
     const r1 = seedHash(lat, lon, i, refIso);
     const r2 = seedHash(lat, lon, i + 17, refIso);
+    const r3 = seedHash(lat, lon, i + 31, refIso);
 
     const diurnalAmp = clamp(9.5 - avgPowerRh * 0.04, 4.5, 13.5);
     const wave = Math.sin((i + 1) * 0.9 + r1 * 2.2) * 2.1;
@@ -174,6 +176,7 @@ export function buildBaselineDailyForecast(
         : rainChance > 0.56
           ? round1(clamp(avgPowerRain * (0.4 + r2 * 1.2), 0.2, 6.5))
           : 0;
+    const windMaxKmh = round1(clamp(6.5 + r3 * 14 + (rainMm > 5 ? 6 : 0), 4, 34));
     const et0Mm = round1(
       clamp(avgPowerEt0 + (tempMax - avgPowerTemp) * 0.14 - rainMm * 0.06, 1.2, 9.5),
     );
@@ -189,6 +192,7 @@ export function buildBaselineDailyForecast(
       tempMeanC: tempMean,
       humidityMeanPct: humidity,
       rainMm,
+      windMaxKmh,
       et0Mm,
     });
   }
@@ -238,7 +242,6 @@ function realignDaysToReferenceDate(
   const refIso = toLocalIsoDate(referenceDate);
   const matchIdx = days.findIndex((d) => d.date === refIso);
   if (matchIdx === -1) {
-    // Scrubbed date is outside live 8-day window; let caller build calibrated baseline
     const firstDate = days[0]?.date;
     const lastDate = days[days.length - 1]?.date;
     if (!firstDate || !lastDate) return null;
@@ -266,6 +269,7 @@ function realignDaysToReferenceDate(
     const labels = formatDayLabels(pt.date, refIso);
     return {
       ...pt,
+      windMaxKmh: typeof pt.windMaxKmh === "number" ? pt.windMaxKmh : 10,
       dayLabel: labels.dayLabel,
       shortDay: labels.shortDay,
       isToday: labels.isToday,
@@ -281,13 +285,14 @@ interface OpenMeteoDailyRaw {
     temperature_2m_min?: (number | null)[];
     relative_humidity_2m_mean?: (number | null)[];
     precipitation_sum?: (number | null)[];
+    wind_speed_10m_max?: (number | null)[];
     et0_fao_evapotranspiration?: (number | null)[];
   };
 }
 
 /**
- * Queries keyless Open-Meteo 7-day daily forecast (Today + 7 days = 8 points) with
- * localStorage caching and deterministic NASA POWER baseline fallback when offline.
+ * Queries keyless Open-Meteo 7-day daily forecast (Today + 7 days = 8 points) including wind_speed_10m_max,
+ * with localStorage caching and deterministic NASA POWER baseline fallback when offline.
  */
 export async function fetchDailyCropForecast(
   lat: number,
@@ -304,7 +309,6 @@ export async function fetchDailyCropForecast(
   const liveTodayIso = toLocalIsoDate(new Date());
   const key = coordKey(lat, lon);
 
-  // If user scrubbed time scrubber more than 1 day away from real-world today, check if cached/live covers it
   const cached = readStoredForecast(key);
   const isFreshMem = cached && Date.now() - cached.cachedAt < MEMORY_CACHE_TTL_MS;
   if (isFreshMem && cached) {
@@ -325,7 +329,6 @@ export async function fetchDailyCropForecast(
     };
   }
 
-  // Only skip live fetch when scrubbed far outside real-world forecast window (+/- 6 days)
   const refTime = parseIsoDateLocal(refIso).getTime();
   const liveTime = parseIsoDateLocal(liveTodayIso).getTime();
   const diffDays = Math.round((refTime - liveTime) / 86_400_000);
@@ -349,7 +352,7 @@ export async function fetchDailyCropForecast(
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat.toFixed(4))}` +
       `&longitude=${encodeURIComponent(lon.toFixed(4))}` +
-      "&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_sum,et0_fao_evapotranspiration" +
+      "&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_sum,wind_speed_10m_max,et0_fao_evapotranspiration" +
       "&timezone=auto&forecast_days=8";
 
     const response = await fetch(url, { signal: timeoutController.signal });
@@ -368,6 +371,7 @@ export async function fetchDailyCropForecast(
       const rawMin = json.daily?.temperature_2m_min?.[idx];
       const rawRh = json.daily?.relative_humidity_2m_mean?.[idx];
       const rawRain = json.daily?.precipitation_sum?.[idx];
+      const rawWind = json.daily?.wind_speed_10m_max?.[idx];
       const rawEt0 = json.daily?.et0_fao_evapotranspiration?.[idx];
 
       const tempMaxC =
@@ -383,6 +387,10 @@ export async function fetchDailyCropForecast(
         typeof rawRain === "number" && Number.isFinite(rawRain)
           ? round1(Math.max(0, rawRain))
           : basePt.rainMm;
+      const windMaxKmh =
+        typeof rawWind === "number" && Number.isFinite(rawWind)
+          ? round1(Math.max(0, rawWind))
+          : basePt.windMaxKmh;
       const et0Mm =
         typeof rawEt0 === "number" && Number.isFinite(rawEt0)
           ? round1(clamp(rawEt0, 0.5, 12))
@@ -399,6 +407,7 @@ export async function fetchDailyCropForecast(
         tempMeanC,
         humidityMeanPct,
         rainMm,
+        windMaxKmh,
         et0Mm,
       };
     });
