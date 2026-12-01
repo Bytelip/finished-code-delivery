@@ -189,8 +189,7 @@ html.light {
   --secondary: rgba(15, 23, 42, 0.06);
   --muted: rgba(15, 23, 42, 0.06);
   --destructive-foreground: #ffffff;
-  --shadow-hud:
-    0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 30px -12px rgba(15, 23, 42, 0.14);
+  --shadow-hud: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 30px -12px rgba(15, 23, 42, 0.14);
   --shadow-hud-glow: 0 0 0 1px var(--border-subtle), 0 12px 28px -8px var(--accent-glow);
   --bg-ambient-gradient: radial-gradient(
     circle at 50% 0%,
@@ -446,42 +445,109 @@ html.light .hud-leaflet-popup .leaflet-popup-tip {
   border-color: var(--border-subtle) !important;
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], .hud-card)
+html.light
+  :is(header, nav, aside, main, section, footer, [role="dialog"], .hud-card)
   :not(#globe-container):not(#globe-container *) {
   --tw-ring-color: var(--accent);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   :is(.text-cyan-300, .text-cyan-200, .text-cyan-100, .text-sky-300, .text-sky-200) {
   color: var(--accent);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   :is(.text-emerald-400, .text-emerald-300) {
   color: var(--status-ok);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   :is(.text-amber-400, .text-amber-300) {
   color: var(--status-warn);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   .text-rose-400 {
   color: var(--status-danger);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   :is(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/\[0\.08\]) {
   border-color: var(--border-subtle);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
   :is(
     [class*="bg-[#0"],
@@ -494,9 +560,28 @@ html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data
   color: var(--text-primary);
 }
 
-html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data-radix-popper-content-wrapper], .hud-card)
+html.light
+  :is(
+    header,
+    nav,
+    aside,
+    main,
+    section,
+    footer,
+    [role="dialog"],
+    [data-radix-popper-content-wrapper],
+    .hud-card
+  )
   :not(#globe-container):not(#globe-container *)
-  :is(.bg-white\/10, .bg-white\/5, .bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-black\/30, .bg-black\/40) {
+  :is(
+    .bg-white\/10,
+    .bg-white\/5,
+    .bg-white\/\[0\.02\],
+    .bg-white\/\[0\.03\],
+    .bg-white\/\[0\.04\],
+    .bg-black\/30,
+    .bg-black\/40
+  ) {
   background-color: rgba(15, 23, 42, 0.06);
 }
 
@@ -1030,19 +1115,10 @@ html.light :is(header, nav, aside, main, section, footer, [role="dialog"], [data
   }
 }
 
-.antigravity-float-1 {
-  animation: antigravityFloat 6.5s ease-in-out infinite;
-  animation-delay: 0s;
-}
-
-.antigravity-float-2 {
-  animation: antigravityFloat 7.5s ease-in-out infinite;
-  animation-delay: 1.2s;
-}
-
+.antigravity-float-1,
+.antigravity-float-2,
 .antigravity-float-3 {
-  animation: antigravityFloat 8.5s ease-in-out infinite;
-  animation-delay: 2.4s;
+  animation: none;
 }
 
 /* Holographic Spacecraft Glass Surfaces */

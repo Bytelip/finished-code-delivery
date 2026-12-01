@@ -1,4 +1,3 @@
-import React from "react";
 import {
   type ZoomEarthLayerId,
   type SubLayerId,
@@ -23,7 +22,6 @@ export function DynamicColorScaleBar({
   const meta = ZOOM_EARTH_LAYERS_META[activeLayer] || ZOOM_EARTH_LAYERS_META["satellite"]!;
   const scale = meta.colorScale;
 
-  // Custom adjustments for Wet-Bulb or Specific Sublayers
   const isWetBulb = activeLayer === "humidity" && activeSubLayer === "hum_wetbulb";
   const stops = isWetBulb
     ? [
@@ -46,28 +44,28 @@ export function DynamicColorScaleBar({
     <div
       data-hud-overlay="dynamic-color-scale"
       className={cn(
-        "pointer-events-auto rounded-xl bg-[#181C24]/85 backdrop-blur-xl border border-white/12 shadow-[0_4px_24px_rgba(0,0,0,0.5)] px-3 py-1.5 text-foreground select-none transition-all duration-200",
+        "pointer-events-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-2 text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl select-none transition-all duration-200",
         className,
       )}
     >
       {/* Title & Unit Header */}
-      <div className="flex items-center justify-between text-xs font-mono mb-1 text-foreground">
-        <span className="font-semibold text-foreground flex items-center gap-1">
+      <div className="mb-1 flex items-center justify-between gap-2 font-mono text-xs">
+        <span className="flex items-center gap-1 font-semibold text-[var(--text-primary)]">
           <span>{meta.emoji}</span>
           <span>{isWetBulb ? "Wet-Bulb Heat Stress" : scale.title}</span>
         </span>
-        <span className="text-cyan-300 font-bold bg-white/10 px-1.5 py-0.2 rounded-md border border-white/10">
+        <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
           {unit}
         </span>
       </div>
 
       {/* Gradient Bar */}
-      <div className="relative w-44 sm:w-52 h-2.5 rounded-full overflow-hidden border border-white/20 shadow-inner">
-        <div className="w-full h-full" style={{ background: gradient }} />
+      <div className="relative h-2.5 w-44 sm:w-52 overflow-hidden rounded-full border border-[var(--border-subtle)]">
+        <div className="h-full w-full" style={{ background: gradient }} />
       </div>
 
       {/* Stop Labels */}
-      <div className="flex justify-between w-44 sm:w-52 mt-1 text-xs font-mono text-muted-foreground px-0.5">
+      <div className="mt-1 flex w-44 sm:w-52 justify-between px-0.5 font-mono text-[11px] text-[var(--text-muted)]">
         {stops.map((stop, idx) => (
           <span
             key={idx}
@@ -81,11 +79,11 @@ export function DynamicColorScaleBar({
         ))}
       </div>
 
-      {/* Optional Hover / Reticle Live Telemetry Tag */}
+      {/* Optional Hover / Live Value Tag */}
       {hoverValue !== undefined && hoverValue !== null && (
-        <div className="mt-1 pt-1 border-t border-white/10 flex items-center justify-between text-xs font-mono text-cyan-300">
-          <span>{<LocalizedText text={"Target Field:"} />}</span>
-          <span className="font-bold text-foreground bg-cyan-500/20 px-1 rounded-md border border-cyan-400/30">
+        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+          <LocalizedText text="Live reading:" />
+          <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-bold text-[var(--accent)] tabular-nums">
             {hoverValue} {unit}
           </span>
         </div>

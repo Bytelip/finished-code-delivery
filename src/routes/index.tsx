@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, Radio, Satellite, RefreshCw, UserCheck } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { DashboardSidebar, TABS } from "@/components/agro/DashboardSidebar";
 import { CommandBar } from "@/components/agro/CommandBar";
@@ -59,7 +59,6 @@ import {
 } from "@/services/openMeteoDailyService";
 import { GranuleInspector } from "@/components/agro/GranuleInspector";
 import { PlantPillarList } from "@/components/agro/PlantPillarList";
-import { SeverityChip } from "@/components/agro/hud";
 import { generateTelemetry } from "@/services/mockNasaTelemetry";
 import { fetchLiveTelemetry, type LiveApiStatus } from "@/services/nasaLiveApiService";
 import { AgroDecisionCard } from "@/components/agro/AgroDecisionCard";
@@ -67,7 +66,6 @@ import { NasaMissionBriefModal } from "@/components/NasaMissionBriefModal";
 import { FarmerAdvisoryModal } from "@/components/HazardAlertCenter";
 import { GuidedTourOverlay, TOUR_STORAGE_KEY } from "@/components/tutorial/GuidedTourOverlay";
 import { VibeCosmicBackground } from "@/components/ui/VibeCosmicBackground";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import {
   clampCoords,
   computeKoppenClimateZone,
@@ -805,17 +803,15 @@ function AgroSpaceDashboard({
 
             <div className="grid min-w-0 content-start gap-3 xl:max-h-[min(820px,calc(100dvh-8rem))] xl:overflow-y-auto xl:pr-1 no-scrollbar">
               {tab === "atmosphere" && (
-                <SpotlightCard className="min-w-0 border-[var(--border-subtle)] bg-[var(--bg-glass)] p-0 backdrop-blur-md">
-                  <ForecastAtmospherePanel
-                    coordinates={{ lat, lon }}
-                    activeLayer={mapBasemap as ZoomEarthLayerId}
-                    onLayerChange={(layer) => setMapBasemap(layer as BasemapStyle)}
-                  />
-                </SpotlightCard>
+                <ForecastAtmospherePanel
+                  coordinates={{ lat, lon }}
+                  activeLayer={mapBasemap as ZoomEarthLayerId}
+                  onLayerChange={(layer) => setMapBasemap(layer as BasemapStyle)}
+                />
               )}
 
               {/* AI Agronomic & Climate Decision Card */}
-              <div className="antigravity-float-3 min-w-0" data-tour="crop-decision-engine">
+              <div className="min-w-0" data-tour="crop-decision-engine">
                 <AgroDecisionCard
                   telemetry={telemetry}
                   onExportReport={() => setShowAdvisoryReportModal(true)}
@@ -825,7 +821,7 @@ function AgroSpaceDashboard({
           </div>
 
           {tab === "overview" && (
-            <>
+            <div className="space-y-4">
               <MyCropAndCarePanel
                 telemetry={telemetry}
                 cropState={myCropState}
@@ -837,53 +833,21 @@ function AgroSpaceDashboard({
                 forecastLoading={dailyForecastLoading}
                 onRefreshForecast={() => setForecastRetryTick((n) => n + 1)}
               />
-              <div className="grid min-w-0 gap-4 md:grid-cols-2">
-                <div className="antigravity-float-2">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <PowerChart data={telemetry.power} />
-                  </SpotlightCard>
-                </div>
-                <div className="antigravity-float-3">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <SoilMoistureChart
-                      data={telemetry.soil}
-                      depth={telemetry.input.borewellDepth}
-                    />
-                  </SpotlightCard>
-                </div>
-                <div className="antigravity-float-1">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <PlantHealthRadar health={telemetry.plantHealth} />
-                  </SpotlightCard>
-                </div>
-                <div className="antigravity-float-2">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <WaterBudgetChart data={telemetry.waterBudget} crop={telemetry.crop.crop} />
-                  </SpotlightCard>
-                </div>
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
+                <PowerChart data={telemetry.power} />
+                <SoilMoistureChart data={telemetry.soil} depth={telemetry.input.borewellDepth} />
+                <PlantHealthRadar health={telemetry.plantHealth} />
+                <WaterBudgetChart data={telemetry.waterBudget} crop={telemetry.crop.crop} />
               </div>
-              <div className="grid min-w-0 gap-4 md:grid-cols-2">
-                <div className="antigravity-float-3">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <HazardMatrixSlot
-                      hazards={telemetry.hazards}
-                      telemetry={telemetry}
-                      variant="summary"
-                    />
-                  </SpotlightCard>
-                </div>
-                <div className="antigravity-float-1">
-                  <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                    <CropEngineSlot crop={telemetry.crop} />
-                  </SpotlightCard>
-                </div>
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
+                <HazardMatrixSlot
+                  hazards={telemetry.hazards}
+                  telemetry={telemetry}
+                  variant="summary"
+                />
+                <CropEngineSlot crop={telemetry.crop} />
               </div>
-              <div className="antigravity-float-2">
-                <SpotlightCard className="p-0 border-white/10 bg-transparent">
-                  <FieldShiftCropAdvisor telemetry={telemetry} />
-                </SpotlightCard>
-              </div>
-            </>
+            </div>
           )}
 
           {tab === "crop-atlas" && (
@@ -899,17 +863,15 @@ function AgroSpaceDashboard({
                 forecastLoading={dailyForecastLoading}
                 onRefreshForecast={() => setForecastRetryTick((n) => n + 1)}
               />
-              <div className="antigravity-float-1">
-                <FieldShiftCropAdvisor telemetry={telemetry} />
-              </div>
+              <FieldShiftCropAdvisor telemetry={telemetry} />
             </div>
           )}
 
           {tab === "plant-health" && (
-            <div className="grid min-w-0 gap-4 md:grid-cols-2">
+            <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
               <PlantHealthRadar health={telemetry.plantHealth} tall />
               <PlantPillarList health={telemetry.plantHealth} />
-              <div className="lg:col-span-2">
+              <div className="md:col-span-2">
                 <PowerChart data={telemetry.power} />
               </div>
             </div>
@@ -917,16 +879,14 @@ function AgroSpaceDashboard({
 
           {tab === "groundwater" && (
             <div className="space-y-4">
-              <div className="grid min-w-0 gap-4 md:grid-cols-2">
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
                 <SoilMoistureChart data={telemetry.soil} depth={telemetry.input.borewellDepth} />
                 <WaterBudgetChart data={telemetry.waterBudget} crop={telemetry.crop.crop} />
-                <div className="lg:col-span-2">
+                <div className="md:col-span-2">
                   <CropEngineSlot crop={telemetry.crop} />
                 </div>
               </div>
-              <div className="antigravity-float-2">
-                <FieldShiftCropAdvisor telemetry={telemetry} />
-              </div>
+              <FieldShiftCropAdvisor telemetry={telemetry} />
             </div>
           )}
 
@@ -936,74 +896,57 @@ function AgroSpaceDashboard({
 
           {tab === "granules" && <GranuleInspector telemetry={telemetry} />}
 
-          {/* Live Telemetry Bottom Mission Tape */}
-          <div className="w-full rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] backdrop-blur-md p-3 flex flex-wrap items-center justify-between gap-3 text-[var(--text-muted)] font-mono text-xs mt-6 shadow-[var(--shadow-hud)]">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-[var(--accent)] font-bold uppercase tracking-wider">
-                {<LocalizedText text={"TELEMETRY STREAM:"} />}
+          {/* Clean Unified Footer & Live Telemetry Feed Status */}
+          <footer className="mt-4 flex w-full flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-4 font-mono text-xs text-[var(--text-muted)] shadow-[var(--shadow-hud)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-semibold text-[var(--text-primary)]">AgroSpace Nexus</span>
+              <span>·</span>
+              <span>NASA POWER · Open-Meteo 7D · NASA GIBS</span>
+              <span className="hidden sm:inline">·</span>
+              <span className="flex items-center gap-1.5">
+                {isLoadingLive ? (
+                  <>
+                    <RefreshCw className="size-3.5 animate-spin text-[var(--accent)]" />
+                    <span className="font-semibold text-[var(--accent)]">
+                      <LocalizedText text="Syncing Live Telemetry…" />
+                    </span>
+                  </>
+                ) : liveFetchError || (liveStatus?.failedFeeds?.length ?? 0) > 0 ? (
+                  <>
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: "var(--status-warn)" }}
+                    />
+                    <span className="font-semibold text-[var(--status-warn)]">
+                      {liveFetchError ? (
+                        <LocalizedText text="Fallback baseline active" />
+                      ) : (
+                        <LocalizedText
+                          text={`Partial feed (${liveStatus?.failedFeeds.length} fallback)`}
+                        />
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLiveRetryTick((n) => n + 1)}
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="size-3" />
+                      <LocalizedText text="Retry" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: "var(--status-ok)" }}
+                    />
+                    <span className="font-semibold text-[var(--status-ok)]">
+                      <LocalizedText text="Live feeds active" />
+                    </span>
+                  </>
+                )}
               </span>
-              <span className="text-[var(--text-primary)]">
-                {<LocalizedText text={"SENTINEL-1 C-SAR PASS: 41.2° INCLINATION"} />}
-              </span>
-              <span className="hidden md:inline text-[var(--text-muted)]">•</span>
-              <span className="hidden md:inline text-[var(--text-primary)]">
-                {
-                  <LocalizedText
-                    text={"LANDSAT-9 OLI-2 / TIRS-2 THERMAL CALIBRATION: NOMINAL [0.03K DELTA]"}
-                  />
-                }
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {isLoadingLive ? (
-                <>
-                  <RefreshCw className="size-3.5 animate-spin text-[var(--accent)]" />
-                  <span className="text-[var(--accent)] font-semibold">
-                    {<LocalizedText text={"Syncing NASA Telemetry…"} />}
-                  </span>
-                </>
-              ) : liveFetchError || (liveStatus?.failedFeeds?.length ?? 0) > 0 ? (
-                <>
-                  <span className="size-2 rounded-full bg-[var(--status-warn)]" />
-                  <span className="text-[var(--status-warn)] font-semibold">
-                    {liveFetchError ? (
-                      <LocalizedText text={"Live feed unavailable · fallback active"} />
-                    ) : (
-                      <LocalizedText
-                        text={`Partial feed (${liveStatus?.failedFeeds.length} fallback)`}
-                      />
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setLiveRetryTick((n) => n + 1)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-black/10 dark:bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className="size-3" />
-                    <LocalizedText text="Retry" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="size-2 rounded-full bg-[var(--status-ok)] animate-pulse" />
-                  <span className="text-[var(--text-primary)] font-semibold">
-                    {<LocalizedText text={"NASA-LANCE AG-INTEL READY"} />}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Observatory Mission Footer */}
-          <footer className="w-full rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] backdrop-blur-xl p-4 mt-3 flex flex-col md:flex-row items-center justify-between gap-3 text-[var(--text-muted)] font-mono text-xs shadow-[var(--shadow-hud)]">
-            <div>
-              {
-                <LocalizedText
-                  text={
-                    "AGROSPACE NEXUS • NASA EARTH OBSERVATION MISSION SYSTEM • EO-OPS-CORE-V4.9"
-                  }
-                />
-              }
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <button
@@ -1011,25 +954,22 @@ function AgroSpaceDashboard({
                 onClick={() => setTab("overview")}
                 className="hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                {<LocalizedText text={"GLOBAL OBSERVATORY"} />}
+                <LocalizedText text="Overview" />
               </button>
               <button
                 type="button"
                 onClick={() => setTab("crop-atlas")}
                 className="hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                {<LocalizedText text={"CROP SHIFT"} />}
+                <LocalizedText text="Crop Atlas" />
               </button>
               <button
                 type="button"
                 onClick={() => setShowMissionBriefModal(true)}
                 className="hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                {<LocalizedText text={"MISSION BRIEF"} />}
+                <LocalizedText text="Data Guide" />
               </button>
-              <span className="text-[var(--status-ok)] font-semibold">
-                {<LocalizedText text={"• ALL ORBITAL FEEDS NOMINAL"} />}
-              </span>
             </div>
           </footer>
         </div>

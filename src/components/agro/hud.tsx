@@ -21,23 +21,23 @@ export function HudCard({
   return (
     <div
       className={cn(
-        "hud-card min-w-0 overflow-hidden p-3 sm:p-4.5 transition-all duration-200",
+        "hud-card flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl transition-all duration-200",
         className,
       )}
     >
-      <header className="mb-3.5 flex items-start justify-between gap-3 border-b border-border/40 pb-2.5">
+      <header className="mb-3.5 flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
         <div className="flex min-w-0 items-start gap-2.5">
           {icon && (
-            <div className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border border-cyan/40 bg-cyan/10 text-cyan-300 shadow-[0_0_10px_rgba(0,240,255,0.25)] [&_svg]:size-3.5">
+            <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)] [&_svg]:size-4">
               {icon}
             </div>
           )}
           <div className="min-w-0">
-            <h3 className="truncate font-sans text-sm font-semibold tracking-tight text-foreground">
+            <h3 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-[var(--text-primary)]">
               <LocalizedText text={title} />
             </h3>
             {subtitle && (
-              <p className="mt-0.5 truncate font-mono text-xs tracking-wider text-muted-foreground normal-case">
+              <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
                 <LocalizedText text={subtitle} />
               </p>
             )}
@@ -45,7 +45,7 @@ export function HudCard({
         </div>
         {right && <div className="shrink-0">{right}</div>}
       </header>
-      {children}
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -128,19 +128,19 @@ export function Readout({
       : value;
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-md border border-border/30 bg-background/30 p-2 backdrop-blur-sm">
-      <div className="hud-label truncate text-[11px] sm:text-xs text-muted-foreground">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+      <div className="hud-label truncate text-[11px] sm:text-xs text-[var(--text-muted)]">
         <LocalizedText text={label} />
       </div>
       <div
         className={cn(
-          "mt-1 font-mono text-base sm:text-lg font-semibold leading-tight tabular-nums break-words",
+          "mt-1 font-mono text-base sm:text-lg font-semibold leading-tight tabular-nums break-words text-[var(--text-primary)]",
           tone,
         )}
       >
         {formattedValue}
         {unit && (
-          <span className="ml-1 text-[11px] sm:text-xs font-normal text-muted-foreground">
+          <span className="ml-1 text-[11px] sm:text-xs font-normal text-[var(--text-muted)]">
             <LocalizedText text={unit} />
           </span>
         )}

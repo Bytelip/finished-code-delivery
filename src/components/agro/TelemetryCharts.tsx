@@ -88,7 +88,6 @@ export function PowerChart({ data }: { data: AgroTelemetry["power"] }) {
       title="NASA POWER · 30-Day Energy & Water"
       subtitle="PAR · VPD · EVPTRNS vs PRECTOTCORR"
       icon={<CloudSun />}
-      className="border-cyan/35 shadow-[0_0_25px_rgba(0,0,0,0.5)]"
     >
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
@@ -151,14 +150,13 @@ export function SoilMoistureChart({ data, depth }: { data: AgroTelemetry["soil"]
       title="Multi-Depth Soil Moisture"
       subtitle="SMAP L4 · % saturation profile"
       icon={<Droplets />}
-      className="border-cyan/35 shadow-[0_0_25px_rgba(0,0,0,0.5)]"
       right={
-        <div className="rounded-md border border-cyan/30 bg-cyan/10 px-2 py-1 text-right font-mono text-xs leading-tight shadow-[0_0_8px_rgba(0,240,255,0.2)]">
-          <div className="font-bold text-cyan-300">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-right font-mono text-xs leading-tight">
+          <div className="font-bold text-[var(--accent)]">
             {<LocalizedText text={"BOREWELL "} />}
             {depth} {<LocalizedText text={" m"} />}
           </div>
-          <div className="text-muted-foreground">
+          <div className="text-[var(--text-muted)]">
             {<LocalizedText text={"aquifer reach "} />}
             {access}%
           </div>
@@ -245,11 +243,13 @@ export function PlantHealthRadar({
       title="6-Pillar Plant Health Radar"
       subtitle="NASA VIIRS · MODIS · ECOSTRESS Telemetry"
       icon={<Leaf />}
-      className="border-cyan/35 shadow-[0_0_25px_rgba(0,0,0,0.5)]"
       right={
-        <div className="font-mono text-lg sm:text-2xl md:text-3xl font-extrabold tabular-nums text-emerald-400 drop-shadow-[0_0_8px_#00ff9d]">
+        <div
+          className="font-mono text-lg sm:text-2xl font-extrabold tabular-nums"
+          style={{ color: "var(--status-ok)" }}
+        >
           {Math.round(health.overall)}
-          <span className="text-xs font-normal text-muted-foreground">/100</span>
+          <span className="text-xs font-normal text-[var(--text-muted)]">/100</span>
         </div>
       }
     >
@@ -291,7 +291,6 @@ export function WaterBudgetChart({
       title="Seasonal Water Budget"
       subtitle={`${crop} · ETc crop demand vs available reserve (mm)`}
       icon={<Sprout />}
-      className="border-cyan/35 shadow-[0_0_25px_rgba(0,0,0,0.5)]"
     >
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
