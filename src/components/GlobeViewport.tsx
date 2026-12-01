@@ -358,12 +358,28 @@ function renderSeismic3DMarker(metricText = "USGS EPICENTER • M4.6"): string {
   `;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function renderFarmReticle3DMarker(
   layerName: string,
   value: string | number,
   unit: string,
   regionLabel: string,
+  cropSummary?: string,
 ): string {
+  const safeRegion = escapeHtml(regionLabel || "Target Field");
+  const safeLayer = escapeHtml(String(layerName));
+  const safeValue = escapeHtml(String(value));
+  const safeUnit = escapeHtml(String(unit));
+  const safeCrop = cropSummary
+    ? `<span style="color:#34D399; margin-left:4px;">· ${escapeHtml(cropSummary)}</span>`
+    : "";
   return `
     <div class="group relative flex items-center justify-center cursor-pointer select-none" style="transform:translate(-50%,-50%); width:38px; height:38px;">
       <div style="position:absolute; inset:3px; border-radius:50%; border:1.5px solid #00F0FF; animation:radarPulse 2.2s cubic-bezier(0.2,0.8,0.4,1) infinite; pointer-events:none;"></div>
@@ -373,12 +389,20 @@ function renderFarmReticle3DMarker(
       <div class="hazard-tooltip pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200" style="position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); white-space:nowrap; z-index:70;">
         <div style="display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:7px; background:rgba(9,13,22,0.95); border:1px solid #00F0FF; color:#F8FAFC; font-family:var(--font-mono); font-size:12px; font-weight:700; box-shadow:0 0 16px rgba(0,240,255,0.6), 0 4px 14px rgba(0,0,0,0.9); backdrop-filter:blur(8px);">
           <span style="color:#00F0FF;">★</span>
-          <span>${regionLabel || "Target Field"}:</span>
-          <span style="color:#38BDF8;">${layerName} ${value} ${unit}</span>
+          <span>${safeRegion}:</span>
+          <span style="color:#38BDF8;">${safeLayer} ${safeValue} ${safeUnit}</span>${safeCrop}
         </div>
       </div>
     </div>
   `;
+}
+
+export interface MyCropMapSummary {
+  cropName: string;
+  cycleLabel: string;
+  seasonName: string;
+  isInSeason: boolean;
+  suitabilityScore: number;
 }
 
 export interface GlobeViewportProps {
@@ -392,6 +416,7 @@ export interface GlobeViewportProps {
   activeBasemapStyle?: BasemapStyle;
   onBasemapStyleChange?: (style: BasemapStyle) => void;
   onInteraction?: () => void;
+  myCropSummary?: MyCropMapSummary | undefined;
 }
 
 export function GlobeViewport({
@@ -405,6 +430,7 @@ export function GlobeViewport({
   activeBasemapStyle,
   onBasemapStyleChange,
   onInteraction,
+  myCropSummary,
 }: GlobeViewportProps) {
   const { lat, lon } = telemetry.input;
   const { meta, hazards } = telemetry;
@@ -677,13 +703,22 @@ export function GlobeViewport({
 
   // HTML target reticle + hazard markers (place names come from the Esri label tiles)
   const dynamicGlobeHtmlMarkers = useMemo(() => {
+    const cropBadgeText = myCropSummary
+      ? `${myCropSummary.cropName} (${myCropSummary.suitabilityScore}/100)`
+      : undefined;
     const list: GlobeHtmlMarkerItem[] = [
       {
         id: "field-reticle-marker",
         lat,
         lng: lon,
         priority: 1,
-        html: renderFarmReticle3DMarker(activeLayer, reading.value, reading.unit, meta.regionLabel),
+        html: renderFarmReticle3DMarker(
+          activeLayer,
+          reading.value,
+          reading.unit,
+          meta.regionLabel,
+          cropBadgeText,
+        ),
       },
     ];
 
@@ -719,7 +754,17 @@ export function GlobeViewport({
     }
 
     return list;
-  }, [lat, lon, activeLayer, reading, meta.regionLabel, hazards, hazardsVisible, hazardFilter]);
+  }, [
+    lat,
+    lon,
+    activeLayer,
+    reading,
+    meta.regionLabel,
+    hazards,
+    hazardsVisible,
+    hazardFilter,
+    myCropSummary,
+  ]);
   // Target reticle + hazard markers drawn on the 3D satellite globe
   const globeMarkers = useMemo<OrbitalGlobeMarker[]>(
     () => dynamicGlobeHtmlMarkers.map((m) => ({ id: m.id, lat: m.lat, lng: m.lng, html: m.html })),
@@ -1362,6 +1407,12 @@ export function GlobeViewport({
                   <div className="mt-1 font-semibold" style={{ color: tone }}>
                     {activeLayer}: {reading.value} {reading.unit}
                   </div>
+                  {myCropSummary && (
+                    <div className="mt-1 rounded border border-emerald-400/30 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                      {myCropSummary.cropName} · {myCropSummary.suitabilityScore}/100 (
+                      {myCropSummary.seasonName})
+                    </div>
+                  )}
                   <div className="mt-1 text-xs text-muted-foreground border-t border-border/50 pt-1">
                     {<LocalizedText text={"Drag pin or click map to reposition field pin."} />}
                   </div>
@@ -1536,6 +1587,20 @@ export function GlobeViewport({
                   ? Number(reading.value.toFixed(2))
                   : reading.value}{" "}
                 {reading.unit}
+              </span>
+            )}
+            {myCropSummary && (
+              <span
+                data-hud-overlay="my-crop-reticle-badge"
+                className={cn(
+                  "rounded-md border px-1.5 py-0.5 tabular-nums",
+                  myCropSummary.isInSeason
+                    ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-400/35 bg-amber-500/10 text-amber-300",
+                )}
+                title={`${myCropSummary.cycleLabel} · ${myCropSummary.seasonName}`}
+              >
+                {myCropSummary.cropName} · {myCropSummary.suitabilityScore}/100
               </span>
             )}
           </div>

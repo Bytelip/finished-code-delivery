@@ -22,6 +22,31 @@ import {
 import { HazardMatrixSlot } from "@/components/agro/HazardMatrixSlot";
 import { CropEngineSlot } from "@/components/agro/CropEngineSlot";
 import { FieldShiftCropAdvisor } from "@/components/agro/FieldShiftCropAdvisor";
+import { MyCropAndCarePanel } from "@/components/agro/MyCropAndCarePanel";
+import { SeasonIndicatorWidget } from "@/components/agro/SeasonIndicatorWidget";
+import {
+  LIVE_TIME_STEP_INDEX,
+  TimePlayerPill,
+  ZOOM_EARTH_TIME_STEPS,
+  formatOffsetDate,
+} from "@/components/hud/TimePlayerPill";
+import {
+  DEFAULT_MY_CROP_ID,
+  computeCropCycleStatus,
+  detectActiveSeason,
+  evaluateCatalogCropSuitability,
+  evaluateCropSeasonAlignment,
+  getCatalogCropById,
+  loadMyCropState,
+  saveMyCropState,
+  type MyCropState,
+} from "@/services/cropCareAndSeasonEngine";
+import {
+  buildBaselineDailyForecast,
+  fetchDailyCropForecast,
+  type DailyForecastSource,
+  type DailyMeteorologyPoint,
+} from "@/services/openMeteoDailyService";
 import { GranuleInspector } from "@/components/agro/GranuleInspector";
 import { PlantPillarList } from "@/components/agro/PlantPillarList";
 import { SeverityChip } from "@/components/agro/hud";
@@ -150,11 +175,32 @@ function AgroSpaceDashboard({
     return { lat: 12.6622, lon: 77.4503 };
   });
 
+  const SSR_REFERENCE_MS = Date.UTC(2026, 11, 1, 12, 0, 0);
+
   const [lat, setLat] = useState(initialCoords.lat);
   const [lon, setLon] = useState(initialCoords.lon);
   const [borewellDepth, setBorewellDepth] = useState(60);
   const [irrigation, setIrrigation] = useState<Irrigation>("Borewell");
-  const [season, setSeason] = useState<Season>("Kharif");
+  const [myCropState, setMyCropState] = useState<MyCropState>({
+    cropId: DEFAULT_MY_CROP_ID,
+    plantingDate: "",
+    growthStage: "Auto",
+  });
+  const [timeStepIndex, setTimeStepIndex] = useState<number>(
+    LIVE_TIME_STEP_INDEX >= 0 ? LIVE_TIME_STEP_INDEX : 4,
+  );
+  const [isTimePlaying, setIsTimePlaying] = useState(false);
+  const [customClockDate, setCustomClockDate] = useState("");
+  const [liveClockTick, setLiveClockTick] = useState(SSR_REFERENCE_MS);
+  const [season, setSeason] = useState<Season>(
+    () =>
+      detectActiveSeason(
+        initialCoords.lat,
+        initialCoords.lon,
+        new Date(SSR_REFERENCE_MS),
+        initialCoords.label,
+      ).hydroSeason,
+  );
   const [scenario, setScenario] = useState<Scenario>("Nominal");
   const [activeLayer, setActiveLayer] = useState<MapLayer>("NDVI");
   const [mapBasemap, setMapBasemap] = useState<BasemapStyle>("satellite");
@@ -383,6 +429,138 @@ function AgroSpaceDashboard({
   ).length;
   const tabLabel = TABS.find((t) => t.id === tab)?.label;
 
+  const handleMyCropChange = useCallback((next: MyCropState) => {
+    setMyCropState(next);
+    saveMyCropState(next);
+  }, []);
+
+  // Hydrate persisted My Crop state + sync live system clock immediately on mount
+  useEffect(() => {
+    setMyCropState(loadMyCropState());
+    setLiveClockTick(Date.now());
+    const id = window.setInterval(() => setLiveClockTick(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Timeline playback interval for TimePlayerPill
+  useEffect(() => {
+    if (!isTimePlaying) return undefined;
+    const id = window.setInterval(() => {
+      setCustomClockDate("");
+      setTimeStepIndex((prev) => (prev + 1) % ZOOM_EARTH_TIME_STEPS.length);
+    }, 2200);
+    return () => window.clearInterval(id);
+  }, [isTimePlaying]);
+
+  const activeTimeStep =
+    ZOOM_EARTH_TIME_STEPS[timeStepIndex] ?? ZOOM_EARTH_TIME_STEPS[LIVE_TIME_STEP_INDEX];
+  const isTimeScrubbed = Boolean(customClockDate) || (activeTimeStep?.offsetDays ?? 0) !== 0;
+
+  const referenceDate = useMemo(() => {
+    if (customClockDate && /^\d{4}-\d{2}-\d{2}$/.test(customClockDate)) {
+      const parts = customClockDate.split("-").map((n) => Number.parseInt(n, 10));
+      return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0);
+    }
+    const base = new Date(liveClockTick);
+    const offset = activeTimeStep?.offsetDays ?? 0;
+    return offset === 0 ? base : formatOffsetDate(base, offset);
+  }, [customClockDate, liveClockTick, activeTimeStep]);
+
+  const detectedSeason = useMemo(
+    () => detectActiveSeason(lat, lon, referenceDate, telemetry.meta.regionLabel),
+    [lat, lon, referenceDate, telemetry.meta.regionLabel],
+  );
+
+  // Sync hydrological season parameter automatically when location/time-scrubber changes
+  useEffect(() => {
+    setSeason(detectedSeason.hydroSeason);
+  }, [detectedSeason.hydroSeason]);
+
+  const selectedMyCrop = useMemo(
+    () => getCatalogCropById(myCropState.cropId),
+    [myCropState.cropId],
+  );
+
+  const myCropCycle = useMemo(
+    () =>
+      computeCropCycleStatus(
+        selectedMyCrop,
+        myCropState.plantingDate,
+        myCropState.growthStage,
+        referenceDate,
+      ),
+    [selectedMyCrop, myCropState.plantingDate, myCropState.growthStage, referenceDate],
+  );
+
+  const myCropAlignment = useMemo(
+    () => evaluateCropSeasonAlignment(selectedMyCrop, detectedSeason),
+    [selectedMyCrop, detectedSeason],
+  );
+
+  const myCropSuitability = useMemo(
+    () => evaluateCatalogCropSuitability(selectedMyCrop, telemetry),
+    [selectedMyCrop, telemetry],
+  );
+
+  const myCropMapSummary = useMemo(
+    () => ({
+      cropName: selectedMyCrop.name,
+      cycleLabel: myCropCycle.stageBadgeLabel,
+      seasonName: detectedSeason.name,
+      isInSeason: myCropAlignment.isInSeason,
+      suitabilityScore: myCropSuitability.score,
+    }),
+    [
+      selectedMyCrop.name,
+      myCropCycle.stageBadgeLabel,
+      detectedSeason.name,
+      myCropAlignment.isInSeason,
+      myCropSuitability.score,
+    ],
+  );
+
+  const [dailyForecast, setDailyForecast] = useState<DailyMeteorologyPoint[]>(() =>
+    buildBaselineDailyForecast(
+      initialCoords.lat,
+      initialCoords.lon,
+      fallbackTelemetry.power,
+      new Date(SSR_REFERENCE_MS),
+    ),
+  );
+  const [dailyForecastSource, setDailyForecastSource] =
+    useState<DailyForecastSource>("NASA POWER Baseline");
+  const [dailyForecastLoading, setDailyForecastLoading] = useState(false);
+  const [forecastRetryTick, setForecastRetryTick] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    setDailyForecastLoading(true);
+
+    fetchDailyCropForecast(lat, lon, {
+      powerPoints: telemetry.power,
+      referenceDate,
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!active) return;
+        setDailyForecast(res.days);
+        setDailyForecastSource(res.source);
+        setDailyForecastLoading(false);
+      })
+      .catch(() => {
+        if (!active || controller.signal.aborted) return;
+        setDailyForecast(buildBaselineDailyForecast(lat, lon, telemetry.power, referenceDate, 8));
+        setDailyForecastSource("NASA POWER Baseline");
+        setDailyForecastLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [lat, lon, telemetry.power, referenceDate, forecastRetryTick]);
+
   return (
     <div className="relative flex min-h-[100dvh] w-full max-w-full overflow-x-clip">
       {/* GitHub + Linear + DeepMind GPU-Accelerated Cosmic Background */}
@@ -456,6 +634,44 @@ function AgroSpaceDashboard({
           className="min-w-0 space-y-2.5 p-2 sm:p-3 lg:p-4"
           style={{ paddingLeft: isMobile ? 8 : collapsed ? 80 : 256 }}
         >
+          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+            <SeasonIndicatorWidget
+              season={detectedSeason}
+              crop={selectedMyCrop}
+              cycle={myCropCycle}
+              alignment={myCropAlignment}
+              isTimeScrubbed={isTimeScrubbed}
+              onJumpToMyCrop={() => {
+                if (tab !== "overview" && tab !== "crop-atlas") {
+                  setTab("overview");
+                }
+                window.setTimeout(() => {
+                  document.getElementById("my-crop-module")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }, 60);
+              }}
+              className="flex-1"
+            />
+            <TimePlayerPill
+              currentStepIndex={timeStepIndex}
+              onStepChange={(idx) => {
+                setIsTimePlaying(false);
+                setTimeStepIndex(idx);
+              }}
+              isPlaying={isTimePlaying}
+              onTogglePlay={() => setIsTimePlaying((p) => !p)}
+              referenceDate={referenceDate}
+              customDate={customClockDate}
+              onCustomDateChange={(iso) => {
+                setIsTimePlaying(false);
+                setCustomClockDate(iso);
+              }}
+              className="shrink-0 justify-end"
+            />
+          </div>
+
           <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,0.8fr)] xl:items-start">
             <GlobeContainer
               telemetry={telemetry}
@@ -467,6 +683,7 @@ function AgroSpaceDashboard({
               onInteraction={handleMapInteraction}
               activeBasemapStyle={mapBasemap}
               onBasemapStyleChange={setMapBasemap}
+              myCropSummary={myCropMapSummary}
             />
 
             <div className="grid min-w-0 content-start gap-3 xl:max-h-[min(820px,calc(100dvh-8rem))] xl:overflow-y-auto xl:pr-1 no-scrollbar">
@@ -492,6 +709,17 @@ function AgroSpaceDashboard({
 
           {tab === "overview" && (
             <>
+              <MyCropAndCarePanel
+                telemetry={telemetry}
+                cropState={myCropState}
+                onCropStateChange={handleMyCropChange}
+                detectedSeason={detectedSeason}
+                referenceDate={referenceDate}
+                forecast={dailyForecast}
+                forecastSource={dailyForecastSource}
+                forecastLoading={dailyForecastLoading}
+                onRefreshForecast={() => setForecastRetryTick((n) => n + 1)}
+              />
               <div className="grid min-w-0 gap-4 md:grid-cols-2">
                 <div className="antigravity-float-2">
                   <SpotlightCard className="p-0 border-white/10 bg-transparent">
@@ -542,8 +770,21 @@ function AgroSpaceDashboard({
           )}
 
           {tab === "crop-atlas" && (
-            <div className="antigravity-float-1">
-              <FieldShiftCropAdvisor telemetry={telemetry} />
+            <div className="space-y-4">
+              <MyCropAndCarePanel
+                telemetry={telemetry}
+                cropState={myCropState}
+                onCropStateChange={handleMyCropChange}
+                detectedSeason={detectedSeason}
+                referenceDate={referenceDate}
+                forecast={dailyForecast}
+                forecastSource={dailyForecastSource}
+                forecastLoading={dailyForecastLoading}
+                onRefreshForecast={() => setForecastRetryTick((n) => n + 1)}
+              />
+              <div className="antigravity-float-1">
+                <FieldShiftCropAdvisor telemetry={telemetry} />
+              </div>
             </div>
           )}
 
