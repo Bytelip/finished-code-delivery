@@ -133,6 +133,7 @@ export function CommandBar({
   onOpenAuth,
   onOpenSettings,
   onNavigateHome,
+  onSwitchAccount,
   onSignOut,
   onUpdateUser,
   onOpenMissionBrief,
@@ -155,6 +156,7 @@ export function CommandBar({
   onOpenAuth?: () => void;
   onOpenSettings?: () => void;
   onNavigateHome?: (lat: number, lon: number, label: string) => void;
+  onSwitchAccount?: () => void;
   onSignOut?: () => void;
   onUpdateUser?: (u: UserProfile) => void;
   onOpenMissionBrief?: () => void;
@@ -813,6 +815,7 @@ export function CommandBar({
               onOpenAuth={onOpenAuth || (() => {})}
               onOpenSettings={onOpenSettings || (() => {})}
               onNavigateHome={onNavigateHome}
+              onSwitchAccount={onSwitchAccount}
               onSignOut={onSignOut || (() => {})}
             />
           </div>

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import { writeUserStorageRaw } from "@/services/userStorage";
 
 export const TOUR_STORAGE_KEY = "agrospace_tour_completed_v1";
 
@@ -322,11 +323,7 @@ export function GuidedTourOverlay({
 
   const handleClose = () => {
     if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(TOUR_STORAGE_KEY, "true");
-      } catch {
-        // ignore
-      }
+      writeUserStorageRaw("settings", "tour_completed");
     }
     // If we're scrolled down for step 6, restore to top
     window.scrollTo({ top: 0, behavior: "smooth" });

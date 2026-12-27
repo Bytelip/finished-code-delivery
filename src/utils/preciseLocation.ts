@@ -12,6 +12,7 @@
  */
 
 import { findNearestRegion } from "@/lib/regionLabels";
+import { readUserStorageJson, writeUserStorageJson } from "@/services/userStorage";
 
 export interface PreciseLocationResult {
   lat: number;
@@ -682,47 +683,51 @@ export function clampCoords(lat: number, lon: number): { lat: number; lon: numbe
   };
 }
 
-export function getStoredLocation(): { lat: number; lon: number; label?: string } | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(SAVED_LOCATION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (
-      typeof parsed?.lat === "number" &&
-      typeof parsed?.lon === "number" &&
-      Number.isFinite(parsed.lat) &&
-      Number.isFinite(parsed.lon) &&
-      parsed.lat >= -90 &&
-      parsed.lat <= 90 &&
-      parsed.lon >= -180 &&
-      parsed.lon <= 180
-    ) {
-      const clamped = clampCoords(parsed.lat, parsed.lon);
-      return { lat: clamped.lat, lon: clamped.lon, label: parsed.label };
-    }
-  } catch {
-    // ignore json parse error
+export function getStoredLocation(
+  explicitUserId?: string | null,
+): { lat: number; lon: number; label?: string } | null {
+  const parsed = readUserStorageJson<{ lat?: unknown; lon?: unknown; label?: unknown }>(
+    "location",
+    explicitUserId,
+  );
+  if (
+    parsed &&
+    typeof parsed.lat === "number" &&
+    typeof parsed.lon === "number" &&
+    Number.isFinite(parsed.lat) &&
+    Number.isFinite(parsed.lon) &&
+    parsed.lat >= -90 &&
+    parsed.lat <= 90 &&
+    parsed.lon >= -180 &&
+    parsed.lon <= 180
+  ) {
+    const clamped = clampCoords(parsed.lat, parsed.lon);
+    return {
+      lat: clamped.lat,
+      lon: clamped.lon,
+      ...(typeof parsed.label === "string" ? { label: parsed.label } : {}),
+    };
   }
   return null;
 }
 
-export function saveStoredLocation(lat: number, lon: number, label?: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    const clamped = clampCoords(lat, lon);
-    localStorage.setItem(
-      SAVED_LOCATION_KEY,
-      JSON.stringify({
-        lat: clamped.lat,
-        lon: clamped.lon,
-        label,
-        updatedAt: Date.now(),
-      }),
-    );
-  } catch {
-    // ignore localStorage quota errors
-  }
+export function saveStoredLocation(
+  lat: number,
+  lon: number,
+  label?: string,
+  explicitUserId?: string | null,
+): void {
+  const clamped = clampCoords(lat, lon);
+  writeUserStorageJson(
+    "location",
+    {
+      lat: clamped.lat,
+      lon: clamped.lon,
+      label,
+      updatedAt: Date.now(),
+    },
+    explicitUserId,
+  );
 }
 
 export function parseUrlCoords(search?: string): { lat: number; lon: number } | null {

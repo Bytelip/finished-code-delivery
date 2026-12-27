@@ -20,8 +20,10 @@ import {
   computeOverallCropHealth,
   deleteAllPhotosForAccount,
   getCropPhotosForAccount,
+  resetPhotoMemoryCache,
   saveCropPhoto,
 } from "@/services/cropPhotoDb";
+import { setActiveUserId } from "@/services/userStorage";
 import {
   detectActiveSeason,
   evaluateCropSeasonAlignment,
@@ -49,11 +51,15 @@ import { CropAccountWorkspace } from "@/routes/crop.$accountId";
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetPhotoMemoryCache(true);
+  setActiveUserId("test-user-a");
   mockNavigate.mockReset();
 });
 
 afterEach(() => {
   cleanup();
+  setActiveUserId(null);
+  resetPhotoMemoryCache(true);
   vi.restoreAllMocks();
 });
 
@@ -193,7 +199,8 @@ describe("Excess Greenness (ExG) Photo Analysis & Health Scoring", () => {
     expect(stressedStats.chlorosisPct).toBeGreaterThan(50);
 
     await saveCropPhoto({
-      id: "acc-1:North",
+      id: "test-user-a:acc-1:North",
+      userId: "test-user-a",
       accountId: "acc-1",
       direction: "North",
       dataUrl: "data:image/jpeg;base64,test",
@@ -312,7 +319,7 @@ describe("Dashboard Strip, Picker Modal & Dedicated /crop/:accountId Workspace U
 
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Offline test")));
 
-    render(<CropAccountWorkspace accountId={account.id} />);
+    render(<CropAccountWorkspace accountId={account.id} userId="test-user-a" />);
 
     expect(await screen.findByTestId("back-to-dashboard-btn")).toBeInTheDocument();
     expect(screen.getByTestId("automated-care-grid")).toBeInTheDocument();

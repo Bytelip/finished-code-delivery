@@ -2,13 +2,15 @@ import type { AgroTelemetry } from "@/types/agroSpace";
 import type { DailyMeteorologyPoint } from "@/services/openMeteoDailyService";
 import type { CropSeasonAlignment } from "@/services/cropCareAndSeasonEngine";
 import type { DetailedCropCycleInfo } from "@/services/cropAccountsService";
+import { onActiveUserChange, resolveScopedUserId } from "@/services/userStorage";
 
 export const PHOTO_DIRECTIONS = ["North", "East", "South", "West", "Top Canopy"] as const;
 
 export type PhotoDirection = (typeof PHOTO_DIRECTIONS)[number];
 
 export interface StoredCropPhoto {
-  id: string; // `${accountId}:${direction}`
+  id: string; // `${userId}:${accountId}:${direction}`
+  userId: string;
   accountId: string;
   direction: PhotoDirection;
   dataUrl: string;
@@ -22,9 +24,30 @@ export interface StoredCropPhoto {
 
 const DB_NAME = "agrospace_crop_photos_db_v1";
 const STORE_NAME = "photos";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const fallbackPhotoMemory = new Map<string, StoredCropPhoto>();
+
+/**
+ * Clears the in-memory photo cache on sign-out or account switch.
+ * When IndexedDB is absent (e.g., jsdom or storage-restricted environments),
+ * the fallback map acts as the per-user backing store and is only wiped when `force` is true.
+ */
+export function resetPhotoMemoryCache(force = false): void {
+  const hasIndexedDb =
+    typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
+  if (force || hasIndexedDb) {
+    fallbackPhotoMemory.clear();
+  }
+}
+
+onActiveUserChange(() => {
+  resetPhotoMemoryCache();
+});
+
+function photoKey(userId: string, accountId: string, direction: PhotoDirection): string {
+  return `${userId}:${accountId}:${direction}`;
+}
 
 function openPhotoDatabase(): Promise<IDBDatabase | null> {
   if (typeof window === "undefined" || typeof window.indexedDB === "undefined") {
@@ -35,9 +58,19 @@ function openPhotoDatabase(): Promise<IDBDatabase | null> {
       const req = window.indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        const tx = req.transaction;
+        const store = db.objectStoreNames.contains(STORE_NAME)
+          ? tx?.objectStore(STORE_NAME) ?? null
+          : db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        if (!store) return;
+        if (!store.indexNames.contains("accountId")) {
           store.createIndex("accountId", "accountId", { unique: false });
+        }
+        if (!store.indexNames.contains("userId")) {
+          store.createIndex("userId", "userId", { unique: false });
+        }
+        if (!store.indexNames.contains("by_user_crop")) {
+          store.createIndex("by_user_crop", ["userId", "accountId"], { unique: false });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -48,14 +81,24 @@ function openPhotoDatabase(): Promise<IDBDatabase | null> {
   });
 }
 
-export async function saveCropPhoto(photo: StoredCropPhoto): Promise<void> {
-  fallbackPhotoMemory.set(photo.id, photo);
+export async function saveCropPhoto(
+  photo: StoredCropPhoto,
+  explicitUserId?: string | null,
+): Promise<void> {
+  const uid = resolveScopedUserId(explicitUserId ?? photo.userId);
+  if (!uid) return;
+  const scoped: StoredCropPhoto = {
+    ...photo,
+    userId: uid,
+    id: photoKey(uid, photo.accountId, photo.direction),
+  };
+  fallbackPhotoMemory.set(scoped.id, scoped);
   const db = await openPhotoDatabase();
   if (!db) return;
   await new Promise<void>((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(photo);
+      tx.objectStore(STORE_NAME).put(scoped);
       tx.oncomplete = () => {
         db.close();
         resolve();
@@ -71,9 +114,14 @@ export async function saveCropPhoto(photo: StoredCropPhoto): Promise<void> {
   });
 }
 
-export async function getCropPhotosForAccount(accountId: string): Promise<StoredCropPhoto[]> {
+export async function getCropPhotosForAccount(
+  accountId: string,
+  explicitUserId?: string | null,
+): Promise<StoredCropPhoto[]> {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return [];
   const memMatches = Array.from(fallbackPhotoMemory.values()).filter(
-    (p) => p.accountId === accountId,
+    (p) => p.userId === uid && p.accountId === accountId,
   );
   const db = await openPhotoDatabase();
   if (!db) return memMatches;
@@ -82,13 +130,16 @@ export async function getCropPhotosForAccount(accountId: string): Promise<Stored
     try {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
-      const index = store.index("accountId");
-      const req = index.getAll(IDBKeyRange.only(accountId));
+      const req = store.indexNames.contains("by_user_crop")
+        ? store.index("by_user_crop").getAll(IDBKeyRange.only([uid, accountId]))
+        : store.index("accountId").getAll(IDBKeyRange.only(accountId));
       req.onsuccess = () => {
         db.close();
-        const rows = (req.result as StoredCropPhoto[] | undefined) ?? [];
-        for (const r of rows) fallbackPhotoMemory.set(r.id, r);
-        resolve(rows.length > 0 ? rows : memMatches);
+        const rawRows = (req.result as StoredCropPhoto[] | undefined) ?? [];
+        // Always double-check ownership so legacy v1 rows without userId never leak.
+        const ownedRows = rawRows.filter((r) => r.userId === uid && r.accountId === accountId);
+        for (const r of ownedRows) fallbackPhotoMemory.set(r.id, r);
+        resolve(ownedRows.length > 0 ? ownedRows : memMatches);
       };
       req.onerror = () => {
         db.close();
@@ -101,8 +152,14 @@ export async function getCropPhotosForAccount(accountId: string): Promise<Stored
   });
 }
 
-export async function deleteCropPhoto(accountId: string, direction: PhotoDirection): Promise<void> {
-  const id = `${accountId}:${direction}`;
+export async function deleteCropPhoto(
+  accountId: string,
+  direction: PhotoDirection,
+  explicitUserId?: string | null,
+): Promise<void> {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return;
+  const id = photoKey(uid, accountId, direction);
   fallbackPhotoMemory.delete(id);
   const db = await openPhotoDatabase();
   if (!db) return;
@@ -125,18 +182,25 @@ export async function deleteCropPhoto(accountId: string, direction: PhotoDirecti
   });
 }
 
-export async function deleteAllPhotosForAccount(accountId: string): Promise<void> {
+export async function deleteAllPhotosForAccount(
+  accountId: string,
+  explicitUserId?: string | null,
+): Promise<void> {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return;
   for (const dir of PHOTO_DIRECTIONS) {
-    fallbackPhotoMemory.delete(`${accountId}:${dir}`);
+    fallbackPhotoMemory.delete(photoKey(uid, accountId, dir));
   }
-  const photos = await getCropPhotosForAccount(accountId);
+  const photos = await getCropPhotosForAccount(accountId, uid);
   const db = await openPhotoDatabase();
   if (!db) return;
   await new Promise<void>((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const store = tx.objectStore(STORE_NAME);
-      for (const p of photos) store.delete(p.id);
+      for (const p of photos) {
+        if (p.userId === uid) store.delete(p.id);
+      }
       tx.oncomplete = () => {
         db.close();
         resolve();
@@ -239,7 +303,12 @@ export async function analyzeAndStoreCropPhoto(
   accountId: string,
   direction: PhotoDirection,
   file: Blob,
+  explicitUserId?: string | null,
 ): Promise<StoredCropPhoto> {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) {
+    throw new Error("Cannot store a canopy photo without an authenticated user.");
+  }
   const rawDataUrl = await readBlobAsDataUrl(file);
   let finalDataUrl = rawDataUrl;
   let metrics = computeExgMetricsFromRgba(new Uint8ClampedArray());
@@ -282,7 +351,8 @@ export async function analyzeAndStoreCropPhoto(
   }
 
   const record: StoredCropPhoto = {
-    id: `${accountId}:${direction}`,
+    id: photoKey(uid, accountId, direction),
+    userId: uid,
     accountId,
     direction,
     dataUrl: finalDataUrl,
@@ -290,7 +360,7 @@ export async function analyzeAndStoreCropPhoto(
     ...metrics,
   };
 
-  await saveCropPhoto(record);
+  await saveCropPhoto(record, uid);
   return record;
 }
 

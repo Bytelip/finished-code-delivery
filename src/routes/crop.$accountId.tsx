@@ -58,6 +58,7 @@ import {
   computeWaterSupplyGuide,
 } from "@/services/cropAccountScheduleEngine";
 import { deleteAllPhotosForAccount } from "@/services/cropPhotoDb";
+import { getActiveUserId } from "@/services/userStorage";
 
 export const Route = createFileRoute("/crop/$accountId")({
   head: () => ({
@@ -68,13 +69,20 @@ export const Route = createFileRoute("/crop/$accountId")({
 
 function CropAccountRouteWrapper() {
   const { accountId } = Route.useParams();
-  return <AuthGate>{() => <CropAccountWorkspace accountId={accountId} />}</AuthGate>;
+  return <AuthGate>{({ user }) => <CropAccountWorkspace accountId={accountId} userId={user.id} />}</AuthGate>;
 }
 
 const SSR_REF_MS = Date.UTC(2026, 11, 1, 12, 0, 0);
 
-export function CropAccountWorkspace({ accountId }: { accountId: string }) {
+export function CropAccountWorkspace({
+  accountId,
+  userId,
+}: {
+  accountId: string;
+  userId?: string | null | undefined;
+}) {
   const navigate = useNavigate();
+  const effectiveUserId = userId ?? getActiveUserId();
 
   const [accounts, setAccounts] = useState<CropAccount[]>([]);
   const [account, setAccount] = useState<CropAccount | null>(null);
@@ -87,16 +95,21 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
   const [referenceMs, setReferenceMs] = useState(SSR_REF_MS);
 
   const reloadAccounts = useCallback(() => {
-    const list = loadCropAccounts();
+    if (!effectiveUserId) {
+      setAccounts([]);
+      setAccount(null);
+      return;
+    }
+    const list = loadCropAccounts(effectiveUserId);
     setAccounts(list);
-    const found = getCropAccountById(accountId);
+    const found = getCropAccountById(accountId, effectiveUserId);
     setAccount(found);
     if (found) {
-      setActiveCropAccountId(found.id);
+      setActiveCropAccountId(found.id, effectiveUserId);
       setPlantingInput(found.plantingDateTime);
       setAcresInput(String(found.acres));
     }
-  }, [accountId]);
+  }, [accountId, effectiveUserId]);
 
   useEffect(() => {
     setReferenceMs(Date.now());
@@ -107,6 +120,18 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
     window.addEventListener(CROP_ACCOUNTS_EVENT, onChange);
     return () => window.removeEventListener(CROP_ACCOUNTS_EVENT, onChange);
   }, [reloadAccounts]);
+
+  // Route guard: redirect cleanly to Dashboard when account belongs to another user or does not exist.
+  useEffect(() => {
+    if (!hydrated || !effectiveUserId || account) return;
+    const owned = getCropAccountById(accountId, effectiveUserId);
+    if (!owned) {
+      toast.info("This crop account is unavailable or belongs to another user.", {
+        id: "crop-route-guard",
+      });
+      void navigate({ to: "/", replace: true });
+    }
+  }, [hydrated, effectiveUserId, account, accountId, navigate]);
 
   const referenceDate = useMemo(() => new Date(referenceMs), [referenceMs]);
   const lat = account?.lat ?? 12.6622;
@@ -256,10 +281,14 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
       const fallbackAcres = 1.0;
       setAcresInput("1.0");
       setAcresError(null);
-      const updated = updateCropAccount(account.id, {
-        plantingDateTime: plantingInput,
-        acres: fallbackAcres,
-      });
+      const updated = updateCropAccount(
+        account.id,
+        {
+          plantingDateTime: plantingInput,
+          acres: fallbackAcres,
+        },
+        effectiveUserId,
+      );
       if (updated) {
         setAccount(updated);
         toast.success(
@@ -279,10 +308,14 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
 
     const acresVal = Math.max(0.1, Math.round(parsed * 100) / 100);
     setAcresError(null);
-    const updated = updateCropAccount(account.id, {
-      plantingDateTime: plantingInput,
-      acres: acresVal,
-    });
+    const updated = updateCropAccount(
+      account.id,
+      {
+        plantingDateTime: plantingInput,
+        acres: acresVal,
+      },
+      effectiveUserId,
+    );
     if (updated) {
       setAccount(updated);
       setAcresInput(String(updated.acres));
@@ -294,12 +327,15 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
   };
 
   const handleAddCropFromModal = (chosen: CatalogCropEntry) => {
-    const created = createCropAccount({
-      cropId: chosen.id,
-      lat,
-      lon,
-      regionLabel,
-    });
+    const created = createCropAccount(
+      {
+        cropId: chosen.id,
+        lat,
+        lon,
+        regionLabel,
+      },
+      effectiveUserId,
+    );
     toast.success(`Created ${created.cropName} account`, { id: "crop-created" });
     void navigate({ to: "/crop/$accountId", params: { accountId: created.id } });
   };
@@ -307,8 +343,8 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
   const handleDeleteCurrentAccount = async () => {
     if (!account) return;
     const deletingId = account.id;
-    const remaining = deleteCropAccount(deletingId);
-    await deleteAllPhotosForAccount(deletingId);
+    const remaining = deleteCropAccount(deletingId, effectiveUserId);
+    await deleteAllPhotosForAccount(deletingId, effectiveUserId);
     toast.info(`Deleted ${account.cropName} account and cleared its photos.`, {
       id: "crop-deleted",
     });
@@ -534,7 +570,11 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       const next = e.target.value;
                       setPlantingInput(next);
                       if (account && next) {
-                        const updated = updateCropAccount(account.id, { plantingDateTime: next });
+                        const updated = updateCropAccount(
+                          account.id,
+                          { plantingDateTime: next },
+                          effectiveUserId,
+                        );
                         if (updated) setAccount(updated);
                       }
                     }}
@@ -574,7 +614,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                         }
                         setAcresError(null);
                         if (account && num >= 0.1) {
-                          const updated = updateCropAccount(account.id, { acres: num });
+                          const updated = updateCropAccount(account.id, { acres: num }, effectiveUserId);
                           if (updated) setAccount(updated);
                         }
                       }}
@@ -583,7 +623,11 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                           setAcresInput("1.0");
                           setAcresError(null);
                           if (account) {
-                            const updated = updateCropAccount(account.id, { acres: 1.0 });
+                            const updated = updateCropAccount(
+                              account.id,
+                              { acres: 1.0 },
+                              effectiveUserId,
+                            );
                             if (updated) setAccount(updated);
                           }
                         }
@@ -863,6 +907,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
             {account && (
               <CropHealthInspection
                 accountId={account.id}
+                userId={effectiveUserId}
                 telemetry={liveTelemetry}
                 todayForecast={forecast[0]}
                 cycle={cycle}

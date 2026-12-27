@@ -34,6 +34,7 @@ import {
   type CropAccount,
 } from "@/services/cropAccountsService";
 import { deleteAllPhotosForAccount } from "@/services/cropPhotoDb";
+import { readUserStorageRaw } from "@/services/userStorage";
 import {
   LIVE_TIME_STEP_INDEX,
   TimePlayerPill,
@@ -64,7 +65,7 @@ import { fetchLiveTelemetry, type LiveApiStatus } from "@/services/nasaLiveApiSe
 import { AgroDecisionCard } from "@/components/agro/AgroDecisionCard";
 import { NasaMissionBriefModal } from "@/components/NasaMissionBriefModal";
 import { FarmerAdvisoryModal } from "@/components/HazardAlertCenter";
-import { GuidedTourOverlay, TOUR_STORAGE_KEY } from "@/components/tutorial/GuidedTourOverlay";
+import { GuidedTourOverlay } from "@/components/tutorial/GuidedTourOverlay";
 import { VibeCosmicBackground } from "@/components/ui/VibeCosmicBackground";
 import {
   clampCoords,
@@ -124,10 +125,11 @@ function AgroSpaceAppRoot() {
         setLiveFlyTarget({ lat, lon, label });
       }}
     >
-      {({ user, onSignOut, onUpdateUser }) => (
+      {({ user, onSignOut, onSwitchAccount, onUpdateUser }) => (
         <AgroSpaceDashboard
           user={user}
           onSignOut={onSignOut}
+          onSwitchAccount={onSwitchAccount}
           onUpdateUser={onUpdateUser}
           liveTarget={liveFlyTarget}
         />
@@ -139,6 +141,7 @@ function AgroSpaceAppRoot() {
 interface AgroSpaceDashboardProps {
   user?: UserProfile | null;
   onSignOut?: () => void;
+  onSwitchAccount?: () => void;
   onUpdateUser?: (u: UserProfile) => void;
   liveTarget?: { lat: number; lon: number; label: string } | null;
 }
@@ -146,6 +149,7 @@ interface AgroSpaceDashboardProps {
 function AgroSpaceDashboard({
   user,
   onSignOut,
+  onSwitchAccount,
   onUpdateUser,
   liveTarget,
 }: AgroSpaceDashboardProps) {
@@ -179,7 +183,7 @@ function AgroSpaceDashboard({
       if (urlCoords) return urlCoords;
       const pendingCoords = peekPendingUrlCoords();
       if (pendingCoords) return pendingCoords;
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       if (stored) return stored;
     }
     return { lat: 12.6622, lon: 77.4503 };
@@ -236,15 +240,15 @@ function AgroSpaceDashboard({
   // Auto-launch guided tutorial tour for first-time visitors / hackathon judges after 1200ms
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const completed = localStorage.getItem(TOUR_STORAGE_KEY);
-    if (!completed) {
+    const completed = readUserStorageRaw("settings", user?.id);
+    if (completed !== "tour_completed") {
       const timer = setTimeout(() => {
         setShowTour(true);
       }, 1200);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (user) {
@@ -268,7 +272,7 @@ function AgroSpaceDashboard({
       setLat(coords.lat);
       setLon(coords.lon);
       const synZone = computeKoppenClimateZone(coords.lat, coords.lon);
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       const existingFriendly =
         labelHint ||
         (stored &&
@@ -286,7 +290,7 @@ function AgroSpaceDashboard({
         zone: synZone,
         elevationM: 500,
       });
-      saveStoredLocation(coords.lat, coords.lon, existingFriendly || undefined);
+      saveStoredLocation(coords.lat, coords.lon, existingFriendly || undefined, user?.id);
       syncUrlCoords(coords.lat, coords.lon);
     };
 
@@ -295,7 +299,7 @@ function AgroSpaceDashboard({
     if (urlCoords) {
       applyDeepLink(urlCoords);
     } else {
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       if (stored) {
         applyDeepLink({ lat: stored.lat, lon: stored.lon }, stored.label);
       }
@@ -438,7 +442,7 @@ function AgroSpaceDashboard({
         elevationM: prev?.elevationM ?? 500,
       };
     });
-    saveStoredLocation(fixedLat, fixedLon, label);
+    saveStoredLocation(fixedLat, fixedLon, label, user?.id);
     syncUrlCoords(fixedLat, fixedLon);
   };
   const activeHazards = telemetry.hazards.filter(
@@ -446,25 +450,28 @@ function AgroSpaceDashboard({
   ).length;
   const tabLabel = TABS.find((t) => t.id === tab)?.label;
 
-  const handleMyCropChange = useCallback((next: MyCropState) => {
-    setMyCropState(next);
-    saveMyCropState(next);
-  }, []);
+  const handleMyCropChange = useCallback(
+    (next: MyCropState) => {
+      setMyCropState(next);
+      saveMyCropState(next, user?.id);
+    },
+    [user?.id],
+  );
 
-  // Hydrate persisted My Crop state & crop accounts + sync live clock + graceful GPS detection
+  // Hydrate persisted My Crop state & crop accounts strictly scoped to active user + sync live clock
   useEffect(() => {
-    setMyCropState(loadMyCropState());
-    setCropAccounts(loadCropAccounts());
+    setMyCropState(loadMyCropState(user?.id));
+    setCropAccounts(loadCropAccounts(user?.id));
     setLiveClockTick(Date.now());
 
-    const syncAccounts = () => setCropAccounts(loadCropAccounts());
+    const syncAccounts = () => setCropAccounts(loadCropAccounts(user?.id));
     window.addEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
 
     if (isInsecureLanContext()) {
       setGpsMode("lan-fallback");
     } else if (
       !getUrlCoords() &&
-      !getStoredLocation() &&
+      !getStoredLocation(user?.id) &&
       typeof navigator !== "undefined" &&
       "geolocation" in navigator
     ) {
@@ -475,7 +482,7 @@ function AgroSpaceDashboard({
           const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
           setLat(nextLat);
           setLon(nextLon);
-          saveStoredLocation(nextLat, nextLon);
+          saveStoredLocation(nextLat, nextLon, undefined, user?.id);
           setGpsMode("gps-locked");
         },
         () => {
@@ -490,7 +497,7 @@ function AgroSpaceDashboard({
       window.clearInterval(id);
       window.removeEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
     };
-  }, []);
+  }, [user?.id]);
 
   const handleSyncGps = useCallback(() => {
     if (isInsecureLanContext()) {
@@ -512,7 +519,7 @@ function AgroSpaceDashboard({
         const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
         setLat(nextLat);
         setLon(nextLon);
-        saveStoredLocation(nextLat, nextLon);
+        saveStoredLocation(nextLat, nextLon, undefined, user?.id);
         syncUrlCoords(nextLat, nextLon);
         setGpsMode("gps-locked");
         toast.success(`GPS coordinates locked (${nextLat}°, ${nextLon}°)`);
@@ -697,6 +704,10 @@ function AgroSpaceDashboard({
             setOperator(null);
             onSignOut?.();
           }}
+          onSwitchAccount={() => {
+            setOperator(null);
+            onSwitchAccount?.();
+          }}
           onToggleSidebar={() => setCollapsed((c) => !c)}
           sidebarCollapsed={collapsed}
           plantHealthOverall={telemetry.plantHealth.overall}
@@ -766,10 +777,10 @@ function AgroSpaceDashboard({
               void navigate({ to: "/crop/$accountId", params: { accountId } })
             }
             onDeleteAccount={(accountId) => {
-              deleteCropAccount(accountId);
-              void deleteAllPhotosForAccount(accountId);
-              setCropAccounts(loadCropAccounts());
-              toast.info("Crop account removed.");
+              deleteCropAccount(accountId, user?.id);
+              void deleteAllPhotosForAccount(accountId, user?.id);
+              setCropAccounts(loadCropAccounts(user?.id));
+              toast.info("Crop account removed.", { id: "crop-deleted" });
             }}
           />
 
@@ -779,14 +790,17 @@ function AgroSpaceDashboard({
             telemetry={telemetry}
             detectedSeason={detectedSeason}
             onSelectCrop={(chosen) => {
-              const created = createCropAccount({
-                cropId: chosen.id,
-                lat,
-                lon,
-                regionLabel: telemetry.meta.regionLabel,
-              });
-              setCropAccounts(loadCropAccounts());
-              toast.success(`Created ${created.cropName} account`);
+              const created = createCropAccount(
+                {
+                  cropId: chosen.id,
+                  lat,
+                  lon,
+                  regionLabel: telemetry.meta.regionLabel,
+                },
+                user?.id,
+              );
+              setCropAccounts(loadCropAccounts(user?.id));
+              toast.success(`Created ${created.cropName} account`, { id: "crop-created" });
               void navigate({ to: "/crop/$accountId", params: { accountId: created.id } });
             }}
           />

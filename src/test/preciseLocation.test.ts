@@ -13,14 +13,17 @@ import {
   syncUrlCoords,
   SAVED_LOCATION_KEY,
 } from "@/utils/preciseLocation";
+import { setActiveUserId } from "@/services/userStorage";
 
 describe("preciseLocation utilities", () => {
   beforeEach(() => {
     localStorage.clear();
+    setActiveUserId("test-user-a");
     vi.restoreAllMocks();
   });
 
   afterEach(() => {
+    setActiveUserId(null);
     vi.restoreAllMocks();
   });
 

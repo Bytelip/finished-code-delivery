@@ -28,9 +28,11 @@ import {
   type PhotoDirection,
   type StoredCropPhoto,
 } from "@/services/cropPhotoDb";
+import { getActiveUserId } from "@/services/userStorage";
 
 interface CropHealthInspectionProps {
   accountId: string;
+  userId?: string | null | undefined;
   telemetry: AgroTelemetry;
   todayForecast: DailyMeteorologyPoint | undefined;
   cycle: DetailedCropCycleInfo;
@@ -39,11 +41,13 @@ interface CropHealthInspectionProps {
 
 export function CropHealthInspection({
   accountId,
+  userId,
   telemetry,
   todayForecast,
   cycle,
   alignment,
 }: CropHealthInspectionProps) {
+  const effectiveUserId = userId ?? getActiveUserId();
   const [photos, setPhotos] = useState<StoredCropPhoto[]>([]);
   const [loadingPhotos, setLoadingPhotos] = useState(true);
   const [busyDirection, setBusyDirection] = useState<PhotoDirection | null>(null);
@@ -90,8 +94,15 @@ export function CropHealthInspection({
 
   useEffect(() => {
     let active = true;
+    setPhotos([]);
     setLoadingPhotos(true);
-    getCropPhotosForAccount(accountId)
+    if (!effectiveUserId) {
+      setLoadingPhotos(false);
+      return () => {
+        active = false;
+      };
+    }
+    getCropPhotosForAccount(accountId, effectiveUserId)
       .then((rows) => {
         if (!active) return;
         setPhotos(rows);
@@ -103,7 +114,7 @@ export function CropHealthInspection({
     return () => {
       active = false;
     };
-  }, [accountId]);
+  }, [accountId, effectiveUserId]);
 
   const photosByDir = useMemo(() => {
     const map = new Map<PhotoDirection, StoredCropPhoto>();
@@ -125,10 +136,10 @@ export function CropHealthInspection({
   );
 
   const handleFileChosen = async (direction: PhotoDirection, file: File | undefined) => {
-    if (!file) return;
+    if (!file || !effectiveUserId) return;
     setBusyDirection(direction);
     try {
-      const stored = await analyzeAndStoreCropPhoto(accountId, direction, file);
+      const stored = await analyzeAndStoreCropPhoto(accountId, direction, file, effectiveUserId);
       setPhotos((prev) => [...prev.filter((p) => p.direction !== direction), stored]);
       toast.success(
         `${direction} canopy photo analyzed (ExG ${stored.exgScore}/100 · ${stored.statusTag})`,
@@ -214,7 +225,8 @@ export function CropHealthInspection({
   };
 
   const handleRemovePhoto = async (direction: PhotoDirection) => {
-    await deleteCropPhoto(accountId, direction);
+    if (!effectiveUserId) return;
+    await deleteCropPhoto(accountId, direction, effectiveUserId);
     setPhotos((prev) => prev.filter((p) => p.direction !== direction));
     toast.info(`Removed ${direction} canopy photo.`, { id: "crop-photo-status" });
   };

@@ -6,6 +6,7 @@ import {
   Settings,
   Bell,
   LogOut,
+  Users,
   ChevronDown,
   Sparkles,
   Radio,
@@ -19,6 +20,7 @@ export interface OperatorProfileDropdownProps {
   onOpenAuth: () => void;
   onOpenSettings: () => void;
   onNavigateHome?: ((lat: number, lon: number, label: string) => void) | undefined;
+  onSwitchAccount?: (() => void) | undefined;
   onSignOut: () => void;
   className?: string;
   compact?: boolean;
@@ -29,6 +31,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
   onOpenAuth,
   onOpenSettings,
   onNavigateHome,
+  onSwitchAccount,
   onSignOut,
   className = "",
   compact = false,
@@ -245,7 +248,22 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
           {/* Divider */}
           <div className="my-1.5 h-px bg-[var(--border-subtle)]" />
 
-          {/* 4. Sign Out */}
+          {/* 4. Switch Account */}
+          {onSwitchAccount && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                onSwitchAccount();
+              }}
+              className="btn-ghost w-full justify-start gap-2.5"
+            >
+              <Users className="size-3.5 text-[var(--accent)]" />
+              <span><LocalizedText text="Switch Account" /></span>
+            </button>
+          )}
+
+          {/* 5. Sign Out */}
           <button
             type="button"
             onClick={() => {

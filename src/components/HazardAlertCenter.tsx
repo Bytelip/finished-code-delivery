@@ -50,6 +50,11 @@ import {
   getCropSuitabilityColor,
 } from "@/data/globalCropAtlas600";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import {
+  onActiveUserChange,
+  readUserStorageJson,
+  writeUserStorageJson,
+} from "@/services/userStorage";
 
 export interface TacticalHazardItem {
   key:
@@ -96,6 +101,16 @@ export function HazardAlertCenter({
   const [showBulletin, setShowBulletin] = useState(false);
   const [filterSeverity, setFilterSeverity] = useState<Severity | "all">("all");
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+
+  // Re-hydrate hazard checklist strictly from active user's isolated namespace
+  useEffect(() => {
+    const hydrate = () => {
+      const saved = readUserStorageJson<Record<string, boolean>>("checklists");
+      setCheckedSteps(saved && typeof saved === "object" ? saved : {});
+    };
+    hydrate();
+    return onActiveUserChange(() => hydrate());
+  }, []);
 
   const t = translations[translationLanguage];
   const localize = (text: string) => <LocalizedText text={text} />;
@@ -324,7 +339,11 @@ export function HazardAlertCenter({
   }, [tacticalHazards, filterSeverity, variant]);
 
   const toggleStep = (stepId: string) => {
-    setCheckedSteps((prev) => ({ ...prev, [stepId]: !prev[stepId] }));
+    setCheckedSteps((prev) => {
+      const next = { ...prev, [stepId]: !prev[stepId] };
+      writeUserStorageJson("checklists", next);
+      return next;
+    });
   };
 
   return (
