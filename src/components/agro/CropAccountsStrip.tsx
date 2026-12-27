@@ -39,11 +39,7 @@ export function CropAccountsStrip({
         type="button"
         data-testid="choose-add-crop-btn"
         onClick={onOpenPicker}
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 font-sans text-xs sm:text-sm font-semibold shadow-sm transition-all hover:brightness-105 cursor-pointer"
-        style={{
-          backgroundColor: "var(--accent)",
-          color: "var(--primary-foreground)",
-        }}
+        className="btn-primary shrink-0"
       >
         <Sprout className="size-4 shrink-0" />
         <span>+ Choose / Add Crop</span>
@@ -74,7 +70,7 @@ export function CropAccountsStrip({
                 <button
                   type="button"
                   onClick={() => onOpenAccount(acc.id)}
-                  className="flex min-w-[13.5rem] max-w-[17rem] flex-col gap-1 px-3 py-2 text-left cursor-pointer"
+                  className="btn-card min-w-[13.5rem] max-w-[17rem]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
@@ -119,7 +115,7 @@ export function CropAccountsStrip({
                     e.stopPropagation();
                     onDeleteAccount(acc.id);
                   }}
-                  className="grid w-8 shrink-0 place-items-center border-l border-[var(--border-subtle)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-canvas)] hover:text-[var(--status-danger)] cursor-pointer rounded-r-xl"
+                  className="btn-icon shrink-0"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

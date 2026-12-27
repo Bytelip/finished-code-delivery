@@ -30,6 +30,7 @@ import {
   CROP_ACCOUNTS_EVENT,
   createCropAccount,
   deleteCropAccount,
+  getActiveCropAccountId,
   loadCropAccounts,
   type CropAccount,
 } from "@/services/cropAccountsService";
@@ -581,20 +582,33 @@ function AgroSpaceDashboard({
     [selectedMyCrop, telemetry],
   );
 
+  const activeCropAccount = useMemo(() => {
+    const activeId = getActiveCropAccountId();
+    return cropAccounts.find((account) => account.id === activeId) ?? cropAccounts[0] ?? null;
+  }, [cropAccounts]);
+
   const myCropMapSummary = useMemo(
     () => ({
-      cropName: selectedMyCrop.name,
+      cropName: activeCropAccount?.cropName ?? selectedMyCrop.name,
       cycleLabel: myCropCycle.stageBadgeLabel,
       seasonName: detectedSeason.name,
       isInSeason: myCropAlignment.isInSeason,
       suitabilityScore: myCropSuitability.score,
+      acres: activeCropAccount?.acres ?? 1,
+      fieldLat: activeCropAccount?.lat ?? lat,
+      fieldLon: activeCropAccount?.lon ?? lon,
+      healthScore: telemetry.plantHealth.overall,
     }),
     [
+      activeCropAccount,
       selectedMyCrop.name,
       myCropCycle.stageBadgeLabel,
       detectedSeason.name,
       myCropAlignment.isInSeason,
       myCropSuitability.score,
+      lat,
+      lon,
+      telemetry.plantHealth.overall,
     ],
   );
 
@@ -929,7 +943,7 @@ function AgroSpaceDashboard({
                     <button
                       type="button"
                       onClick={() => setLiveRetryTick((n) => n + 1)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                      className="btn-secondary"
                     >
                       <RefreshCw className="size-3" />
                       <LocalizedText text="Retry" />
@@ -952,21 +966,21 @@ function AgroSpaceDashboard({
               <button
                 type="button"
                 onClick={() => setTab("overview")}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className={tab === "overview" ? "btn-primary" : "btn-secondary"}
               >
                 <LocalizedText text="Overview" />
               </button>
               <button
                 type="button"
                 onClick={() => setTab("crop-atlas")}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className={tab === "crop-atlas" ? "btn-primary" : "btn-secondary"}
               >
                 <LocalizedText text="Crop Atlas" />
               </button>
               <button
                 type="button"
                 onClick={() => setShowMissionBriefModal(true)}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="btn-ghost"
               >
                 <LocalizedText text="Data Guide" />
               </button>

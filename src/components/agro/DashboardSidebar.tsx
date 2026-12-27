@@ -112,7 +112,7 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={onToggle}
-            className="relative grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)] shadow-sm hover:brightness-110 transition-all cursor-pointer"
+            className="btn-icon relative shrink-0"
             title={collapsed ? "Expand Orbital Dock (Tab / H)" : "Collapse Orbital Dock (Tab / H)"}
             aria-expanded={!collapsed}
             aria-controls="dashboard-sections-nav"
@@ -154,12 +154,7 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={onTogglePin}
-            className={cn(
-              "size-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0",
-              isPinned
-                ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-300"
-                : "border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/5",
-            )}
+            className="btn-icon shrink-0"
             title={
               isPinned
                 ? "Pinned: Will not auto-collapse on map drag"
@@ -204,13 +199,10 @@ export function DashboardSidebar({
                 title={collapsed || isMobile ? displayLabel : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-xs font-medium transition-all duration-150 cursor-pointer",
-                  isMobile &&
-                    "h-full min-h-0 flex-col justify-center gap-1 rounded-xl px-1 py-1 text-center",
-                  active
-                    ? "bg-[var(--accent-surface)] text-[var(--accent)] border border-[var(--accent)]/40 shadow-sm"
-                    : "text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--text-primary)] border border-transparent",
-                  !isMobile && collapsed && "justify-center px-0",
+                  active ? "btn-primary" : "btn-secondary",
+                  "relative w-full",
+                  isMobile && "h-full min-h-0 flex-col justify-center text-center",
+                  !isMobile && collapsed && "justify-center",
                 )}
               >
                 {active && (
@@ -292,11 +284,9 @@ export function DashboardSidebar({
                   collapsed ? `${p.name} [${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}]` : undefined
                 }
                 className={cn(
-                  "relative flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-all duration-150 cursor-pointer",
-                  active
-                    ? "border-emerald-500/60 bg-emerald-500/15 shadow-[0_0_14px_rgba(0,255,157,0.22)]"
-                    : "border-transparent hover:border-cyan-500/40 hover:bg-white/5",
-                  collapsed && "justify-center px-0",
+                  active ? "btn-primary" : "btn-secondary",
+                  "relative w-full justify-between text-left",
+                  collapsed && "justify-center",
                 )}
               >
                 <div
@@ -341,10 +331,7 @@ export function DashboardSidebar({
       <button
         type="button"
         onClick={onToggle}
-        className={cn(
-          "mt-auto flex h-11 items-center justify-between border-t border-[var(--border-subtle)] px-3 text-xs font-mono text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] hover:bg-[var(--accent-surface)] cursor-pointer shrink-0",
-          isMobile && "hidden",
-        )}
+        className={cn("btn-ghost mt-auto w-full justify-between shrink-0", isMobile && "hidden")}
         aria-label={
           collapsed ? t("expand_dock", "Expand sidebar") : t("collapse_dock", "Collapse sidebar")
         }

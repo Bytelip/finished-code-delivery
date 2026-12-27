@@ -510,7 +510,7 @@ export function CommandBar({
           <button
             type="button"
             onClick={() => setBannerDismissed(true)}
-            className="text-muted-foreground hover:text-foreground p-0.5"
+            className="btn-icon"
             title="Dismiss notice"
           >
             <X className="size-3.5" />
@@ -597,7 +597,7 @@ export function CommandBar({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="grid size-7 shrink-0 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--accent)]"
+                className="btn-icon shrink-0"
               >
                 <X className="size-3.5" />
               </button>
@@ -609,7 +609,7 @@ export function CommandBar({
               disabled={locating}
               aria-label="Acquire high-precision GPS location"
               title="Acquire high-precision GPS lock"
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-transparent px-1.5 font-mono text-[11px] font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)]/40 hover:bg-[var(--accent-surface)] cursor-pointer disabled:opacity-50"
+              className="btn-secondary shrink-0"
             >
               {locating ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -626,12 +626,7 @@ export function CommandBar({
               onClick={() => void handleCopyShareLink()}
               aria-label="Copy shareable location link"
               title="Copy shareable location link"
-              className={cn(
-                "hidden sm:grid size-7 shrink-0 place-items-center rounded-lg border transition-colors cursor-pointer",
-                copiedShareLink
-                  ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-400"
-                  : "border-transparent text-[var(--text-muted)] hover:border-[var(--accent)]/40 hover:bg-[var(--accent-surface)] hover:text-[var(--accent)]",
-              )}
+              className="btn-icon hidden shrink-0 sm:inline-flex"
             >
               {copiedShareLink ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
             </button>
@@ -647,12 +642,7 @@ export function CommandBar({
               aria-label="Open advanced field search and filters"
               aria-expanded={isParamsDrawerOpen}
               title="Advanced search and field filters"
-              className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-lg border transition-colors cursor-pointer",
-                isParamsDrawerOpen
-                  ? "border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)]"
-                  : "border-transparent text-[var(--text-muted)] hover:border-[var(--accent)]/35 hover:bg-[var(--accent-surface)] hover:text-[var(--accent)]",
-              )}
+              className="btn-icon shrink-0"
             >
               <SlidersHorizontal className="size-3.5" />
             </button>
@@ -664,7 +654,7 @@ export function CommandBar({
                   setSearchPanelOpen(false);
                 }}
                 aria-label="Close mobile search"
-                className="grid md:hidden size-7 shrink-0 place-items-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="btn-icon shrink-0 md:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -753,7 +743,7 @@ export function CommandBar({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleQuickSearch(action)}
-                    className="flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)]/25 hover:bg-[var(--accent-surface)]"
+                    className="btn-card min-w-0"
                   >
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-surface)] text-[var(--accent)]">
                       <Icon className="size-4" />
@@ -788,7 +778,7 @@ export function CommandBar({
             }}
             aria-label="Open location search"
             title="Search location or coordinates"
-            className="grid md:hidden size-8 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
+            className="btn-icon shrink-0 md:hidden"
           >
             <Search className="size-4" />
           </button>
@@ -802,7 +792,7 @@ export function CommandBar({
             }}
             aria-label="Toggle field parameters"
             title="Field parameters"
-            className="grid md:hidden size-8 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
+            className="btn-icon shrink-0 md:hidden"
           >
             <SlidersHorizontal className="size-4" />
           </button>
@@ -842,7 +832,7 @@ export function CommandBar({
           <button
             type="button"
             onClick={() => setIsParamsDrawerOpen(false)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--secondary)] hover:bg-[var(--accent-surface)] text-[var(--text-primary)] font-mono text-xs transition-colors cursor-pointer"
+            className="btn-secondary"
             title="Close Parameters Drawer"
           >
             <X className="size-3.5" /> {t("done", "Done")}
@@ -858,7 +848,7 @@ export function CommandBar({
                   setIsParamsDrawerOpen(false);
                   onOpenMissionBrief();
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--accent)]/35 bg-[var(--accent-surface)] px-3 font-mono text-xs text-[var(--accent)] hover:brightness-110 cursor-pointer"
+                className="btn-secondary"
               >
                 <Rocket className="size-3.5" /> Mission Brief
               </button>
@@ -870,7 +860,7 @@ export function CommandBar({
                   setIsParamsDrawerOpen(false);
                   onOpenTour();
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--accent)]/35 bg-[var(--accent-surface)] px-3 font-mono text-xs text-[var(--accent)] hover:brightness-110 cursor-pointer"
+                className="btn-secondary"
               >
                 <GraduationCap className="size-3.5" /> Guided Tour
               </button>
@@ -929,7 +919,7 @@ export function CommandBar({
               onClick={locate}
               disabled={locating}
               aria-label="Calibrate high-precision field GPS"
-              className="h-7 px-2.5 text-xs font-mono font-semibold shrink-0"
+              className="shrink-0"
               title="Acquire multi-sample high-precision GPS lock"
             >
               {locating ? (
@@ -946,7 +936,7 @@ export function CommandBar({
               size="sm"
               onClick={() => void handleCopyShareLink()}
               aria-label="Share current coordinates link"
-              className="h-7 px-2.5 text-xs font-mono font-semibold shrink-0"
+              className="shrink-0"
               title="Copy shareable link for current field coordinates"
             >
               {copiedShareLink ? (
@@ -1010,12 +1000,7 @@ export function CommandBar({
                     role="radio"
                     aria-checked={season === s}
                     onClick={() => onSeason(s)}
-                    className={cn(
-                      "rounded-md px-2 py-0.5 text-xs transition-all font-mono font-semibold cursor-pointer",
-                      season === s
-                        ? "bg-emerald/20 text-emerald-400 shadow-[0_0_10px_rgba(0,255,157,0.3)] border border-emerald/50"
-                        : "text-muted-foreground hover:text-foreground border border-transparent",
-                    )}
+                    className={season === s ? "btn-primary" : "btn-secondary"}
                   >
                     {s}
                   </button>

@@ -358,7 +358,7 @@ export function FieldShiftCropAdvisor({
                   type="button"
                   aria-label={clearSearchLabel}
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-1 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-md text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="btn-icon absolute right-1 top-1/2 -translate-y-1/2"
                 >
                   <X className="size-4" />
                 </button>
@@ -401,15 +401,10 @@ export function FieldShiftCropAdvisor({
                         data-id={tab}
                         type="button"
                         size="pill"
-                        variant="toggle"
+                        variant={isSelected ? "primary" : "secondary"}
                         aria-pressed={isSelected}
                         onClick={() => setSeasonFilter(tab)}
-                        className={cn(
-                          "min-h-9 rounded-full px-3 py-1 text-xs font-mono font-semibold tracking-normal transition-colors duration-200 cursor-pointer",
-                          isSelected
-                            ? "border border-cyan-400/40 bg-cyan-500/10 text-cyan-300"
-                            : "border border-transparent text-muted-foreground hover:text-foreground",
-                        )}
+                        className="shrink-0"
                       >
                         <LocalizedText text={tab} />
                       </Button>
@@ -597,7 +592,7 @@ export function FieldShiftCropAdvisor({
                 size="sm"
                 variant="secondary"
                 onClick={() => setShowAllCrops((s) => !s)}
-                className="mx-auto w-auto min-h-[40px] rounded-lg border border-cyan-500/30 bg-[#061021]/60 px-6 py-2 text-xs font-semibold text-cyan-300 font-mono flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className="mx-auto w-auto"
               >
                 {showAllCrops ? (
                   <>

@@ -46,7 +46,7 @@ export function LayerInfoModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+          className="btn-icon absolute top-4 right-4"
           title={closeDialogTitle}
         >
           <X className="size-4" />
@@ -100,7 +100,7 @@ export function LayerInfoModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full py-2.5 px-4 rounded-xl bg-[#1D74F5] hover:bg-[#3B82F6] active:bg-[#1E40AF] text-foreground font-semibold text-sm tracking-wide shadow-[0_4px_16px_rgba(29,116,245,0.35)] transition-all duration-150 cursor-pointer"
+          className="btn-primary mt-5 w-full"
         >
           {<LocalizedText text={"OK"} />}
         </button>

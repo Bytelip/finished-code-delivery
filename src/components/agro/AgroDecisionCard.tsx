@@ -481,10 +481,10 @@ export function AgroDecisionCard({
                 <Button
                   type="button"
                   size="sm"
-                  variant="toggle"
+                  variant="primary"
                   aria-pressed="true"
                   onClick={() => setSelectedCropId(activeCrop.id)}
-                  className="relative z-10 h-auto min-h-11 max-w-full flex-wrap justify-start whitespace-normal rounded-md border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-left text-xs text-emerald-400 hover:bg-emerald-500/25"
+                  className="relative z-10 max-w-full"
                   title={`Selected Crop: ${activeCrop.name} (${activeCrop.adjustedScore}/100)`}
                 >
                   <Sprout className="size-4 text-emerald-400" />
@@ -518,7 +518,7 @@ export function AgroDecisionCard({
             type="button"
             size="sm"
             onClick={onExportReport}
-            className="w-full h-8 text-xs font-semibold rounded-lg bg-[var(--accent-surface)] hover:brightness-110 text-[var(--accent)] border border-[var(--accent)]/40 transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-auto"
+            className="w-full mt-auto"
           >
             <FileText className="size-3.5 text-[var(--accent)]" />
             <span>{<LocalizedText text={"📄 Export NASA Field Report"} />}</span>
@@ -574,15 +574,10 @@ export function AgroDecisionCard({
                     key={pill.id}
                     type="button"
                     size="pill"
-                    variant="toggle"
+                    variant={isSelected ? "primary" : "secondary"}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(pill.id)}
-                    className={cn(
-                      "px-2.5 py-1 rounded-full text-xs font-mono whitespace-nowrap transition-all border flex items-center gap-1 cursor-pointer shrink-0",
-                      isSelected
-                        ? "bg-emerald-500/20 text-emerald-400 border-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.3)] font-bold"
-                        : "bg-white/5 text-muted-foreground border-white/10 hover:border-white/20 hover:text-foreground",
-                    )}
+                    className="shrink-0"
                   >
                     <span>{pill.icon}</span>
                     <span>
@@ -636,8 +631,9 @@ export function AgroDecisionCard({
                   {/* Header & 5-Factor Micro Gauges wrapped in select button */}
                   <button
                     type="button"
+                    aria-pressed={crop.id === selectedCropId}
                     onClick={() => setSelectedCropId(crop.id)}
-                    className="w-full text-left cursor-pointer focus:outline-none flex flex-col gap-2"
+                    className="btn-card w-full flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
                   >
                     {/* Header Row: Rank, Crop Name, Botanical Name, Shift Score */}
                     <div className="flex items-center justify-between w-full">
@@ -787,7 +783,7 @@ export function AgroDecisionCard({
                       e.stopPropagation();
                       setModalCrop(crop);
                     }}
-                    className="mt-1 w-auto self-start min-h-[36px] rounded-lg px-4 py-2 text-xs font-semibold"
+                    className="mt-1 w-auto self-start"
                   >
                     <Scale className="size-4" />
                     <span>{<LocalizedText text={"⚡ Compare & Simulate Shift"} />}</span>
@@ -1213,7 +1209,6 @@ export function AgroDecisionCard({
                 type="button"
                 variant="secondary"
                 onClick={() => setModalCrop(null)}
-                className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 {<LocalizedText text={"Close Inspector"} />}
               </Button>
@@ -1237,7 +1232,7 @@ export function AgroDecisionCard({
                   );
                   setModalCrop(null);
                 }}
-                className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs px-4 py-2 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] cursor-pointer flex items-center gap-2 transition-all"
+                className="btn-primary"
               >
                 <Zap className="size-3.5 fill-black" />
                 <span>{<LocalizedText text={"Apply Shift to Farm Plan"} />}</span>

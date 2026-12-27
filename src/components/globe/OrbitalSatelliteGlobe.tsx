@@ -38,8 +38,18 @@ export interface OrbitalGlobeApi {
   zoomIn: () => void;
   zoomOut: () => void;
   zoomTo: (zoom: number) => void;
-  flyTo: (lat: number, lon: number, zoom?: number) => void;
+  flyTo: (lat: number, lon: number, zoom?: number, pitch?: number) => void;
+  setPitch: (pitch: number) => void;
   getZoom: () => number;
+}
+
+export interface OrbitalFieldTerrain {
+  lat: number;
+  lon: number;
+  acres: number;
+  cropName: string;
+  healthScore: number;
+  basemapStyle: string;
 }
 
 export interface OrbitalGlobeMarker {
@@ -60,6 +70,7 @@ export interface OrbitalSatelliteGlobeProps {
   /** 0..1 */
   overlayOpacity: number;
   markers: OrbitalGlobeMarker[];
+  fieldTerrain?: OrbitalFieldTerrain | null;
   onPick: (lat: number, lon: number) => void;
   onZoom: (zoom: number) => void;
   onLoading?: (loading: boolean) => void;
@@ -69,13 +80,14 @@ export interface OrbitalSatelliteGlobeProps {
 
 const round4 = (v: number) => Math.round(v * 10000) / 10000;
 
-function cinematicFlight(lat: number, lon: number, zoom: number) {
+function cinematicFlight(lat: number, lon: number, zoom: number, pitch?: number) {
   return {
     center: [lon, lat] as [number, number],
     zoom,
     essential: true,
     duration: GLOBE_FLY_DURATION_MS,
     easing: easeInOutCubic,
+    ...(pitch == null ? {} : { pitch }),
   };
 }
 
@@ -217,6 +229,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
         style: buildStyle(initial),
         center: [initial.lon, initial.lat],
         zoom: clampGlobeZoom(initial.initialZoom),
+        pitch: initial.fieldTerrain ? 58 : 0,
         minZoom: GLOBE_MIN_ZOOM,
         maxZoom: GLOBE_MAX_ZOOM,
         attributionControl: { compact: true },
@@ -325,10 +338,13 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
       zoomIn: () => map.zoomIn({ duration: GLOBE_ZOOM_DURATION_MS }),
       zoomOut: () => map.zoomOut({ duration: GLOBE_ZOOM_DURATION_MS }),
       zoomTo: (z) => map.zoomTo(clampGlobeZoom(z), { duration: GLOBE_ZOOM_DURATION_MS }),
-      flyTo: (lat, lon, zoom) => {
+      flyTo: (lat, lon, zoom, pitch) => {
         lastTargetRef.current = { lat, lon };
-        map.flyTo(cinematicFlight(lat, lon, clampGlobeZoom(zoom ?? flyToZoomFor(map.getZoom()))));
+        map.flyTo(
+          cinematicFlight(lat, lon, clampGlobeZoom(zoom ?? flyToZoomFor(map.getZoom())), pitch),
+        );
       },
+      setPitch: (pitch) => map.easeTo({ pitch: Math.max(0, Math.min(65, pitch)), duration: 650 }),
       getZoom: () => map.getZoom(),
     };
     initial.onReady(api);
@@ -372,6 +388,46 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     lastTargetRef.current = { lat: props.lat, lon: props.lon };
     map.flyTo(cinematicFlight(props.lat, props.lon, flyToZoomFor(map.getZoom())));
   }, [props.lat, props.lon]);
+
+  // The farm scene is loaded only when selected and draws into this map's existing context.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const fieldTerrain = props.fieldTerrain;
+    let cancelled = false;
+    let layerAdded = false;
+    const layerId = "agrospace-field-terrain";
+
+    if (!fieldTerrain) {
+      if (map.getLayer(layerId)) map.removeLayer(layerId);
+      return;
+    }
+
+    map.flyTo(cinematicFlight(fieldTerrain.lat, fieldTerrain.lon, 15, 58));
+    const addTerrainLayer = async () => {
+      try {
+        const terrain = await import("@/components/globe/fieldTerrainLayer");
+        if (cancelled || mapRef.current !== map) return;
+        if (map.getLayer(layerId)) map.removeLayer(layerId);
+        map.addLayer(terrain.createFieldTerrainLayer(fieldTerrain));
+        layerAdded = true;
+        map.triggerRepaint();
+      } catch (error) {
+        console.warn("3D field terrain unavailable:", error);
+      }
+    };
+
+    if (map.isStyleLoaded()) void addTerrainLayer();
+    else map.once("load", addTerrainLayer);
+
+    return () => {
+      cancelled = true;
+      map.off("load", addTerrainLayer);
+      if (layerAdded && mapRef.current === map && map.getLayer(layerId)) {
+        map.removeLayer(layerId);
+      }
+    };
+  }, [props.fieldTerrain]);
 
   // Basemap + label tile swaps.
   useEffect(() => {
@@ -460,6 +516,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
             ? "roads"
             : undefined,
       );
+      if (map.getLayer("agrospace-field-terrain")) map.moveLayer("agrospace-field-terrain");
     };
     if (map.isStyleLoaded()) apply();
     else map.once("load", apply);

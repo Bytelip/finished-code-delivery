@@ -320,11 +320,7 @@ export function MyCropAndCarePanel({
             data-testid="toggle-crop-picker"
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((o) => !o)}
-            className="inline-flex h-9 items-center gap-2 rounded-xl px-3.5 font-sans text-xs font-semibold shadow-sm transition-all cursor-pointer"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--primary-foreground)",
-            }}
+            className="btn-primary"
           >
             <Search className="size-3.5 shrink-0" />
             <span>{pickerOpen ? "Close Crop Picker" : "Change Crop"}</span>
@@ -338,7 +334,7 @@ export function MyCropAndCarePanel({
               disabled={forecastLoading}
               aria-label="Refresh 7-day forecast"
               title={`Source: ${forecastSource}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer disabled:opacity-50"
+              className="btn-secondary"
             >
               <RefreshCw
                 className={cn("size-3.5 text-[var(--accent)]", forecastLoading && "animate-spin")}
@@ -371,7 +367,7 @@ export function MyCropAndCarePanel({
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear crop search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="btn-icon absolute right-1 top-1/2 -translate-y-1/2"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -385,12 +381,7 @@ export function MyCropAndCarePanel({
                   setAtlasScope("india");
                   setCategoryFilter("ALL");
                 }}
-                className={cn(
-                  "rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
-                  atlasScope === "india"
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-                )}
+                className={atlasScope === "india" ? "btn-primary" : "btn-secondary"}
               >
                 India Atlas ({indiaAtlasCount})
               </button>
@@ -400,12 +391,7 @@ export function MyCropAndCarePanel({
                   setAtlasScope("all");
                   setCategoryFilter("ALL");
                 }}
-                className={cn(
-                  "rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
-                  atlasScope === "all"
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-                )}
+                className={atlasScope === "all" ? "btn-primary" : "btn-secondary"}
               >
                 Global ({MY_CROP_CATALOG.length})
               </button>
@@ -419,12 +405,7 @@ export function MyCropAndCarePanel({
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                  categoryFilter === cat
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                )}
+                className={categoryFilter === cat ? "btn-primary" : "btn-secondary"}
               >
                 {cat === "ALL" ? `All (${filteredCrops.length})` : cat}
               </button>
@@ -440,13 +421,9 @@ export function MyCropAndCarePanel({
                   key={crop.id}
                   type="button"
                   data-testid={`crop-option-${crop.id}`}
+                  aria-pressed={selected}
                   onClick={() => updateCropId(crop.id)}
-                  className={cn(
-                    "flex flex-col items-start rounded-xl border p-2.5 text-left transition-all cursor-pointer",
-                    selected
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] shadow-sm"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent)]/60",
-                  )}
+                  className="btn-card flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-semibold text-[var(--text-primary)]">
@@ -487,7 +464,7 @@ export function MyCropAndCarePanel({
               <button
                 type="button"
                 onClick={() => updatePlantingDate("")}
-                className="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+                className="btn-ghost"
               >
                 Clear
               </button>
@@ -516,12 +493,7 @@ export function MyCropAndCarePanel({
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateStage(st)}
-                  className={cn(
-                    "rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer",
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                  )}
+                  className={active ? "btn-primary" : "btn-secondary"}
                 >
                   {st}
                 </button>
@@ -696,13 +668,9 @@ export function MyCropAndCarePanel({
                 key={day.date}
                 type="button"
                 data-testid={`daily-care-card-${idx}`}
+                aria-pressed={selected}
                 onClick={() => setSelectedDayIndex(idx)}
-                className={cn(
-                  "flex flex-col justify-between rounded-xl border p-2.5 text-left transition-all cursor-pointer",
-                  selected
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]/60",
-                )}
+                className="btn-card flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">

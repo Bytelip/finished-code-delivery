@@ -113,7 +113,7 @@ export function SeasonIndicatorWidget({
                 ? "LAN HTTP fallback active (using map coordinates). Click to retry geolocation."
                 : "Detect browser GPS coordinates and update Agro-Climatic Zone"
             }
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer disabled:opacity-60"
+            className="btn-secondary shrink-0"
           >
             {gpsMode === "locating" ? (
               <Loader2 className="size-3 animate-spin text-[var(--accent)]" />
@@ -143,7 +143,7 @@ export function SeasonIndicatorWidget({
         <button
           type="button"
           onClick={onJumpToMyCrop}
-          className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] cursor-pointer"
+          className="btn-secondary max-w-full"
           title="Jump to My Crop & Daily Care module"
         >
           <Sprout className="size-3.5 shrink-0 text-[var(--status-ok)]" />

@@ -34,12 +34,7 @@ export function LanguageSelector({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={cn(
-          "h-8 px-2 rounded-full border text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm",
-          open
-            ? "bg-[var(--accent-surface)] border-[var(--accent)] text-[var(--accent)]"
-            : "bg-[var(--bg-surface)] hover:bg-[var(--bg-glass)] border-[var(--border-subtle)] text-[var(--accent)] hover:border-[var(--accent)]",
-        )}
+        className={open ? "btn-primary shrink-0" : "btn-secondary shrink-0"}
         title={t("language", "Select Language")}
         aria-label={t("language", "Select Language")}
         aria-expanded={open}
@@ -78,12 +73,11 @@ export function LanguageSelector({
                     setLanguage(l.code);
                     setOpen(false);
                   }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer",
+                  className={
                     isSelected
-                      ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold shadow-[0_0_8px_rgba(6,182,212,0.25)]"
-                      : "text-foreground hover:text-foreground hover:bg-white/10 border border-transparent",
-                  )}
+                      ? "btn-primary w-full justify-between"
+                      : "btn-secondary w-full justify-between"
+                  }
                 >
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-sm">{l.flag}</span>

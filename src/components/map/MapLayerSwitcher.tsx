@@ -229,7 +229,7 @@ export interface MapLayerSwitcherProps {
   onToggleLabels?: (show: boolean) => void;
   enable3dTerrain?: boolean;
   onToggle3dTerrain?: (enable: boolean) => void;
-  viewMode?: "3d" | "2d";
+  viewMode?: "3d" | "terrain" | "2d";
   coordinates?: { lat: number; lon: number };
   compact?: boolean;
   className?: string;
@@ -302,13 +302,7 @@ export function MapLayerSwitcher({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={cn(
-          "group flex items-center gap-2 border text-xs font-mono font-semibold transition-all duration-300 shadow-2xl backdrop-blur-xl cursor-pointer",
-          compact ? "h-8 justify-center rounded-full px-2.5" : "rounded-xl px-3 py-2",
-          isOpen
-            ? "border-cyan-400 bg-[#090D18]/95 text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.35)]"
-            : "border-cyan-500/40 bg-[#080D1A]/90 text-foreground hover:border-cyan-400 hover:text-cyan-300 hover:shadow-[0_0_15px_rgba(6,182,212,0.25)]",
-        )}
+        className="btn-secondary group"
         title={changeBasemapTitle}
         aria-label={changeBasemapTitle}
       >
@@ -363,12 +357,12 @@ export function MapLayerSwitcher({
               </div>
               <div className="flex items-center gap-1">
                 <span className="rounded-md bg-cyan-500/15 border border-cyan-400/30 px-1.5 py-0.2 font-mono text-xs font-bold text-cyan-300 uppercase">
-                  {viewMode === "3d" ? "3D" : "2D"}
+                  {viewMode === "terrain" ? "Field" : viewMode === "3d" ? "3D" : "2D"}
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground transition-colors cursor-pointer"
+                  className="btn-icon"
                   aria-label={closeMenuLabel}
                 >
                   <X className="size-3" />
@@ -419,7 +413,7 @@ export function MapLayerSwitcher({
                 <span>{<LocalizedText text={"Place Labels & Borders"} />}</span>
               </label>
 
-              {/* 3D Terrain Elevation Mesh Toggle */}
+              {/* 3D Field Terrain Mesh Toggle */}
               <label className="flex items-center gap-2 cursor-pointer text-foreground hover:text-emerald-400 transition-colors">
                 <input
                   type="checkbox"
@@ -428,7 +422,7 @@ export function MapLayerSwitcher({
                   className="size-3 rounded-md border-white/20 bg-slate-900 accent-emerald cursor-pointer"
                 />
                 <Box className="size-3 text-emerald-400" />
-                <span>{<LocalizedText text={"3D Terrain Relief Mesh"} />}</span>
+                <span>{<LocalizedText text={"3D Field Terrain Mesh"} />}</span>
               </label>
             </div>
           </motion.div>
@@ -447,12 +441,9 @@ export function MapLayerSwitcher({
         <button
           type="button"
           onClick={() => handleSelectOption(opt)}
-          className={cn(
-            "w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-mono transition-all duration-150 cursor-pointer text-left",
-            isSelected
-              ? "bg-white/15 border border-white/35 text-foreground font-semibold shadow-inner"
-              : "text-foreground hover:bg-white/5 hover:text-foreground border border-transparent",
-          )}
+          className={
+            isSelected ? "btn-primary w-full justify-between" : "btn-secondary w-full justify-between"
+          }
         >
           <div className="flex items-center gap-2 truncate">
             <span className="text-sm shrink-0">{opt.emoji}</span>
@@ -503,12 +494,11 @@ export function MapLayerSwitcher({
                     onStyleChange(opt.id);
                     onSubOptionChange?.(sub.id);
                   }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2 py-1 rounded-md text-xs font-mono transition-all text-left cursor-pointer",
+                  className={
                     isSubSelected
-                      ? "text-cyan-300 font-bold bg-white/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/5",
-                  )}
+                      ? "btn-primary w-full justify-between"
+                      : "btn-secondary w-full justify-between"
+                  }
                   title={sub.description}
                 >
                   <span className="flex items-center gap-1.5 truncate">

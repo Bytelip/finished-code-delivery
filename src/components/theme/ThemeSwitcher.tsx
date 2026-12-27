@@ -69,14 +69,8 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
         <Button
           type="button"
           size="sm"
-          className={cn(
-            variant === "compact"
-              ? "h-7 px-2 rounded-full border gap-1.5"
-              : "h-7 px-2.5 text-xs font-mono font-semibold tracking-wide rounded-full border transition-all duration-200 flex items-center gap-1.5",
-            "cursor-pointer select-none",
-            "bg-[var(--bg-surface)] hover:bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-subtle)] shadow-sm",
-            className,
-          )}
+          variant="secondary"
+          className={className}
           title={`Active Theme: ${currentConfig.name} (${mode === "dark" ? "Dark" : "Light"})`}
           aria-label={`Select theme palette (Active: ${currentConfig.name})`}
         >
@@ -234,12 +228,7 @@ export function ThemeSettingsCard() {
               type="button"
               onClick={() => setTheme(item.id)}
               aria-pressed={isSelected}
-              className={cn(
-                "flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer",
-                isSelected
-                  ? "bg-[var(--accent-surface)] border-[var(--accent)] ring-1 ring-[var(--accent)]"
-                  : "bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--accent)]/60",
-              )}
+              className="btn-card flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
             >
               <div className="flex items-center justify-between w-full gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -291,7 +280,7 @@ export function ThemeSettingsCard() {
               <button
                 type="button"
                 onClick={resetCustomConfig}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="btn-secondary"
               >
                 <RotateCcw className="size-3" /> Reset
               </button>
@@ -299,7 +288,7 @@ export function ThemeSettingsCard() {
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--primary-foreground)] shadow-sm hover:brightness-110 transition-all cursor-pointer"
+              className="btn-primary"
             >
               <Palette className="size-3.5" />
               <LocalizedText text="Customize Theme…" />
@@ -318,12 +307,7 @@ export function ThemeSettingsCard() {
                   key={saved.id}
                   type="button"
                   onClick={() => applySavedCustomTheme(saved.id)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-all cursor-pointer",
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--text-primary)]"
-                      : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                  )}
+                  className={active ? "btn-primary" : "btn-secondary"}
                 >
                   <ThemeSwatch primary={p} secondary={s} size={12} />
                   <span>{saved.name}</span>

@@ -105,11 +105,7 @@ export function TimePlayerPill({
           onClick={onTogglePlay}
           aria-label={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
           title={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full shadow-sm transition-all cursor-pointer"
-          style={{
-            backgroundColor: "var(--accent)",
-            color: "var(--primary-foreground)",
-          }}
+          className="btn-primary shrink-0"
         >
           {isPlaying ? (
             <Pause className="size-3.5 fill-current" />
@@ -124,7 +120,7 @@ export function TimePlayerPill({
           onClick={handlePrev}
           aria-label="Step Backward"
           title="Step Backward"
-          className="grid size-7 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="btn-icon"
         >
           <SkipBack className="size-3.5" />
         </button>
@@ -145,7 +141,7 @@ export function TimePlayerPill({
           onClick={handleNext}
           aria-label="Step Forward"
           title="Step Forward"
-          className="grid size-7 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="btn-icon"
         >
           <SkipForward className="size-3.5" />
         </button>
@@ -172,16 +168,7 @@ export function TimePlayerPill({
           type="button"
           onClick={handleJumpLive}
           title="Jump to Live System Clock"
-          className="flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
-          style={{
-            borderColor: isLive
-              ? "color-mix(in srgb, var(--status-ok) 50%, transparent)"
-              : "var(--border-subtle)",
-            backgroundColor: isLive
-              ? "color-mix(in srgb, var(--status-ok) 15%, var(--bg-surface))"
-              : "var(--bg-surface)",
-            color: isLive ? "var(--status-ok)" : "var(--text-muted)",
-          }}
+          className={isLive ? "btn-primary" : "btn-secondary"}
         >
           <span
             className={cn("size-1.5 rounded-full", isLive && "animate-pulse")}

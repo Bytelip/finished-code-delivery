@@ -7,7 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
 import type { AgroTelemetry } from "@/types/agroSpace";
 import {
   MY_CROP_CATALOG,
@@ -66,7 +65,7 @@ export function CropPickerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid="crop-picker-modal"
-        className="max-w-3xl border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] backdrop-blur-2xl"
+        className="max-h-[85vh] max-w-3xl flex flex-col border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] backdrop-blur-2xl"
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--text-primary)]">
@@ -100,7 +99,7 @@ export function CropPickerModal({
                 type="button"
                 aria-label="Clear modal search"
                 onClick={() => setQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="btn-icon absolute right-1 top-1/2 -translate-y-1/2"
               >
                 <X className="size-4" />
               </button>
@@ -114,12 +113,7 @@ export function CropPickerModal({
                 setScope("india");
                 setCategory("ALL");
               }}
-              className={cn(
-                "rounded-xl border px-3 py-2 transition-colors cursor-pointer",
-                scope === "india"
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-              )}
+              className={scope === "india" ? "btn-primary" : "btn-secondary"}
             >
               India Atlas ({indiaAtlasCount})
             </button>
@@ -129,12 +123,7 @@ export function CropPickerModal({
                 setScope("all");
                 setCategory("ALL");
               }}
-              className={cn(
-                "rounded-xl border px-3 py-2 transition-colors cursor-pointer",
-                scope === "all"
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-              )}
+              className={scope === "all" ? "btn-primary" : "btn-secondary"}
             >
               Global ({MY_CROP_CATALOG.length})
             </button>
@@ -148,12 +137,7 @@ export function CropPickerModal({
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                category === cat
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-              )}
+              className={category === cat ? "btn-primary" : "btn-secondary"}
             >
               {cat === "ALL" ? `All (${crops.length})` : cat}
             </button>
@@ -161,7 +145,7 @@ export function CropPickerModal({
         </div>
 
         {/* Scrollable Crop Grid */}
-        <div className="grid max-h-[min(56dvh,420px)] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
           {rankedCrops.map(({ crop, alignment, suitability, matchBadge }) => (
             <button
               key={crop.id}
@@ -171,20 +155,14 @@ export function CropPickerModal({
                 onSelectCrop(crop);
                 onOpenChange(false);
               }}
-              className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-surface)] cursor-pointer"
+              className="btn-card group flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
             >
-              <div className="flex w-full items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate font-sans text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
-                    {crop.name}
-                  </div>
-                  <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                    {crop.localName ? `${crop.localName} · ` : ""}
-                    {crop.category}
-                  </div>
-                </div>
+              <div className="flex w-full items-start justify-between gap-2 leading-snug">
+                <span className="min-w-0 flex-1 whitespace-normal font-sans text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {crop.name}
+                </span>
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                  className="inline-flex max-w-[48%] shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-left font-mono text-[10px] font-semibold leading-snug whitespace-normal"
                   style={{
                     borderColor: alignment.isInSeason
                       ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -200,7 +178,12 @@ export function CropPickerModal({
                 </span>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+              <div className="min-w-0 whitespace-normal font-mono text-[11px] leading-snug text-[var(--text-muted)]">
+                {crop.localName ? `${crop.localName} · ` : ""}
+                {crop.category}
+              </div>
+
+              <div className="mt-1.5 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] leading-snug text-[var(--text-muted)] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <Gauge className="size-3 text-[var(--accent)]" />
                   Fit {suitability.score}/100
