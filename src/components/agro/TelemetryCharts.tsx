@@ -25,29 +25,35 @@ import { LocalizedText } from "@/components/i18n/LocalizedText";
 const tick = { fill: "var(--text-muted)", fontSize: 12, fontFamily: "var(--font-mono)" };
 const tooltipProps = {
   contentStyle: {
-    background: "var(--bg-surface)",
-    border: "1px solid var(--border-subtle)",
-    borderRadius: 8,
+    background: "var(--surface-glass)",
+    border: "1px solid var(--border-hairline)",
+    borderRadius: "var(--radius-md)",
     boxShadow: "var(--shadow-hud)",
-    backdropFilter: "blur(12px)",
+    backdropFilter: "blur(16px)",
+    WebkitBackdropFilter: "blur(16px)",
     fontFamily: "var(--font-mono)",
-    fontSize: 12,
+    fontSize: "12px",
     color: "var(--text-primary)",
-    padding: "8px 12px",
+    padding: "10px 12px",
   },
-  labelStyle: { color: "var(--accent)", fontWeight: "bold", marginBottom: "4px" },
-  cursor: { stroke: "var(--accent)", strokeOpacity: 0.4, fill: "var(--accent)", fillOpacity: 0.08 },
+  labelStyle: {
+    fontFamily: "var(--font-sans)",
+    color: "var(--accent)",
+    fontWeight: 600,
+    marginBottom: "4px",
+  },
+  cursor: { stroke: "var(--accent)", strokeOpacity: 0.3, fill: "var(--accent)", fillOpacity: 0.06 },
 };
 const legendProps = {
   wrapperStyle: {
-    fontSize: 12,
-    fontFamily: "var(--font-mono)",
-    paddingTop: 8,
-    color: "var(--text-muted)",
+    fontSize: "12px",
+    fontFamily: "var(--font-sans)",
+    paddingTop: 10,
+    color: "var(--text-secondary)",
   },
   iconSize: 8,
 };
-const grid = <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" vertical={false} />;
+const grid = <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />;
 
 function LocalizedChartTick({
   x = 0,
@@ -66,9 +72,9 @@ function LocalizedChartTick({
       y={y}
       textAnchor={textAnchor}
       dominantBaseline="central"
-      fill="var(--text-muted)"
+      fill="var(--text-secondary)"
       fontSize={12}
-      fontFamily="var(--font-mono)"
+      fontFamily="var(--font-sans)"
     >
       <LocalizedText text={String(payload?.value ?? "")} />
     </text>
@@ -151,14 +157,14 @@ export function SoilMoistureChart({ data, depth }: { data: AgroTelemetry["soil"]
       subtitle="SMAP L4 · % saturation profile"
       icon={<Droplets />}
       right={
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-right font-mono text-xs leading-tight">
-          <div className="font-bold text-[var(--accent)]">
-            {<LocalizedText text={"BOREWELL "} />}
+        <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] px-2.5 py-1 text-right text-xs leading-tight">
+          <div className="font-mono font-semibold tabular-nums text-[var(--accent)]">
+            {<LocalizedText text={"Borewell "} />}
             {depth} {<LocalizedText text={" m"} />}
           </div>
-          <div className="text-[var(--text-muted)]">
-            {<LocalizedText text={"aquifer reach "} />}
-            {access}%
+          <div className="font-sans text-[var(--text-muted)]">
+            {<LocalizedText text={"Aquifer reach "} />}
+            <span className="font-mono tabular-nums">{access}%</span>
           </div>
         </div>
       }
@@ -253,10 +259,14 @@ export function PlantHealthRadar({
         </div>
       }
     >
-      <div className={tall ? "h-80" : "h-64"}>
+      <div className={tall ? "h-80 px-2" : "h-68 px-2"}>
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={health.pillars} outerRadius="72%">
-            <PolarGrid stroke="oklch(0.79 0.17 210 / 0.18)" />
+          <RadarChart
+            data={health.pillars}
+            outerRadius="64%"
+            margin={{ top: 18, right: 32, bottom: 18, left: 32 }}
+          >
+            <PolarGrid stroke="var(--chart-grid)" />
             <PolarAngleAxis dataKey="label" tick={<LocalizedChartTick />} />
             <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
             <Tooltip
@@ -269,8 +279,8 @@ export function PlantHealthRadar({
               name="Score"
               stroke="var(--emerald)"
               fill="var(--emerald)"
-              fillOpacity={0.35}
-              strokeWidth={2.2}
+              fillOpacity={0.28}
+              strokeWidth={2}
             />
           </RadarChart>
         </ResponsiveContainer>

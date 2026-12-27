@@ -3,6 +3,16 @@ import {
   parseCropDurationDays,
   type CatalogCropEntry,
 } from "@/services/cropCareAndSeasonEngine";
+import { detectAgroClimaticZone } from "@/data/cropSuitabilityAtlas";
+import { findNearestRegion } from "@/lib/regionLabels";
+import {
+  readUserStorageJson,
+  readUserStorageRaw,
+  removeUserStorage,
+  resolveScopedUserId,
+  writeUserStorageJson,
+  writeUserStorageRaw,
+} from "@/services/userStorage";
 
 export const CROP_ACCOUNTS_STORAGE_KEY = "agrospace_crop_accounts_v1";
 export const ACTIVE_CROP_ACCOUNT_STORAGE_KEY = "agrospace_active_crop_account_v1";
@@ -12,6 +22,7 @@ export type DetailedGrowthStage = "Seedling" | "Vegetative" | "Flowering" | "Mat
 
 export interface CropAccount {
   id: string;
+  userId: string;
   cropId: string;
   cropName: string;
   localName?: string | undefined;
@@ -35,6 +46,34 @@ export interface DetailedCropCycleInfo {
   targetHarvestLabel: string;
   daysToHarvest: number;
   plantingDateObj: Date;
+}
+
+/**
+ * Ensures saved or rendered crop account labels never display corrupt values such as
+ * "0", "0 India", "null", "undefined", or blank strings.
+ */
+export function resolveCleanRegionLabel(
+  rawLabel: string | undefined | null,
+  lat: number,
+  lon: number,
+): string {
+  const trimmed = typeof rawLabel === "string" ? rawLabel.trim() : "";
+  const isCorrupt =
+    !trimmed ||
+    trimmed === "Field Target" ||
+    /^0(\s|,|$)/i.test(trimmed) ||
+    /\b(undefined|null|nan)\b/i.test(trimmed);
+  if (!isCorrupt) return trimmed;
+
+  const nearest = findNearestRegion(lat, lon);
+  if (nearest?.label) return nearest.label;
+
+  const zone = detectAgroClimaticZone(lat, lon);
+  if (zone?.name) return zone.name;
+
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lon >= 0 ? "E" : "W";
+  return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
 }
 
 export function formatDateTimeLocalValue(date: Date): string {
@@ -62,8 +101,12 @@ function notifyAccountsChanged(): void {
   window.dispatchEvent(new CustomEvent(CROP_ACCOUNTS_EVENT));
 }
 
-function sanitizeAccount(raw: Partial<CropAccount>): CropAccount | null {
+function sanitizeAccount(raw: Partial<CropAccount>, expectedUserId: string): CropAccount | null {
   if (!raw || typeof raw.id !== "string" || !raw.id) return null;
+  // Strictly enforce ownership: drop records belonging to any other user.
+  if (typeof raw.userId === "string" && raw.userId !== expectedUserId) return null;
+  if (typeof raw.userId !== "string" || !raw.userId) return null;
+
   const crop = getCatalogCropById(typeof raw.cropId === "string" ? raw.cropId : "");
   const acres =
     typeof raw.acres === "number" && Number.isFinite(raw.acres) && raw.acres > 0
@@ -76,88 +119,91 @@ function sanitizeAccount(raw: Partial<CropAccount>): CropAccount | null {
         : raw.plantingDateTime.slice(0, 16)
       : formatDateTimeLocalValue(new Date());
 
+  const safeLat = typeof raw.lat === "number" && Number.isFinite(raw.lat) ? raw.lat : 12.6622;
+  const safeLon = typeof raw.lon === "number" && Number.isFinite(raw.lon) ? raw.lon : 77.4503;
+
   return {
     id: raw.id,
+    userId: expectedUserId,
     cropId: crop.id,
     cropName: crop.name,
     localName: crop.localName,
     plantingDateTime,
     acres,
-    lat: typeof raw.lat === "number" && Number.isFinite(raw.lat) ? raw.lat : 12.6622,
-    lon: typeof raw.lon === "number" && Number.isFinite(raw.lon) ? raw.lon : 77.4503,
-    regionLabel:
-      typeof raw.regionLabel === "string" && raw.regionLabel.trim()
-        ? raw.regionLabel
-        : "Field Target",
+    lat: safeLat,
+    lon: safeLon,
+    regionLabel: resolveCleanRegionLabel(raw.regionLabel, safeLat, safeLon),
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString(),
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
   };
 }
 
-export function loadCropAccounts(): CropAccount[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(CROP_ACCOUNTS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    const out: CropAccount[] = [];
-    for (const item of parsed) {
-      const cleaned = sanitizeAccount(item as Partial<CropAccount>);
-      if (cleaned) out.push(cleaned);
-    }
-    return out;
-  } catch {
-    return [];
+export function loadCropAccounts(explicitUserId?: string | null): CropAccount[] {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return [];
+  const parsed = readUserStorageJson<unknown>("crops", uid);
+  if (!Array.isArray(parsed)) return [];
+  const out: CropAccount[] = [];
+  for (const item of parsed) {
+    const cleaned = sanitizeAccount(item as Partial<CropAccount>, uid);
+    if (cleaned) out.push(cleaned);
   }
+  return out;
 }
 
-export function saveCropAccounts(accounts: CropAccount[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(CROP_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
-    notifyAccountsChanged();
-  } catch {
-    // Ignore storage quota issues
+export function saveCropAccounts(accounts: CropAccount[], explicitUserId?: string | null): void {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return;
+  const owned = accounts.filter((a) => a.userId === uid);
+  writeUserStorageJson("crops", owned, uid);
+  notifyAccountsChanged();
+}
+
+export function getActiveCropAccountId(explicitUserId?: string | null): string | null {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return null;
+  return readUserStorageRaw("active_crop", uid);
+}
+
+export function setActiveCropAccountId(
+  accountId: string | null,
+  explicitUserId?: string | null,
+): void {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return;
+  if (accountId) {
+    writeUserStorageRaw("active_crop", accountId, uid);
+  } else {
+    removeUserStorage("active_crop", uid);
   }
+  notifyAccountsChanged();
 }
 
-export function getActiveCropAccountId(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(ACTIVE_CROP_ACCOUNT_STORAGE_KEY);
-  } catch {
-    return null;
+export function getCropAccountById(
+  accountId: string,
+  explicitUserId?: string | null,
+): CropAccount | null {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return null;
+  const list = loadCropAccounts(uid);
+  return list.find((a) => a.id === accountId && a.userId === uid) ?? null;
+}
+
+export function createCropAccount(
+  input: {
+    cropId: string;
+    lat: number;
+    lon: number;
+    regionLabel: string;
+    plantingDateTime?: string;
+    acres?: number;
+  },
+  explicitUserId?: string | null,
+): CropAccount {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) {
+    throw new Error("Cannot create a crop account without an authenticated user.");
   }
-}
-
-export function setActiveCropAccountId(accountId: string | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (accountId) {
-      window.localStorage.setItem(ACTIVE_CROP_ACCOUNT_STORAGE_KEY, accountId);
-    } else {
-      window.localStorage.removeItem(ACTIVE_CROP_ACCOUNT_STORAGE_KEY);
-    }
-    notifyAccountsChanged();
-  } catch {
-    // Ignore storage quota issues
-  }
-}
-
-export function getCropAccountById(accountId: string): CropAccount | null {
-  const list = loadCropAccounts();
-  return list.find((a) => a.id === accountId) ?? null;
-}
-
-export function createCropAccount(input: {
-  cropId: string;
-  lat: number;
-  lon: number;
-  regionLabel: string;
-  plantingDateTime?: string;
-  acres?: number;
-}): CropAccount {
   const crop = getCatalogCropById(input.cropId);
   const now = new Date();
   const suffix = Math.random().toString(36).slice(2, 7);
@@ -171,6 +217,7 @@ export function createCropAccount(input: {
 
   const account: CropAccount = {
     id,
+    userId: uid,
     cropId: crop.id,
     cropName: crop.name,
     localName: crop.localName,
@@ -181,15 +228,15 @@ export function createCropAccount(input: {
         : 1.0,
     lat: Math.round(input.lat * 10000) / 10000,
     lon: Math.round(input.lon * 10000) / 10000,
-    regionLabel: input.regionLabel || "Field Target",
+    regionLabel: resolveCleanRegionLabel(input.regionLabel, input.lat, input.lon),
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
   };
 
-  const existing = loadCropAccounts();
+  const existing = loadCropAccounts(uid);
   const next = [account, ...existing];
-  saveCropAccounts(next);
-  setActiveCropAccountId(account.id);
+  saveCropAccounts(next, uid);
+  setActiveCropAccountId(account.id, uid);
   return account;
 }
 
@@ -198,9 +245,12 @@ export function updateCropAccount(
   patch: Partial<
     Pick<CropAccount, "cropId" | "plantingDateTime" | "acres" | "lat" | "lon" | "regionLabel">
   >,
+  explicitUserId?: string | null,
 ): CropAccount | null {
-  const accounts = loadCropAccounts();
-  const idx = accounts.findIndex((a) => a.id === accountId);
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return null;
+  const accounts = loadCropAccounts(uid);
+  const idx = accounts.findIndex((a) => a.id === accountId && a.userId === uid);
   if (idx === -1) return null;
   const current = accounts[idx]!;
   const crop = patch.cropId ? getCatalogCropById(patch.cropId) : getCatalogCropById(current.cropId);
@@ -210,30 +260,36 @@ export function updateCropAccount(
       ? Math.round(patch.acres * 100) / 100
       : current.acres;
 
+  const nextLat = typeof patch.lat === "number" ? Math.round(patch.lat * 10000) / 10000 : current.lat;
+  const nextLon = typeof patch.lon === "number" ? Math.round(patch.lon * 10000) / 10000 : current.lon;
+
   const updated: CropAccount = {
     ...current,
+    userId: uid,
     cropId: crop.id,
     cropName: crop.name,
     localName: crop.localName,
     plantingDateTime: patch.plantingDateTime ?? current.plantingDateTime,
     acres: nextAcres,
-    lat: typeof patch.lat === "number" ? Math.round(patch.lat * 10000) / 10000 : current.lat,
-    lon: typeof patch.lon === "number" ? Math.round(patch.lon * 10000) / 10000 : current.lon,
-    regionLabel: patch.regionLabel ?? current.regionLabel,
+    lat: nextLat,
+    lon: nextLon,
+    regionLabel: resolveCleanRegionLabel(patch.regionLabel ?? current.regionLabel, nextLat, nextLon),
     updatedAt: new Date().toISOString(),
   };
 
   const next = accounts.slice();
   next[idx] = updated;
-  saveCropAccounts(next);
+  saveCropAccounts(next, uid);
   return updated;
 }
 
-export function deleteCropAccount(accountId: string): CropAccount[] {
-  const next = loadCropAccounts().filter((a) => a.id !== accountId);
-  saveCropAccounts(next);
-  if (getActiveCropAccountId() === accountId) {
-    setActiveCropAccountId(next[0]?.id ?? null);
+export function deleteCropAccount(accountId: string, explicitUserId?: string | null): CropAccount[] {
+  const uid = resolveScopedUserId(explicitUserId);
+  if (!uid) return [];
+  const next = loadCropAccounts(uid).filter((a) => a.id !== accountId && a.userId === uid);
+  saveCropAccounts(next, uid);
+  if (getActiveCropAccountId(uid) === accountId) {
+    setActiveCropAccountId(next[0]?.id ?? null, uid);
   }
   return next;
 }

@@ -21,14 +21,14 @@ export function HudCard({
   return (
     <div
       className={cn(
-        "hud-card flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl transition-all duration-200",
+        "hud-card flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl transition-all duration-200",
         className,
       )}
     >
-      <header className="mb-3.5 flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+      <header className="mb-3.5 flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
         <div className="flex min-w-0 items-start gap-2.5">
           {icon && (
-            <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)] [&_svg]:size-4">
+            <div className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] text-[var(--accent)] [&_svg]:size-4">
               {icon}
             </div>
           )}
@@ -37,7 +37,7 @@ export function HudCard({
               <LocalizedText text={title} />
             </h3>
             {subtitle && (
-              <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
+              <p className="mt-0.5 truncate font-sans text-xs text-[var(--text-muted)]">
                 <LocalizedText text={subtitle} />
               </p>
             )}
@@ -56,35 +56,35 @@ export const SEVERITY_STYLES: Record<
 > = {
   nominal: {
     label: "Nominal",
-    text: "text-emerald-400",
-    chip: "border-emerald/40 bg-emerald/10 text-emerald-400 shadow-[0_0_12px_rgba(0,255,157,0.18)]",
-    dot: "bg-emerald shadow-[0_0_6px_#00ff9d]",
-    ring: "border-emerald/30",
-    glow: "glow-emerald",
+    text: "text-[var(--status-ok)]",
+    chip: "border-[var(--border-hairline)] bg-[var(--surface-tile)] text-[var(--status-ok)]",
+    dot: "bg-[var(--status-ok)]",
+    ring: "border-[var(--border-hairline)]",
+    glow: "",
   },
   watch: {
     label: "Watch",
-    text: "text-cyan-300",
-    chip: "border-cyan/40 bg-cyan/10 text-cyan-300 shadow-[0_0_12px_rgba(0,240,255,0.18)]",
-    dot: "bg-cyan shadow-[0_0_6px_#00f0ff]",
-    ring: "border-cyan/35",
-    glow: "glow-cyan",
+    text: "text-[var(--accent)]",
+    chip: "border-[var(--border-hairline)] bg-[var(--surface-tile)] text-[var(--accent)]",
+    dot: "bg-[var(--accent)]",
+    ring: "border-[var(--border-hairline)]",
+    glow: "",
   },
   warning: {
     label: "Warning",
-    text: "text-amber-400",
-    chip: "border-amber/50 bg-amber/15 text-amber-400 shadow-[0_0_14px_rgba(255,183,0,0.25)]",
-    dot: "bg-amber shadow-[0_0_8px_#ffb700]",
-    ring: "border-amber/50",
-    glow: "glow-amber",
+    text: "text-[var(--status-warn)]",
+    chip: "border-amber/40 bg-amber/10 text-[var(--status-warn)]",
+    dot: "bg-[var(--status-warn)]",
+    ring: "border-amber/35",
+    glow: "",
   },
   critical: {
     label: "Critical",
-    text: "text-rose-400",
-    chip: "border-crimson/60 bg-crimson/20 text-rose-400 shadow-[0_0_16px_rgba(255,46,86,0.35)]",
-    dot: "bg-crimson shadow-[0_0_10px_#ff2e56]",
-    ring: "border-crimson/70",
-    glow: "glow-crimson",
+    text: "text-[var(--status-danger)]",
+    chip: "border-crimson/45 bg-crimson/15 text-[var(--status-danger)]",
+    dot: "bg-[var(--status-danger)]",
+    ring: "border-crimson/45",
+    glow: "",
   },
 };
 
@@ -93,13 +93,13 @@ export function SeverityChip({ severity }: { severity: Severity }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider backdrop-blur-md transition-shadow",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-0.5 font-sans text-xs font-medium backdrop-blur-md transition-shadow",
         s.chip,
       )}
     >
       <span
         className={cn(
-          "size-1.5 rounded-full",
+          "size-1.5 rounded-[var(--radius-full)]",
           s.dot,
           (severity === "critical" || severity === "warning") && "animate-pulse",
         )}
@@ -113,7 +113,7 @@ export function Readout({
   label,
   value,
   unit,
-  tone = "text-foreground",
+  tone = "text-[var(--text-primary)]",
 }: {
   label: string;
   value: ReactNode;
@@ -128,8 +128,8 @@ export function Readout({
       : value;
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-      <div className="hud-label truncate text-[11px] sm:text-xs text-[var(--text-muted)]">
+    <div className="min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+      <div className="truncate font-sans text-xs font-medium text-[var(--text-muted)]">
         <LocalizedText text={label} />
       </div>
       <div
@@ -140,7 +140,7 @@ export function Readout({
       >
         {formattedValue}
         {unit && (
-          <span className="ml-1 text-[11px] sm:text-xs font-normal text-[var(--text-muted)]">
+          <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">
             <LocalizedText text={unit} />
           </span>
         )}

@@ -11,6 +11,7 @@ import {
 import { GLOBAL_CROP_ATLAS_600, type CropAtlas600Entry } from "@/data/globalCropAtlas600";
 import type { AgroTelemetry, Irrigation, Season } from "@/types/agroSpace";
 import type { DailyMeteorologyPoint } from "@/services/openMeteoDailyService";
+import { readUserStorageJson, writeUserStorageJson } from "@/services/userStorage";
 
 export const GROWTH_STAGES = ["Seedling", "Vegetative", "Flowering", "Fruiting/Harvest"] as const;
 
@@ -94,43 +95,32 @@ export function getCatalogCropById(cropId: string): CatalogCropEntry {
   return MY_CROP_BY_ID.get(cropId) ?? MY_CROP_BY_ID.get(DEFAULT_MY_CROP_ID) ?? MY_CROP_CATALOG[0]!;
 }
 
-export function loadMyCropState(): MyCropState {
+export function loadMyCropState(explicitUserId?: string | null): MyCropState {
   const fallback: MyCropState = {
     cropId: DEFAULT_MY_CROP_ID,
     plantingDate: "",
     growthStage: "Auto",
   };
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.localStorage.getItem(MY_CROP_STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<MyCropState>;
-    const cropId =
-      typeof parsed.cropId === "string" && MY_CROP_BY_ID.has(parsed.cropId)
-        ? parsed.cropId
-        : DEFAULT_MY_CROP_ID;
-    const plantingDate =
-      typeof parsed.plantingDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.plantingDate)
-        ? parsed.plantingDate
-        : "";
-    const growthStage: GrowthStageSelection =
-      parsed.growthStage === "Auto" ||
-      (GROWTH_STAGES as readonly string[]).includes(String(parsed.growthStage))
-        ? (parsed.growthStage as GrowthStageSelection)
-        : "Auto";
-    return { cropId, plantingDate, growthStage };
-  } catch {
-    return fallback;
-  }
+  const parsed = readUserStorageJson<Partial<MyCropState>>("my_crop", explicitUserId);
+  if (!parsed) return fallback;
+  const cropId =
+    typeof parsed.cropId === "string" && MY_CROP_BY_ID.has(parsed.cropId)
+      ? parsed.cropId
+      : DEFAULT_MY_CROP_ID;
+  const plantingDate =
+    typeof parsed.plantingDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.plantingDate)
+      ? parsed.plantingDate
+      : "";
+  const growthStage: GrowthStageSelection =
+    parsed.growthStage === "Auto" ||
+    (GROWTH_STAGES as readonly string[]).includes(String(parsed.growthStage))
+      ? (parsed.growthStage as GrowthStageSelection)
+      : "Auto";
+  return { cropId, plantingDate, growthStage };
 }
 
-export function saveMyCropState(state: MyCropState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(MY_CROP_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota issues
-  }
+export function saveMyCropState(state: MyCropState, explicitUserId?: string | null): void {
+  writeUserStorageJson("my_crop", state, explicitUserId);
 }
 
 export function filterCatalogCrops(

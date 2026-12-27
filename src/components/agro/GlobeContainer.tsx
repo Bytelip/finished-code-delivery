@@ -24,11 +24,11 @@ export function GlobeContainer(props: GlobeViewportProps) {
       data-lat={lat}
       data-lon={lon}
       data-layer={activeLayer}
-      className="relative w-full h-[calc(100vh-140px)] min-h-[580px] max-h-[820px] rounded-2xl border border-white/[0.08] bg-[#03060d] overflow-hidden select-none shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] mb-4 flex items-center justify-center"
+      className="relative w-full h-[calc(100vh-140px)] min-h-[580px] max-h-[820px] rounded-[var(--radius-lg)] border border-white/[0.08] bg-[#03060d] overflow-hidden select-none shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] mb-4 flex items-center justify-center"
     >
-      <div className="flex flex-col items-center gap-3 text-cyan-400/80">
-        <div className="w-8 h-8 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin" />
-        <span className="font-mono text-xs uppercase tracking-widest">
+      <div className="flex flex-col items-center gap-3 text-[var(--accent)]">
+        <div className="w-8 h-8 rounded-[var(--radius-full)] border-2 border-cyan-400 border-t-transparent animate-spin" />
+        <span className="font-mono text-xs tracking-wide">
           Initializing AgroSpace Orbital Telemetry...
         </span>
       </div>

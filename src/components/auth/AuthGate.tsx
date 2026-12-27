@@ -13,11 +13,14 @@ import {
   syncUrlCoords,
 } from "@/utils/preciseLocation";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import { setActiveUserId } from "@/services/userStorage";
+import { resetPhotoMemoryCache } from "@/services/cropPhotoDb";
 
 interface AuthGateProps {
   children: (props: {
     user: UserProfile;
     onSignOut: () => void;
+    onSwitchAccount: () => void;
     onUpdateUser: (u: UserProfile) => void;
   }) => React.ReactNode;
   onLiveLocationAcquired?: (lat: number, lon: number, locationName: string) => void;
@@ -36,6 +39,8 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
     if (assurance.currentLevel === "aal1" && assurance.nextLevel === "aal2") {
       const userRes = await supabase.auth.getUser().catch(() => null);
       setMfaEmail(userRes?.data?.user?.email ?? undefined);
+      setActiveUserId(null);
+      resetPhotoMemoryCache();
       setCurrentUser(null);
       saveStoredUser(null);
       setMfaRequired(true);
@@ -46,6 +51,7 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
     const profile = await fetchSignedInProfile();
     setMfaRequired(false);
     setMfaEmail(undefined);
+    setActiveUserId(profile?.id ?? null);
     setCurrentUser(profile);
     // Display cache only; access is always decided by the live session above.
     saveStoredUser(profile);
@@ -63,6 +69,8 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
           const userRes = await supabase.auth.getUser().catch(() => null);
           if (!active) return;
           setMfaEmail(userRes?.data?.user?.email ?? undefined);
+          setActiveUserId(null);
+          resetPhotoMemoryCache();
           setCurrentUser(null);
           saveStoredUser(null);
           setMfaRequired(true);
@@ -74,6 +82,7 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
         if (!active) return;
         setMfaRequired(false);
         setMfaEmail(undefined);
+        setActiveUserId(profile?.id ?? null);
         setCurrentUser(profile);
         // Display cache only; access is always decided by the live session above.
         saveStoredUser(profile);
@@ -146,6 +155,8 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
             if (!hasPendingCode) {
               setMfaRequired(false);
               setMfaEmail(undefined);
+              setActiveUserId(null);
+              resetPhotoMemoryCache();
               setCurrentUser(null);
               saveStoredUser(null);
               setSessionChecked(true);
@@ -303,6 +314,8 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
     const assurance = await getMfaAssuranceLevel();
     if (assurance.currentLevel === "aal1" && assurance.nextLevel === "aal2") {
       setMfaEmail(user.email || undefined);
+      setActiveUserId(null);
+      resetPhotoMemoryCache();
       setCurrentUser(null);
       saveStoredUser(null);
       setMfaRequired(true);
@@ -310,6 +323,7 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
     }
     setMfaRequired(false);
     setMfaEmail(undefined);
+    setActiveUserId(user.id);
     setCurrentUser(user);
     saveStoredUser(user);
   };
@@ -326,11 +340,32 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
       // Ignore sessionStorage errors in restricted browser modes
     }
     await signOut();
+    setActiveUserId(null);
+    resetPhotoMemoryCache();
     saveStoredUser(null);
     setMfaRequired(false);
     setMfaEmail(undefined);
     setCurrentUser(null);
-    toast.info(<LocalizedText text="Signed out" />);
+    toast.info(<LocalizedText text="Signed out" />, { id: "auth-status" });
+  };
+
+  const handleSwitchAccount = async () => {
+    hasAcquiredInitialGps.current = false;
+    try {
+      window.sessionStorage?.removeItem("agro_initial_gps_done");
+    } catch {
+      // Ignore sessionStorage errors in restricted browser modes
+    }
+    await signOut();
+    setActiveUserId(null);
+    resetPhotoMemoryCache();
+    saveStoredUser(null);
+    setMfaRequired(false);
+    setMfaEmail(undefined);
+    setCurrentUser(null);
+    toast.info(<LocalizedText text="Sign in or create another account" />, {
+      id: "auth-status",
+    });
   };
 
   const handleUpdateUser = (updated: UserProfile) => {
@@ -364,6 +399,13 @@ export function AuthGate({ children, onLiveLocationAcquired }: AuthGateProps) {
   }
 
   return (
-    <>{children({ user: currentUser, onSignOut: handleSignOut, onUpdateUser: handleUpdateUser })}</>
+    <React.Fragment key={currentUser.id}>
+      {children({
+        user: currentUser,
+        onSignOut: handleSignOut,
+        onSwitchAccount: handleSwitchAccount,
+        onUpdateUser: handleUpdateUser,
+      })}
+    </React.Fragment>
   );
 }

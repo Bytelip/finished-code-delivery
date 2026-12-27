@@ -77,8 +77,8 @@ function CoordInput({
     setDraft(String(c));
   };
   return (
-    <label className="flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 shadow-inner focus-within:border-[var(--accent)] transition-all">
-      <span className="hud-label text-xs text-[var(--accent)] font-bold">{label}</span>
+    <label className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 shadow-inner focus-within:border-[var(--accent)] transition-all">
+      <span className="font-mono text-xs text-[var(--accent)] font-bold">{label}</span>
       <Input
         inputMode="decimal"
         aria-label={label === "Lat" ? "Latitude" : "Longitude"}
@@ -86,7 +86,7 @@ function CoordInput({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && commit()}
-        className="h-6 w-18 border-0 bg-transparent p-0 font-mono text-xs font-semibold tabular-nums text-foreground focus-visible:ring-0 focus-visible:outline-none"
+        className="h-6 w-18 border-0 bg-transparent p-0 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)] focus-visible:ring-0 focus-visible:outline-none"
       />
     </label>
   );
@@ -104,11 +104,11 @@ function Field({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-md border border-border/30 bg-card/40 px-2.5 py-1.5 backdrop-blur-sm min-w-0",
+        "flex items-center gap-2 rounded-[var(--radius-sm)] border border-border/30 bg-card/40 px-2.5 py-1.5 backdrop-blur-sm min-w-0",
         className,
       )}
     >
-      <span className="hud-label text-xs text-muted-foreground font-semibold shrink-0">
+      <span className="font-mono text-xs text-[var(--text-muted)] font-semibold shrink-0">
         {label}
       </span>
       {children}
@@ -133,6 +133,7 @@ export function CommandBar({
   onOpenAuth,
   onOpenSettings,
   onNavigateHome,
+  onSwitchAccount,
   onSignOut,
   onUpdateUser,
   onOpenMissionBrief,
@@ -155,6 +156,7 @@ export function CommandBar({
   onOpenAuth?: () => void;
   onOpenSettings?: () => void;
   onNavigateHome?: (lat: number, lon: number, label: string) => void;
+  onSwitchAccount?: () => void;
   onSignOut?: () => void;
   onUpdateUser?: (u: UserProfile) => void;
   onOpenMissionBrief?: () => void;
@@ -483,33 +485,34 @@ export function CommandBar({
   };
 
   return (
-    <div className="sticky top-0 z-[100] overflow-visible border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-2xl shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+    <div className="sticky top-0 z-[100] overflow-visible border-b border-[var(--border-hairline)] bg-[var(--surface-glass)] backdrop-blur-2xl shadow-[var(--specular-highlight)]">
       {/* ---------------- INSECURE LAN HOST BANNER ---------------- */}
       {showInsecureBanner && !bannerDismissed && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/40 bg-amber-500/15 px-3 py-2 font-mono text-xs text-amber-400 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/40 bg-amber-500/15 px-3 py-2 font-mono text-xs text-[var(--status-warn)] sm:px-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <AlertTriangle className="size-4 shrink-0 text-amber-400" />
+            <AlertTriangle className="size-4 shrink-0 text-[var(--status-warn)]" />
             <span className="break-words">
-              {<LocalizedText text={"Browsers block hardware GPS on insecure LAN HTTP ("} />}
+              <LocalizedText text="Browsers block hardware GPS on insecure LAN HTTP (" />
               <code>http://{host}</code>
-              {<LocalizedText text={"). Approximate location used."} />}
+              <LocalizedText text="). Approximate location used." />
             </span>
             <a
               href={`https://${host}`}
-              className="ml-1 inline-flex items-center gap-1 font-semibold text-cyan-300 hover:underline"
+              className="ml-1 inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
             >
-              {<LocalizedText text={"Switch to HTTPS "} />}
+              <LocalizedText text="Switch to HTTPS " />
               <ExternalLink className="size-3" />
             </a>
-            <span className="hidden xl:inline text-muted-foreground ml-2">
-              {<LocalizedText text={"(or open "} />}
+            <span className="hidden xl:inline text-[var(--text-muted)] ml-2">
+              <LocalizedText text="(or open " />
               <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>{" "}
-              {<LocalizedText text={" and add"} />} <code>http://{host}</code>)
+              <LocalizedText text=" and add" /> <code>http://{host}</code>)
             </span>
           </div>
           <button
             type="button"
             onClick={() => setBannerDismissed(true)}
+            aria-label="Dismiss notice"
             className="btn-icon"
             title="Dismiss notice"
           >
@@ -522,7 +525,7 @@ export function CommandBar({
       <div className="relative z-40 flex h-14 w-full max-w-full flex-nowrap items-center justify-between gap-2 md:gap-3 overflow-visible px-2.5 sm:px-3">
         {/* Zone 1 (Left): Brand */}
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-          <div className="grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--accent)] shadow-sm">
+          <div className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--accent)] shadow-sm">
             <Satellite className="size-4 animate-pulse" />
           </div>
           <div className="flex flex-col leading-none sm:flex-row sm:items-center sm:gap-1.5">
@@ -530,10 +533,10 @@ export function CommandBar({
               AgroSpace
             </span>
             <div className="mt-0.5 flex items-center gap-1 sm:mt-0">
-              <span className="font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[var(--status-ok)]">
+              <span className="font-mono text-xs font-semibold text-[var(--status-ok)]">
                 Nexus
               </span>
-              <span className="hidden xl:inline-flex shrink-0 rounded-full border border-[var(--accent)]/35 bg-[var(--accent-surface)] px-1.5 font-mono text-xs font-semibold leading-4 text-[var(--accent)]">
+              <span className="hidden xl:inline-flex shrink-0 rounded-[var(--radius-full)] border border-[var(--accent)]/35 bg-[var(--accent-surface)] px-1.5 font-mono text-xs font-semibold leading-4 text-[var(--accent)]">
                 v2.4
               </span>
             </div>
@@ -550,7 +553,7 @@ export function CommandBar({
               : "relative hidden md:flex md:flex-1 md:max-w-md lg:max-w-xl md:mx-2",
           )}
         >
-          <div className="group flex h-9 md:h-9 w-full items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 shadow-sm transition-all duration-200 focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-glow)]">
+          <div className="group flex min-h-10 w-full items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 shadow-sm transition-all duration-200 focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-glow)]">
             <span className="grid size-6 shrink-0 place-items-center text-[var(--accent)]">
               {searching ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -581,7 +584,7 @@ export function CommandBar({
               }}
               onKeyDown={handleKeyDown}
               placeholder="Search place, farm, or lat/lon…"
-              className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 font-sans text-xs sm:text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground/80 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 font-sans text-xs sm:text-sm text-[var(--text-primary)] shadow-none outline-none placeholder:text-[var(--text-muted)] focus-visible:ring-0 focus-visible:ring-offset-0"
             />
             {searchQuery && (
               <button
@@ -597,9 +600,9 @@ export function CommandBar({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="btn-icon shrink-0"
+                className="btn-icon"
               >
-                <X className="size-3.5" />
+                <X className="size-3.5 text-[var(--text-muted)]" />
               </button>
             )}
             <button
@@ -609,14 +612,14 @@ export function CommandBar({
               disabled={locating}
               aria-label="Acquire high-precision GPS location"
               title="Acquire high-precision GPS lock"
-              className="btn-secondary shrink-0"
+              className="btn-ghost shrink-0"
             >
               {locating ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin text-[var(--accent)]" />
               ) : (
-                <Crosshair className="size-3.5" />
+                <Crosshair className="size-3.5 text-[var(--accent)]" />
               )}
-              <span className="hidden lg:inline">
+              <span className="hidden lg:inline text-[var(--accent)]">
                 <LocalizedText text="GPS" />
               </span>
             </button>
@@ -626,9 +629,14 @@ export function CommandBar({
               onClick={() => void handleCopyShareLink()}
               aria-label="Copy shareable location link"
               title="Copy shareable location link"
-              className="btn-icon hidden shrink-0 sm:inline-flex"
+              aria-pressed={copiedShareLink}
+              className="btn-icon hidden sm:inline-flex"
             >
-              {copiedShareLink ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
+              {copiedShareLink ? (
+                <Check className="size-3.5 text-[var(--status-ok)]" />
+              ) : (
+                <Share2 className="size-3.5" />
+              )}
             </button>
             <button
               type="button"
@@ -642,7 +650,7 @@ export function CommandBar({
               aria-label="Open advanced field search and filters"
               aria-expanded={isParamsDrawerOpen}
               title="Advanced search and field filters"
-              className="btn-icon shrink-0"
+              className="btn-icon"
             >
               <SlidersHorizontal className="size-3.5" />
             </button>
@@ -654,7 +662,7 @@ export function CommandBar({
                   setSearchPanelOpen(false);
                 }}
                 aria-label="Close mobile search"
-                className="btn-icon shrink-0 md:hidden"
+                className="btn-icon md:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -666,11 +674,11 @@ export function CommandBar({
               id="agrospace-search-suggestions"
               role="region"
               aria-label="Search suggestions"
-              className="absolute left-0 right-0 top-full z-[1100] mt-2 max-h-[min(70dvh,30rem)] w-full max-w-[calc(100vw-1rem)] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-hud)] backdrop-blur-2xl sm:p-3"
+              className="absolute left-0 right-0 top-full z-[1100] mt-2 max-h-[min(70dvh,30rem)] w-full max-w-[calc(100vw-1rem)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-hud)] backdrop-blur-2xl sm:p-3"
             >
               {searchResults.length > 0 && dropdownOpen && (
                 <div className="mb-2">
-                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-2 py-2 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-2 py-2 font-mono text-xs text-[var(--text-muted)]">
                     <span className="flex items-center gap-2 text-[var(--accent)]">
                       <Globe2 className="size-4" /> Places and coordinate matches
                     </span>
@@ -695,7 +703,7 @@ export function CommandBar({
                           }}
                           onMouseEnter={() => setSelectedIndex(idx)}
                           className={cn(
-                            "flex cursor-pointer items-start gap-3 rounded-xl border border-transparent p-2.5 text-xs transition-all",
+                            "flex cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border border-transparent p-2.5 text-xs transition-all",
                             isHighlighted
                               ? "border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--text-primary)]"
                               : "hover:bg-black/5 dark:hover:bg-white/[0.04]",
@@ -733,7 +741,7 @@ export function CommandBar({
                 </div>
               )}
 
-              <div className="px-2 pb-1 pt-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <div className="px-2 pb-1 pt-2 font-mono text-xs font-semibold text-[var(--accent)]">
                 {searchQuery.trim().length < 2 ? "Search suggestions" : "Explore AgroSpace"}
               </div>
               <div className="grid gap-1 sm:grid-cols-2">
@@ -743,16 +751,16 @@ export function CommandBar({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleQuickSearch(action)}
-                    className="btn-card min-w-0"
+                    className="btn-ghost w-full min-w-0 justify-start gap-3 text-left"
                   >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-surface)] text-[var(--accent)]">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--accent)]/25 bg-[var(--accent-surface)] text-[var(--accent)]">
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
                         {label}
                       </span>
-                      <span className="block truncate text-xs text-[var(--text-muted)]">
+                      <span className="block truncate text-xs font-normal text-[var(--text-muted)]">
                         {detail}
                       </span>
                     </span>
@@ -778,9 +786,9 @@ export function CommandBar({
             }}
             aria-label="Open location search"
             title="Search location or coordinates"
-            className="btn-icon shrink-0 md:hidden"
+            className="btn-icon md:hidden"
           >
-            <Search className="size-4" />
+            <Search className="size-4 text-[var(--accent)]" />
           </button>
           <button
             type="button"
@@ -792,7 +800,8 @@ export function CommandBar({
             }}
             aria-label="Toggle field parameters"
             title="Field parameters"
-            className="btn-icon shrink-0 md:hidden"
+            aria-expanded={isParamsDrawerOpen}
+            className="btn-icon md:hidden"
           >
             <SlidersHorizontal className="size-4" />
           </button>
@@ -806,6 +815,7 @@ export function CommandBar({
               onOpenAuth={onOpenAuth || (() => {})}
               onOpenSettings={onOpenSettings || (() => {})}
               onNavigateHome={onNavigateHome}
+              onSwitchAccount={onSwitchAccount}
               onSignOut={onSignOut || (() => {})}
             />
           </div>
@@ -816,7 +826,7 @@ export function CommandBar({
       <div
         ref={paramsDrawerRef}
         className={cn(
-          "transition-all duration-300 z-[900] absolute top-[3.75rem] left-1/2 -translate-x-1/2 w-[min(calc(100vw-1rem),56rem)] rounded-xl bg-[var(--bg-surface)] backdrop-blur-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-hud)] p-3 sm:p-4 max-h-[calc(100dvh-5rem)] overflow-y-auto overflow-x-hidden",
+          "transition-all duration-300 z-[900] absolute top-[3.75rem] left-1/2 -translate-x-1/2 w-[min(calc(100vw-1rem),56rem)] rounded-[var(--radius-lg)] bg-[var(--bg-surface)] backdrop-blur-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-hud)] p-3 sm:p-4 max-h-[calc(100dvh-5rem)] overflow-y-auto overflow-x-hidden",
           isParamsDrawerOpen
             ? "opacity-100 scale-100 pointer-events-auto visible"
             : "opacity-0 scale-95 pointer-events-none invisible max-h-0 overflow-hidden p-0 border-0",
@@ -825,8 +835,8 @@ export function CommandBar({
         <div className="flex items-center justify-between pb-2 mb-3 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="size-4 text-[var(--accent)]" />
-            <span className="font-mono text-xs font-bold text-[var(--accent)] tracking-wider uppercase">
-              {<LocalizedText text={"Field Target & Simulation Parameters"} />}
+            <span className="font-mono text-xs font-bold text-[var(--accent)]">
+              <LocalizedText text="Field target & simulation parameters" />
             </span>
           </div>
           <button
@@ -850,7 +860,7 @@ export function CommandBar({
                 }}
                 className="btn-secondary"
               >
-                <Rocket className="size-3.5" /> Mission Brief
+                <Rocket className="size-3.5 text-[var(--accent)]" /> Mission Brief
               </button>
             )}
             {onOpenTour && (
@@ -862,7 +872,7 @@ export function CommandBar({
                 }}
                 className="btn-secondary"
               >
-                <GraduationCap className="size-3.5" /> Guided Tour
+                <GraduationCap className="size-3.5 text-[var(--accent)]" /> Guided Tour
               </button>
             )}
           </div>
@@ -890,12 +900,12 @@ export function CommandBar({
             {accuracyBadge !== null && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tracking-wider shrink-0",
+                  "inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-xs font-semibold shrink-0",
                   accuracyBadge.type === "pinned"
-                    ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(0,255,157,0.3)]"
+                    ? "border-emerald-500/60 bg-emerald-500/20 text-[var(--status-ok)]"
                     : accuracyBadge.type === "high"
-                      ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-300 shadow-[0_0_10px_rgba(0,240,255,0.25)]"
-                      : "border-amber-500/50 bg-amber-500/15 text-amber-400 shadow-[0_0_10px_rgba(255,183,0,0.25)]",
+                      ? "border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)]"
+                      : "border-amber-500/50 bg-amber-500/15 text-[var(--status-warn)]",
                 )}
                 title={
                   accuracyBadge.type === "pinned"
@@ -904,7 +914,7 @@ export function CommandBar({
                 }
               >
                 {accuracyBadge.type === "pinned" ? (
-                  <Check className="size-3 text-emerald-400" />
+                  <Check className="size-3 text-[var(--status-ok)]" />
                 ) : (
                   <Navigation className="size-2.5" />
                 )}
@@ -927,7 +937,7 @@ export function CommandBar({
               ) : (
                 <Crosshair className="size-3 mr-1 text-[var(--accent)]" />
               )}
-              {<LocalizedText text={"GPS"} />}
+              <LocalizedText text="GPS" />
             </Button>
 
             {/* Copy Shareable Location Link */}
@@ -963,7 +973,7 @@ export function CommandBar({
               />
               <span className="w-10 text-right font-mono text-xs font-bold tabular-nums text-[var(--accent)]">
                 {borewellDepth}
-                {<LocalizedText text={"m"} />}
+                <LocalizedText text="m" />
               </span>
             </Field>
 
@@ -972,7 +982,7 @@ export function CommandBar({
               <Select value={irrigation} onValueChange={(v) => onIrrigation(v as Irrigation)}>
                 <SelectTrigger
                   aria-label="Irrigation"
-                  className="h-7 w-28 bg-background/80 text-xs font-mono border-border/60 shrink-0"
+                  className="h-9 w-28 rounded-[var(--radius-sm)] bg-background/80 text-xs font-mono border-border/60 shrink-0"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -989,7 +999,7 @@ export function CommandBar({
             {/* Season Radios */}
             <Field label="Season" className="shrink-0 whitespace-nowrap">
               <div
-                className="flex rounded-md border border-border/50 bg-background/80 p-0.5"
+                className="flex gap-1 rounded-[var(--radius-md)] border border-border/50 bg-background/80 p-0.5"
                 role="radiogroup"
                 aria-label="Season"
               >
@@ -1014,9 +1024,9 @@ export function CommandBar({
                 <SelectTrigger
                   aria-label="Scenario simulator"
                   className={cn(
-                    "h-7 w-28 bg-background/80 text-xs font-mono font-semibold truncate shrink-0",
+                    "h-9 w-28 rounded-[var(--radius-sm)] bg-background/80 text-xs font-mono font-semibold truncate shrink-0",
                     alert
-                      ? "border-crimson/70 text-rose-400 shadow-[0_0_12px_rgba(255,46,86,0.35)]"
+                      ? "border-crimson/70 text-[var(--status-danger)]"
                       : "border-border/60",
                   )}
                 >
@@ -1032,7 +1042,7 @@ export function CommandBar({
               </Select>
               {alert && (
                 <span
-                  className="size-2 animate-pulse rounded-full bg-crimson shadow-[0_0_8px_#ff2e56] shrink-0"
+                  className="size-2 animate-pulse rounded-[var(--radius-full)] bg-crimson shrink-0"
                   aria-hidden
                 />
               )}

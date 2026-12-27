@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   Layers,
   Check,
@@ -252,30 +253,69 @@ export function MapLayerSwitcher({
 }: MapLayerSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedOption, setExpandedOption] = useState<BasemapStyle | null>(currentStyle);
+  const [menuPos, setMenuPos] = useState<{
+    bottom: number;
+    left: number;
+    maxHeight: number;
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const changeBasemapTitle = useLocalizedValue("Change Basemap & Terrain Layers");
   const closeMenuLabel = useLocalizedValue("Close basemap menu");
   const layerInfoLabel = useLocalizedValue("Layer info");
+
+  // Compute portal anchor opening upward above the trigger so overflow-hidden parents never clip it.
+  const updateMenuPosition = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn || typeof window === "undefined") return;
+    const rect = btn.getBoundingClientRect();
+    const menuWidth = 224; // w-56
+    const bottom = Math.max(12, window.innerHeight - rect.top + 8);
+    const left = Math.min(
+      Math.max(12, rect.right - menuWidth),
+      Math.max(12, window.innerWidth - menuWidth - 12),
+    );
+    const maxHeight = Math.max(180, Math.min(440, rect.top - 16));
+    setMenuPos({ bottom, left, maxHeight });
+  }, []);
 
   // Sync expanded section with active selection
   useEffect(() => {
     setExpandedOption(currentStyle);
   }, [currentStyle]);
 
-  // Close popover when clicking outside
+  // Reposition on open/resize/scroll and close on outside click or Escape
   useEffect(() => {
+    if (!isOpen) return;
+    updateMenuPosition();
+
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const inTrigger = containerRef.current?.contains(target) ?? false;
+      const inMenu = menuRef.current?.contains(target) ?? false;
+      if (!inTrigger && !inMenu) {
         setIsOpen(false);
       }
     }
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
     }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
     };
-  }, [isOpen]);
+  }, [isOpen, updateMenuPosition]);
 
   const activeOption = BASEMAP_OPTIONS.find((o) => o.id === currentStyle) ?? BASEMAP_OPTIONS[0]!;
 
@@ -300,30 +340,40 @@ export function MapLayerSwitcher({
     >
       {/* ---------------- 1. COMPACT FLOATING LAYERS BUTTON (ZOOM EARTH / GOOGLE MAPS STYLE) ---------------- */}
       <button
+        ref={triggerRef}
         type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="btn-secondary group"
+        className="btn-secondary"
         title={changeBasemapTitle}
         aria-label={changeBasemapTitle}
       >
         {compact ? (
           <>
-            <Layers className="size-4 shrink-0 text-cyan-300" />
-            <span className="hidden max-w-24 truncate text-xs font-semibold text-foreground sm:inline">
+            <Layers className="size-4 shrink-0 text-[var(--accent)]" />
+            <span className="hidden max-w-24 truncate text-xs font-semibold text-[var(--text-primary)] sm:inline">
               {currentStyle === "satellite" ? "Satellite" : activeOption.label}
             </span>
+            <ChevronDown
+              className={cn(
+                "size-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-200",
+                isOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
           </>
         ) : (
           <>
-            <div className="relative flex size-6 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 group-hover:scale-105 transition-transform">
+            <div className="relative flex size-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--accent)]">
               <Layers className="size-3.5" />
-              <span className="absolute -top-1 -right-1 size-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-pulse" />
+              <span className="absolute -top-1 -right-1 size-2 rounded-[var(--radius-full)] bg-cyan-400 animate-pulse" />
             </div>
             <div className="flex flex-col text-left">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground group-hover:text-cyan-300 transition-colors">
-                {<LocalizedText text={"Basemap"} />}
+              <span className="text-xs font-bold text-[var(--text-muted)]">
+                <LocalizedText text="Basemap" />
               </span>
-              <span className="text-xs font-bold text-foreground truncate max-w-28 flex items-center gap-1">
+              <span className="text-xs font-bold text-[var(--text-primary)] truncate max-w-28 flex items-center gap-1">
                 <span>{activeOption.emoji}</span>
                 <span><LocalizedText text={activeOption.label} /></span>
               </span>
@@ -332,31 +382,37 @@ export function MapLayerSwitcher({
         )}
       </button>
 
-      {/* ---------------- 2. EXPANDABLE ZOOM EARTH DARK-GLASS MAPS MENU ---------------- */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ type: "spring", bounce: 0.2, duration: 0.25 }}
-            className={cn(
-              "absolute z-40 w-56 overflow-y-auto rounded-xl border border-white/15 bg-[#141821]/95 p-2 text-foreground shadow-2xl backdrop-blur-2xl scrollbar-thin select-none",
-              compact
-                ? "bottom-full right-0 left-auto mb-2 max-h-[min(440px,max(200px,calc(58dvh-6rem)))] sm:max-h-[min(440px,calc(100dvh-13rem))]"
-                : "bottom-12 left-0 mb-1 max-h-[440px]",
-            )}
-          >
+      {/* ---------------- 2. EXPANDABLE ZOOM EARTH DARK-GLASS MAPS MENU (PORTALED ABOVE MAP) ---------------- */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                ref={menuRef}
+                role="dialog"
+                aria-label="Basemap and weather layers"
+                data-hud-overlay="map-layer-menu"
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                transition={{ type: "spring", bounce: 0.2, duration: 0.25 }}
+                style={{
+                  bottom: menuPos?.bottom ?? 72,
+                  left: menuPos?.left ?? 16,
+                  maxHeight: menuPos?.maxHeight ?? 440,
+                }}
+                className="fixed z-[1000] w-56 overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-2xl backdrop-blur-2xl scrollbar-thin select-none"
+              >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2 px-1">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-2 px-1">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="size-3 text-cyan-300" />
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-300">
-                  {<LocalizedText text={"Maps & Weather"} />}
+                <Sparkles className="size-3 text-[var(--accent)]" />
+                <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                  <LocalizedText text="Maps & weather" />
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="rounded-md bg-cyan-500/15 border border-cyan-400/30 px-1.5 py-0.2 font-mono text-xs font-bold text-cyan-300 uppercase">
+                <span className="rounded-[var(--radius-sm)] bg-[var(--accent-surface)] border border-[var(--accent)]/30 px-1.5 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">
                   {viewMode === "terrain" ? "Field" : viewMode === "3d" ? "3D" : "2D"}
                 </span>
                 <button
@@ -365,24 +421,24 @@ export function MapLayerSwitcher({
                   className="btn-icon"
                   aria-label={closeMenuLabel}
                 >
-                  <X className="size-3" />
+                  <X className="size-3.5 text-[var(--text-muted)]" />
                 </button>
               </div>
             </div>
 
             {/* SECTION 1: LIVE MAPS */}
             <div className="mb-2">
-              <div className="px-1 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1 flex items-center justify-between">
-                <span>{<LocalizedText text={"Live Maps"} />}</span>
-                <span className="size-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              <div className="px-1 text-xs font-mono text-[var(--text-muted)] mb-1 flex items-center justify-between">
+                <span><LocalizedText text="Live maps" /></span>
+                <span className="size-1.5 rounded-[var(--radius-full)] bg-cyan-400 animate-pulse" />
               </div>
               <div className="space-y-1">{liveMaps.map((opt) => renderOptionItem(opt))}</div>
             </div>
 
             {/* SECTION 2: ATMOSPHERIC & FORECAST BASEMAPS */}
-            <div className="mb-2 pt-1 border-t border-white/10">
-              <div className="px-1 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
-                {<LocalizedText text={"Forecast & Atmosphere"} />}
+            <div className="mb-2 pt-1 border-t border-[var(--border-subtle)]">
+              <div className="px-1 text-xs font-mono text-[var(--text-muted)] mb-1">
+                <LocalizedText text="Forecast & atmosphere" />
               </div>
               <ForecastAtmospherePanel
                 coordinates={coordinates}
@@ -392,42 +448,44 @@ export function MapLayerSwitcher({
             </div>
 
             {/* SECTION 3: TERRAIN & VECTOR */}
-            <div className="mb-2 pt-1 border-t border-white/10">
-              <div className="px-1 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
-                {<LocalizedText text={"Terrain & Vector"} />}
+            <div className="mb-2 pt-1 border-t border-[var(--border-subtle)]">
+              <div className="px-1 text-xs font-mono text-[var(--text-muted)] mb-1">
+                <LocalizedText text="Terrain & vector" />
               </div>
               <div className="space-y-1">{terrainMaps.map((opt) => renderOptionItem(opt))}</div>
             </div>
 
             {/* ---------------- 3. TOGGLE CHECKBOXES ---------------- */}
-            <div className="pt-2 border-t border-white/10 flex flex-col gap-1.5 font-mono text-xs px-1">
+            <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-col gap-1.5 font-mono text-xs px-1">
               {/* Show Labels Toggle */}
-              <label className="flex items-center gap-2 cursor-pointer text-foreground hover:text-cyan-300 transition-colors">
+              <label className="flex items-center gap-2 cursor-pointer text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors">
                 <input
                   type="checkbox"
                   checked={showLabels}
                   onChange={(e) => onToggleLabels?.(e.target.checked)}
-                  className="size-3 rounded-md border-white/20 bg-slate-900 accent-cyan cursor-pointer"
+                  className="size-3.5 rounded-[var(--radius-sm)] border-white/20 bg-slate-900 accent-[var(--accent)] cursor-pointer"
                 />
-                <Eye className="size-3 text-cyan-300" />
-                <span>{<LocalizedText text={"Place Labels & Borders"} />}</span>
+                <Eye className="size-3 text-[var(--accent)]" />
+                <span><LocalizedText text="Place Labels & Borders" /></span>
               </label>
 
-              {/* 3D Field Terrain Mesh Toggle */}
-              <label className="flex items-center gap-2 cursor-pointer text-foreground hover:text-emerald-400 transition-colors">
+              {/* 3D Terrain Elevation Mesh Toggle */}
+              <label className="flex items-center gap-2 cursor-pointer text-[var(--text-primary)] hover:text-[var(--status-ok)] transition-colors">
                 <input
                   type="checkbox"
                   checked={enable3dTerrain}
                   onChange={(e) => onToggle3dTerrain?.(e.target.checked)}
-                  className="size-3 rounded-md border-white/20 bg-slate-900 accent-emerald cursor-pointer"
+                  className="size-3.5 rounded-[var(--radius-sm)] border-white/20 bg-slate-900 accent-[var(--status-ok)] cursor-pointer"
                 />
-                <Box className="size-3 text-emerald-400" />
-                <span>{<LocalizedText text={"3D Field Terrain Mesh"} />}</span>
+                <Box className="size-3 text-[var(--status-ok)]" />
+                <span><LocalizedText text="3D Field Terrain Mesh" /></span>
               </label>
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </div>
   );
 
@@ -437,12 +495,15 @@ export function MapLayerSwitcher({
     const isExpanded = expandedOption === opt.id;
 
     return (
-      <div key={opt.id} className="rounded-xl overflow-hidden">
+      <div key={opt.id} className="rounded-[var(--radius-md)] overflow-hidden">
         <button
           type="button"
+          aria-pressed={isSelected}
           onClick={() => handleSelectOption(opt)}
           className={
-            isSelected ? "btn-primary w-full justify-between" : "btn-secondary w-full justify-between"
+            isSelected
+              ? "btn-primary w-full justify-between text-left"
+              : "btn-secondary w-full justify-between text-left"
           }
         >
           <div className="flex items-center gap-2 truncate">
@@ -459,7 +520,7 @@ export function MapLayerSwitcher({
                   e.stopPropagation();
                   onOpenInfoModal(opt.id);
                 }}
-                className="p-0.5 rounded-md hover:bg-white/20 text-muted-foreground hover:text-cyan-300 transition-colors cursor-pointer"
+                className="p-0.5 rounded-[var(--radius-sm)] hover:bg-white/20 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                 title={layerInfoLabel}
               >
                 <Info className="size-3" />
@@ -467,19 +528,19 @@ export function MapLayerSwitcher({
             )}
             {hasSub ? (
               isExpanded ? (
-                <ChevronUp className="size-3 text-muted-foreground" />
+                <ChevronUp className="size-3 text-[var(--text-muted)]" />
               ) : (
-                <ChevronDown className="size-3 text-muted-foreground" />
+                <ChevronDown className="size-3 text-[var(--text-muted)]" />
               )
             ) : isSelected ? (
-              <Check className="size-3 text-cyan-300 stroke-[3]" />
+              <Check className="size-3 text-[var(--accent)] stroke-[3]" />
             ) : null}
           </div>
         </button>
 
         {/* Expandable Sub-Options */}
         {hasSub && isExpanded && (
-          <div className="pl-6 pr-1 py-1 space-y-0.5 bg-black/25 rounded-lg my-0.5 border border-white/5">
+          <div className="pl-6 pr-1 py-1 space-y-0.5 bg-black/25 rounded-[var(--radius-md)] my-0.5 border border-white/5">
             {opt.subOptions!.map((sub) => {
               const isSubSelected =
                 isSelected &&
@@ -490,20 +551,21 @@ export function MapLayerSwitcher({
                 <button
                   key={sub.id}
                   type="button"
+                  aria-pressed={isSubSelected}
                   onClick={() => {
                     onStyleChange(opt.id);
                     onSubOptionChange?.(sub.id);
                   }}
                   className={
                     isSubSelected
-                      ? "btn-primary w-full justify-between"
-                      : "btn-secondary w-full justify-between"
+                      ? "btn-primary w-full justify-start text-left"
+                      : "btn-secondary w-full justify-start text-left"
                   }
                   title={sub.description}
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     {isSubSelected ? (
-                      <Check className="size-2.5 text-cyan-300 stroke-[3]" />
+                      <Check className="size-2.5 text-[var(--accent)] stroke-[3]" />
                     ) : (
                       <span className="size-2.5 inline-block" />
                     )}

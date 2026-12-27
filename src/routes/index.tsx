@@ -35,6 +35,7 @@ import {
   type CropAccount,
 } from "@/services/cropAccountsService";
 import { deleteAllPhotosForAccount } from "@/services/cropPhotoDb";
+import { readUserStorageRaw } from "@/services/userStorage";
 import {
   LIVE_TIME_STEP_INDEX,
   TimePlayerPill,
@@ -65,7 +66,7 @@ import { fetchLiveTelemetry, type LiveApiStatus } from "@/services/nasaLiveApiSe
 import { AgroDecisionCard } from "@/components/agro/AgroDecisionCard";
 import { NasaMissionBriefModal } from "@/components/NasaMissionBriefModal";
 import { FarmerAdvisoryModal } from "@/components/HazardAlertCenter";
-import { GuidedTourOverlay, TOUR_STORAGE_KEY } from "@/components/tutorial/GuidedTourOverlay";
+import { GuidedTourOverlay } from "@/components/tutorial/GuidedTourOverlay";
 import { VibeCosmicBackground } from "@/components/ui/VibeCosmicBackground";
 import {
   clampCoords,
@@ -79,6 +80,7 @@ import {
   saveStoredLocation,
   syncUrlCoords,
 } from "@/utils/preciseLocation";
+import { findNearestRegion } from "@/lib/regionLabels";
 import type {
   AgroTelemetry,
   DashboardTab,
@@ -124,10 +126,11 @@ function AgroSpaceAppRoot() {
         setLiveFlyTarget({ lat, lon, label });
       }}
     >
-      {({ user, onSignOut, onUpdateUser }) => (
+      {({ user, onSignOut, onSwitchAccount, onUpdateUser }) => (
         <AgroSpaceDashboard
           user={user}
           onSignOut={onSignOut}
+          onSwitchAccount={onSwitchAccount}
           onUpdateUser={onUpdateUser}
           liveTarget={liveFlyTarget}
         />
@@ -139,6 +142,7 @@ function AgroSpaceAppRoot() {
 interface AgroSpaceDashboardProps {
   user?: UserProfile | null;
   onSignOut?: () => void;
+  onSwitchAccount?: () => void;
   onUpdateUser?: (u: UserProfile) => void;
   liveTarget?: { lat: number; lon: number; label: string } | null;
 }
@@ -146,6 +150,7 @@ interface AgroSpaceDashboardProps {
 function AgroSpaceDashboard({
   user,
   onSignOut,
+  onSwitchAccount,
   onUpdateUser,
   liveTarget,
 }: AgroSpaceDashboardProps) {
@@ -179,7 +184,7 @@ function AgroSpaceDashboard({
       if (urlCoords) return urlCoords;
       const pendingCoords = peekPendingUrlCoords();
       if (pendingCoords) return pendingCoords;
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       if (stored) return stored;
     }
     return { lat: 12.6622, lon: 77.4503 };
@@ -236,15 +241,15 @@ function AgroSpaceDashboard({
   // Auto-launch guided tutorial tour for first-time visitors / hackathon judges after 1200ms
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const completed = localStorage.getItem(TOUR_STORAGE_KEY);
-    if (!completed) {
+    const completed = readUserStorageRaw("settings", user?.id);
+    if (completed !== "tour_completed") {
       const timer = setTimeout(() => {
         setShowTour(true);
       }, 1200);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (user) {
@@ -268,7 +273,7 @@ function AgroSpaceDashboard({
       setLat(coords.lat);
       setLon(coords.lon);
       const synZone = computeKoppenClimateZone(coords.lat, coords.lon);
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       const existingFriendly =
         labelHint ||
         (stored &&
@@ -281,11 +286,12 @@ function AgroSpaceDashboard({
       setLocationMeta({
         label:
           existingFriendly ||
+          findNearestRegion(coords.lat, coords.lon)?.label ||
           `Field ${Math.abs(coords.lat).toFixed(4)}°${coords.lat >= 0 ? "N" : "S"}, ${Math.abs(coords.lon).toFixed(4)}°${coords.lon >= 0 ? "E" : "W"}`,
         zone: synZone,
         elevationM: 500,
       });
-      saveStoredLocation(coords.lat, coords.lon, existingFriendly || undefined);
+      saveStoredLocation(coords.lat, coords.lon, existingFriendly || undefined, user?.id);
       syncUrlCoords(coords.lat, coords.lon);
     };
 
@@ -294,7 +300,7 @@ function AgroSpaceDashboard({
     if (urlCoords) {
       applyDeepLink(urlCoords);
     } else {
-      const stored = getStoredLocation();
+      const stored = getStoredLocation(user?.id);
       if (stored) {
         applyDeepLink({ lat: stored.lat, lon: stored.lon }, stored.label);
       }
@@ -408,7 +414,9 @@ function AgroSpaceDashboard({
     setLat(fixedLat);
     setLon(fixedLon);
     const synZone = computeKoppenClimateZone(fixedLat, fixedLon);
-    const rawCoordsFallback = `Field ${Math.abs(fixedLat).toFixed(4)}°${fixedLat >= 0 ? "N" : "S"}, ${Math.abs(fixedLon).toFixed(4)}°${fixedLon >= 0 ? "E" : "W"}`;
+    const rawCoordsFallback =
+      findNearestRegion(fixedLat, fixedLon)?.label ||
+      `Field ${Math.abs(fixedLat).toFixed(4)}°${fixedLat >= 0 ? "N" : "S"}, ${Math.abs(fixedLon).toFixed(4)}°${fixedLon >= 0 ? "E" : "W"}`;
 
     setLocationMeta((prev) => {
       // 1. If explicit friendly label is passed (not starting with "Field "), always use it
@@ -435,7 +443,7 @@ function AgroSpaceDashboard({
         elevationM: prev?.elevationM ?? 500,
       };
     });
-    saveStoredLocation(fixedLat, fixedLon, label);
+    saveStoredLocation(fixedLat, fixedLon, label, user?.id);
     syncUrlCoords(fixedLat, fixedLon);
   };
   const activeHazards = telemetry.hazards.filter(
@@ -443,25 +451,28 @@ function AgroSpaceDashboard({
   ).length;
   const tabLabel = TABS.find((t) => t.id === tab)?.label;
 
-  const handleMyCropChange = useCallback((next: MyCropState) => {
-    setMyCropState(next);
-    saveMyCropState(next);
-  }, []);
+  const handleMyCropChange = useCallback(
+    (next: MyCropState) => {
+      setMyCropState(next);
+      saveMyCropState(next, user?.id);
+    },
+    [user?.id],
+  );
 
-  // Hydrate persisted My Crop state & crop accounts + sync live clock + graceful GPS detection
+  // Hydrate persisted My Crop state & crop accounts strictly scoped to active user + sync live clock
   useEffect(() => {
-    setMyCropState(loadMyCropState());
-    setCropAccounts(loadCropAccounts());
+    setMyCropState(loadMyCropState(user?.id));
+    setCropAccounts(loadCropAccounts(user?.id));
     setLiveClockTick(Date.now());
 
-    const syncAccounts = () => setCropAccounts(loadCropAccounts());
+    const syncAccounts = () => setCropAccounts(loadCropAccounts(user?.id));
     window.addEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
 
     if (isInsecureLanContext()) {
       setGpsMode("lan-fallback");
     } else if (
       !getUrlCoords() &&
-      !getStoredLocation() &&
+      !getStoredLocation(user?.id) &&
       typeof navigator !== "undefined" &&
       "geolocation" in navigator
     ) {
@@ -472,7 +483,7 @@ function AgroSpaceDashboard({
           const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
           setLat(nextLat);
           setLon(nextLon);
-          saveStoredLocation(nextLat, nextLon);
+          saveStoredLocation(nextLat, nextLon, undefined, user?.id);
           setGpsMode("gps-locked");
         },
         () => {
@@ -487,7 +498,7 @@ function AgroSpaceDashboard({
       window.clearInterval(id);
       window.removeEventListener(CROP_ACCOUNTS_EVENT, syncAccounts);
     };
-  }, []);
+  }, [user?.id]);
 
   const handleSyncGps = useCallback(() => {
     if (isInsecureLanContext()) {
@@ -509,7 +520,7 @@ function AgroSpaceDashboard({
         const nextLon = Math.round(pos.coords.longitude * 10000) / 10000;
         setLat(nextLat);
         setLon(nextLon);
-        saveStoredLocation(nextLat, nextLon);
+        saveStoredLocation(nextLat, nextLon, undefined, user?.id);
         syncUrlCoords(nextLat, nextLon);
         setGpsMode("gps-locked");
         toast.success(`GPS coordinates locked (${nextLat}°, ${nextLon}°)`);
@@ -583,9 +594,9 @@ function AgroSpaceDashboard({
   );
 
   const activeCropAccount = useMemo(() => {
-    const activeId = getActiveCropAccountId();
+    const activeId = getActiveCropAccountId(user?.id);
     return cropAccounts.find((account) => account.id === activeId) ?? cropAccounts[0] ?? null;
-  }, [cropAccounts]);
+  }, [cropAccounts, user?.id]);
 
   const myCropMapSummary = useMemo(
     () => ({
@@ -707,6 +718,10 @@ function AgroSpaceDashboard({
             setOperator(null);
             onSignOut?.();
           }}
+          onSwitchAccount={() => {
+            setOperator(null);
+            onSwitchAccount?.();
+          }}
           onToggleSidebar={() => setCollapsed((c) => !c)}
           sidebarCollapsed={collapsed}
           plantHealthOverall={telemetry.plantHealth.overall}
@@ -727,7 +742,11 @@ function AgroSpaceDashboard({
           className="min-w-0 space-y-2.5 p-2 sm:p-3 lg:p-4"
           style={{ paddingLeft: isMobile ? 8 : collapsed ? 80 : 256 }}
         >
-          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+          {/* Single Compact VisionOS Field Context Bar */}
+          <div
+            data-testid="field-context-bar"
+            className="flex w-full min-w-0 items-center justify-between gap-2 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] px-2.5 py-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl no-scrollbar"
+          >
             <SeasonIndicatorWidget
               season={detectedSeason}
               crop={selectedMyCrop}
@@ -736,6 +755,7 @@ function AgroSpaceDashboard({
               isTimeScrubbed={isTimeScrubbed}
               gpsMode={gpsMode}
               onSyncGps={handleSyncGps}
+              compact
               onJumpToMyCrop={() => {
                 if (tab !== "overview" && tab !== "crop-atlas") {
                   setTab("overview");
@@ -747,8 +767,29 @@ function AgroSpaceDashboard({
                   });
                 }, 60);
               }}
-              className="flex-1"
             />
+
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-hairline)]" />
+
+            <CropAccountsStrip
+              accounts={cropAccounts}
+              detectedSeason={detectedSeason}
+              referenceDate={referenceDate}
+              compact
+              onOpenPicker={() => setShowCropPickerModal(true)}
+              onOpenAccount={(accountId) =>
+                void navigate({ to: "/crop/$accountId", params: { accountId } })
+              }
+              onDeleteAccount={(accountId) => {
+                deleteCropAccount(accountId, user?.id);
+                void deleteAllPhotosForAccount(accountId, user?.id);
+                setCropAccounts(loadCropAccounts(user?.id));
+                toast.info("Crop account removed.", { id: "crop-deleted" });
+              }}
+            />
+
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-hairline)]" />
+
             <TimePlayerPill
               currentStepIndex={timeStepIndex}
               onStepChange={(idx) => {
@@ -759,29 +800,13 @@ function AgroSpaceDashboard({
               onTogglePlay={() => setIsTimePlaying((p) => !p)}
               referenceDate={referenceDate}
               customDate={customClockDate}
+              compact
               onCustomDateChange={(iso) => {
                 setIsTimePlaying(false);
                 setCustomClockDate(iso);
               }}
-              className="shrink-0 justify-end"
             />
           </div>
-
-          <CropAccountsStrip
-            accounts={cropAccounts}
-            detectedSeason={detectedSeason}
-            referenceDate={referenceDate}
-            onOpenPicker={() => setShowCropPickerModal(true)}
-            onOpenAccount={(accountId) =>
-              void navigate({ to: "/crop/$accountId", params: { accountId } })
-            }
-            onDeleteAccount={(accountId) => {
-              deleteCropAccount(accountId);
-              void deleteAllPhotosForAccount(accountId);
-              setCropAccounts(loadCropAccounts());
-              toast.info("Crop account removed.");
-            }}
-          />
 
           <CropPickerModal
             open={showCropPickerModal}
@@ -789,14 +814,17 @@ function AgroSpaceDashboard({
             telemetry={telemetry}
             detectedSeason={detectedSeason}
             onSelectCrop={(chosen) => {
-              const created = createCropAccount({
-                cropId: chosen.id,
-                lat,
-                lon,
-                regionLabel: telemetry.meta.regionLabel,
-              });
-              setCropAccounts(loadCropAccounts());
-              toast.success(`Created ${created.cropName} account`);
+              const created = createCropAccount(
+                {
+                  cropId: chosen.id,
+                  lat,
+                  lon,
+                  regionLabel: telemetry.meta.regionLabel,
+                },
+                user?.id,
+              );
+              setCropAccounts(loadCropAccounts(user?.id));
+              toast.success(`Created ${created.cropName} account`, { id: "crop-created" });
               void navigate({ to: "/crop/$accountId", params: { accountId: created.id } });
             }}
           />
@@ -859,7 +887,111 @@ function AgroSpaceDashboard({
                   telemetry={telemetry}
                   variant="summary"
                 />
-                <CropEngineSlot crop={telemetry.crop} />
+                <div className="flex min-w-0 flex-col gap-4">
+                  <CropEngineSlot crop={telemetry.crop} />
+                  <section
+                    aria-label="Soil and water telemetry breakdown"
+                    className="hud-card rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                      <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                        Agronomic Soil &amp; Water Summary
+                      </h3>
+                      <span className="font-sans text-xs text-[var(--text-muted)]">
+                        {telemetry.meta.climateZone}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 text-xs">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Surface SM</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm0_5 ?? 0)}%
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Root-zone SM</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm28_100 ?? 0)}%
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Elevation</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.meta.elevationM)} m
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Irrigation</div>
+                        <div className="mt-0.5 font-sans text-sm font-semibold text-[var(--accent)]">
+                          {telemetry.input.irrigation}
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Borewell depth</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                          {telemetry.input.borewellDepth} m
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Seasonal ETc</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.crop.seasonalETc)} mm
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section
+                    aria-label="Field action summary"
+                    className="hud-card flex-1 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                      <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                        Field Action Summary
+                      </h3>
+                      <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                        {activeHazards} active {activeHazards === 1 ? "alert" : "alerts"}
+                      </span>
+                    </div>
+                    <ul className="space-y-2">
+                      {telemetry.hazards.slice(0, 4).map((h) => (
+                        <li
+                          key={h.id}
+                          className="flex items-start justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-3"
+                        >
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-sans text-xs font-semibold text-[var(--text-primary)]">
+                                {h.title}
+                              </span>
+                              <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                                {h.metric}
+                              </span>
+                            </div>
+                            <p className="font-sans text-xs leading-relaxed text-[var(--text-secondary)]">
+                              {h.detail}
+                            </p>
+                          </div>
+                          <span
+                            className="shrink-0 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-sans text-xs font-medium capitalize"
+                            style={{
+                              color:
+                                h.severity === "critical"
+                                  ? "var(--status-danger)"
+                                  : h.severity === "warning"
+                                    ? "var(--status-warn)"
+                                    : h.severity === "watch"
+                                      ? "var(--accent)"
+                                      : "var(--status-ok)",
+                            }}
+                          >
+                            {h.severity}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </div>
               </div>
             </div>
           )}
@@ -911,12 +1043,21 @@ function AgroSpaceDashboard({
           {tab === "granules" && <GranuleInspector telemetry={telemetry} />}
 
           {/* Clean Unified Footer & Live Telemetry Feed Status */}
-          <footer className="mt-4 flex w-full flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-4 font-mono text-xs text-[var(--text-muted)] shadow-[var(--shadow-hud)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
+          <footer className="mt-4 flex w-full flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-4 font-mono text-xs text-[var(--text-muted)] shadow-[var(--shadow-hud)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-semibold text-[var(--text-primary)]">AgroSpace Nexus</span>
-              <span>·</span>
-              <span>NASA POWER · Open-Meteo 7D · NASA GIBS</span>
-              <span className="hidden sm:inline">·</span>
+              <span aria-hidden="true">·</span>
+              <ul
+                aria-label="Footer telemetry data sources"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                <li>NASA POWER</li>
+                <li aria-hidden="true">·</li>
+                <li>Open-Meteo 7D</li>
+                <li aria-hidden="true">·</li>
+                <li>NASA GIBS</li>
+              </ul>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
               <span className="flex items-center gap-1.5">
                 {isLoadingLive ? (
                   <>
@@ -928,7 +1069,7 @@ function AgroSpaceDashboard({
                 ) : liveFetchError || (liveStatus?.failedFeeds?.length ?? 0) > 0 ? (
                   <>
                     <span
-                      className="size-2 rounded-full"
+                      className="size-2 rounded-[var(--radius-full)]"
                       style={{ backgroundColor: "var(--status-warn)" }}
                     />
                     <span className="font-semibold text-[var(--status-warn)]">
@@ -952,7 +1093,7 @@ function AgroSpaceDashboard({
                 ) : (
                   <>
                     <span
-                      className="size-2 rounded-full"
+                      className="size-2 rounded-[var(--radius-full)]"
                       style={{ backgroundColor: "var(--status-ok)" }}
                     />
                     <span className="font-semibold text-[var(--status-ok)]">
@@ -962,18 +1103,18 @@ function AgroSpaceDashboard({
                 )}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTab("overview")}
-                className={tab === "overview" ? "btn-primary" : "btn-secondary"}
+                className="btn-ghost"
               >
                 <LocalizedText text="Overview" />
               </button>
               <button
                 type="button"
                 onClick={() => setTab("crop-atlas")}
-                className={tab === "crop-atlas" ? "btn-primary" : "btn-secondary"}
+                className="btn-ghost"
               >
                 <LocalizedText text="Crop Atlas" />
               </button>

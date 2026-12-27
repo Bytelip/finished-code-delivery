@@ -329,15 +329,8 @@ export interface CosmicAuthPageProps {
 type AuthStep = "entry" | "verify_otp" | "verify_mfa" | "forgot" | "reset_sent";
 
 const inputClass =
-  "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none";
-const providerButtonClass =
-  "relative flex min-h-11 w-full items-center justify-center rounded-xl border px-4 py-3 text-sm font-medium transition disabled:opacity-50 cursor-pointer";
-const primaryButtonClass = (enabled: boolean) =>
-  `w-full rounded-xl py-3 text-sm font-semibold transition-all cursor-pointer ${
-    enabled
-      ? "bg-[var(--accent)] text-[var(--primary-foreground)] shadow-[0_0_20px_var(--accent-glow)] hover:brightness-110"
-      : "cursor-not-allowed bg-[var(--secondary)] text-[var(--text-muted)]"
-  }`;
+  "w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none";
+const primaryButtonClass = (_enabled: boolean) => "btn-primary w-full";
 
 export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
   onAuthComplete,
@@ -565,19 +558,19 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
 
   return (
     <CosmicParallaxBg head="AGROSPACE NEXUS" text="ORBITAL TELEMETRY, EARTH INTELLIGENCE">
-      <div className="relative my-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:mx-auto sm:p-7 backdrop-blur-2xl shadow-[var(--shadow-hud)] text-[var(--text-primary)]">
+      <div className="relative my-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:mx-auto sm:p-7 backdrop-blur-2xl shadow-[var(--shadow-hud)] text-[var(--text-primary)]">
         {onClose && (
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] transition hover:bg-black/5 dark:hover:bg-white/10 hover:text-[var(--text-primary)] cursor-pointer"
+            className="btn-icon absolute right-5 top-5"
           >
             ✕
           </button>
         )}
 
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-surface)] shadow-[0_0_20px_var(--accent-glow)]">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--accent)]/35 bg-[var(--accent-surface)] shadow-[0_0_20px_var(--accent-glow)]">
           <svg
             className="h-7 w-7 text-[var(--accent)]"
             viewBox="0 0 24 24"
@@ -593,7 +586,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
         {authError && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-[var(--status-danger)]"
+            className="mb-4 rounded-[var(--radius-lg)] border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-[var(--status-danger)]"
           >
             <p>
               <LocalizedText text={authError} />
@@ -603,17 +596,14 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
 
         {step === "entry" && (
           <>
-            <div className="mb-5 grid grid-cols-2 rounded-xl bg-[var(--secondary)] p-1 border border-[var(--border-subtle)]">
+            <div className="mb-5 grid grid-cols-2 gap-1 rounded-[var(--radius-lg)] bg-[var(--secondary)] p-1 border border-[var(--border-subtle)]">
               {(["signin", "signup"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={authMode === mode}
                   onClick={() => handleTabSwitch(mode)}
-                  className={`rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
-                    authMode === mode
-                      ? "bg-[var(--accent)] text-[var(--primary-foreground)] shadow-sm"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  }`}
+                  className="btn-ghost"
                 >
                   <LocalizedText text={mode === "signin" ? "Sign In" : "Create Account"} />
                 </button>
@@ -644,7 +634,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                 type="button"
                 disabled={loadingOAuth !== null}
                 onClick={() => handleSocialOAuth("google")}
-                className={`${providerButtonClass} border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-[#8E918F]/40 dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:brightness-125`}
+                className="btn-secondary relative w-full"
               >
                 <svg
                   aria-hidden="true"
@@ -675,7 +665,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                   />
                 </span>
                 {lastUsed === "google" && (
-                  <span className="absolute right-3 rounded bg-[var(--accent-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                  <span className="absolute right-3 rounded-[var(--radius-sm)] bg-[var(--accent-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
                     Last Used
                   </span>
                 )}
@@ -685,7 +675,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                 type="button"
                 disabled={loadingOAuth !== null}
                 onClick={() => handleSocialOAuth("microsoft")}
-                className={`${providerButtonClass} border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 dark:border-white/10 dark:bg-[#1e293b]/70 dark:text-[#E3E3E3] dark:hover:brightness-125`}
+                className="btn-secondary relative w-full"
               >
                 <svg
                   aria-hidden="true"
@@ -707,7 +697,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                   />
                 </span>
                 {lastUsed === "microsoft" && (
-                  <span className="absolute right-3 rounded bg-[var(--accent-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                  <span className="absolute right-3 rounded-[var(--radius-sm)] bg-[var(--accent-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
                     Last Used
                   </span>
                 )}
@@ -768,7 +758,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                     type="button"
                     tabIndex={-1}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 p-1 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    className="btn-icon absolute right-2 top-1/2 -translate-y-1/2"
                     title={passwordToggleLabel}
                     aria-label={passwordToggleLabel}
                   >
@@ -803,13 +793,15 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setUseOtpSignIn((prev) => !prev)}
-                    className="text-cyan-400 hover:underline cursor-pointer"
+                    className="btn-ghost"
                   >
-                    <LocalizedText
-                      text={
-                        useOtpSignIn ? "Use password instead" : "Sign in with 6-digit email code"
-                      }
-                    />
+                    <span className="text-[var(--accent)]">
+                      <LocalizedText
+                        text={
+                          useOtpSignIn ? "Use password instead" : "Sign in with 6-digit email code"
+                        }
+                      />
+                    </span>
                   </button>
                   {!useOtpSignIn && (
                     <button
@@ -818,7 +810,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                         setAuthError("");
                         setStep("forgot");
                       }}
-                      className="text-muted-foreground hover:text-cyan-300 hover:underline cursor-pointer"
+                      className="btn-ghost"
                     >
                       <LocalizedText text="Forgot password?" />
                     </button>
@@ -845,7 +837,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
 
         {step === "verify_otp" && (
           <div className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-cyan-400/10 text-cyan-400 border border-cyan-400/30">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-full)] bg-cyan-400/10 text-[var(--accent)] border border-cyan-400/30">
               <svg
                 className="h-6 w-6"
                 fill="none"
@@ -860,7 +852,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                 />
               </svg>
             </div>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
               <LocalizedText text="Verify Your Email" />
             </h2>
             <p className="mt-2 text-sm text-[var(--text-muted)]">
@@ -897,7 +889,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                   type="button"
                   onClick={handleResend}
                   disabled={resendCooldown > 0 || isSubmitting}
-                  className="min-h-10 rounded-lg border border-[var(--border-subtle)] text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-surface)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  className="btn-secondary w-full"
                 >
                   {resendCooldown > 0 ? (
                     `Resend code in ${resendCooldown}s`
@@ -908,7 +900,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
                 <button
                   type="button"
                   onClick={backToEntry}
-                  className="text-xs text-muted-foreground hover:text-foreground cursor-pointer transition-colors py-1"
+                  className="btn-ghost w-full"
                 >
                   <LocalizedText text="Use a different email address" />
                 </button>
@@ -920,10 +912,10 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
         {step === "forgot" && (
           <form onSubmit={handleForgotSubmit} className="space-y-4">
             <div className="text-center">
-              <h2 className="text-xl font-semibold text-foreground">
+              <h2 className="text-xl font-semibold text-[var(--text-primary)]">
                 <LocalizedText text="Reset your password" />
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
                 <LocalizedText text="Enter your email and we'll send you a link to choose a new password." />
               </p>
             </div>
@@ -948,7 +940,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
             <button
               type="button"
               onClick={backToEntry}
-              className="w-full min-h-11 text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+              className="btn-ghost w-full"
             >
               <LocalizedText text="Back to sign in" />
             </button>
@@ -957,18 +949,18 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
 
         {step === "reset_sent" && (
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
               <LocalizedText text="Check your email" />
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
               <LocalizedText text="If an account exists for" />{" "}
-              <span className="font-mono text-cyan-300 break-all">{email.trim()}</span>,{" "}
+              <span className="font-mono text-[var(--accent)] break-all">{email.trim()}</span>,{" "}
               <LocalizedText text="you'll get a link to choose a new password." />
             </p>
             <button
               type="button"
               onClick={backToEntry}
-              className="mt-5 w-full min-h-11 text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+              className="btn-ghost mt-5 w-full"
             >
               <LocalizedText text="Back to sign in" />
             </button>
@@ -987,7 +979,7 @@ export const CosmicAuthPage: React.FC<CosmicAuthPageProps> = ({
           />
         )}
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-6 text-center text-xs leading-relaxed text-[var(--text-muted)]">
           <LocalizedText text="By continuing, you agree to our Terms of Service and Privacy Policy." />
         </p>
       </div>
@@ -1040,19 +1032,19 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
         type="button"
         aria-label="Operator Profile Quick Menu"
         onClick={() => setMenuOpen((prev) => !prev)}
-        className="flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-slate-950/80 h-8 px-2 text-left backdrop-blur-xl transition hover:border-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.25)] cursor-pointer shrink-0"
+        className="btn-secondary shrink-0"
       >
         <div
-          className="relative flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold text-muted-foreground shadow-inner shrink-0"
+          className="relative flex h-6 w-6 items-center justify-center rounded-[var(--radius-full)] font-mono text-xs font-bold text-[var(--text-muted)] shadow-inner shrink-0"
           style={{ backgroundColor: user.avatarColor || "#06B6D4" }}
         >
           {initials}
-          <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-2 border-slate-950 bg-emerald-400" />
+          <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-[var(--radius-full)] border-2 border-slate-950 bg-emerald-400" />
         </div>
         <div className="hidden 2xl:block max-w-[100px] truncate">
           <div className="flex items-center gap-1">
-            <span className="text-xs font-semibold text-foreground truncate">{user.name}</span>
-            <span className="rounded-md bg-cyan-500/20 px-1 py-0.2 text-xs font-mono uppercase text-cyan-300 shrink-0">
+            <span className="text-xs font-semibold text-[var(--text-primary)] truncate">{user.name}</span>
+            <span className="rounded-[var(--radius-sm)] bg-cyan-500/20 px-1 py-0.2 text-xs font-mono uppercase text-[var(--accent)] shrink-0">
               {user.provider}
             </span>
           </div>
@@ -1061,16 +1053,16 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
 
       {/* Quick Account Dropdown Menu */}
       {menuOpen && (
-        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] sm:w-72 rounded-xl border border-cyan-500/25 bg-slate-950/95 p-4 text-foreground backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] sm:w-72 rounded-[var(--radius-lg)] border border-cyan-500/25 bg-slate-950/95 p-4 text-[var(--text-primary)] backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
           <div className="border-b border-white/10 pb-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-foreground">{user.name}</p>
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-mono text-emerald-400">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{user.name}</p>
+              <span className="rounded-[var(--radius-full)] bg-emerald-500/20 px-2 py-0.5 text-xs font-mono text-[var(--status-ok)]">
                 {<LocalizedText text={"✓ VERIFIED"} />}
               </span>
             </div>
-            <p className="mt-0.5 text-xs font-mono text-muted-foreground truncate">{user.email}</p>
-            <p className="mt-1 text-xs text-cyan-300">{user.role}</p>
+            <p className="mt-0.5 text-xs font-mono text-[var(--text-muted)] truncate">{user.email}</p>
+            <p className="mt-1 text-xs text-[var(--accent)]">{user.role}</p>
           </div>
 
           <div className="py-2 space-y-1 text-xs">
@@ -1080,10 +1072,10 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                 setMenuOpen(false);
                 setSettingsOpen(true);
               }}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-foreground hover:bg-white/10 cursor-pointer"
+              className="btn-ghost w-full justify-between text-left"
             >
               <span>{<LocalizedText text={"⚙️ Account & Profile Settings"} />}</span>
-              <span className="text-muted-foreground">→</span>
+              <span className="text-[var(--text-muted)]">→</span>
             </button>
             <div
               onClick={() => {
@@ -1092,19 +1084,19 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                   setMenuOpen(false);
                 }
               }}
-              className="rounded-xl bg-slate-900/80 px-3 py-2 text-xs text-muted-foreground cursor-pointer hover:bg-slate-900"
+              className="rounded-[var(--radius-lg)] bg-slate-900/80 px-3 py-2 text-xs text-[var(--text-muted)] cursor-pointer hover:bg-slate-900"
             >
-              <div className="font-mono uppercase text-xs text-muted-foreground flex items-center justify-between">
+              <div className="font-mono uppercase text-xs text-[var(--text-muted)] flex items-center justify-between">
                 <span>{<LocalizedText text={"Home Base"} />}</span>
-                <span className="text-xs text-cyan-300">{<LocalizedText text={"Lock"} />}</span>
+                <span className="text-xs text-[var(--accent)]">{<LocalizedText text={"Lock"} />}</span>
               </div>
-              <div className="text-foreground truncate">{user.homeLocation}</div>
+              <div className="text-[var(--text-primary)] truncate">{user.homeLocation}</div>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-2 text-xs">
-              <span className="text-muted-foreground">
+            <div className="flex items-center justify-between rounded-[var(--radius-lg)] bg-slate-900/80 px-3 py-2 text-xs">
+              <span className="text-[var(--text-muted)]">
                 {<LocalizedText text={"Default View / Layer"} />}
               </span>
-              <span className="font-mono text-cyan-300">
+              <span className="font-mono text-[var(--accent)]">
                 {user.defaultView} • {user.defaultLayer}
               </span>
             </div>
@@ -1117,23 +1109,23 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
               saveStoredUser(null);
               onLogout();
             }}
-            className="mt-2 w-full rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-semibold text-rose-400 transition hover:bg-rose-500/20 cursor-pointer"
+            className="btn-secondary mt-2 w-full"
           >
-            {<LocalizedText text={"Sign Out of Mission Control"} />}
+            <span className="text-[var(--status-danger)]">{<LocalizedText text={"Sign Out of Mission Control"} />}</span>
           </button>
         </div>
       )}
 
       {/* Full Account & Profile Settings Modal */}
       {settingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-xl border border-cyan-500/30 bg-[#0B111E] p-6 sm:p-8 text-foreground shadow-[0_0_60px_rgba(6,182,212,0.2)]">
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-md">
+          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 text-[var(--text-primary)] shadow-[var(--shadow-hud)]">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <h3 className="text-lg font-semibold text-foreground">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                   {<LocalizedText text={"Operator Account & Settings"} />}
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-[var(--text-muted)]">
                   {
                     <LocalizedText
                       text={
@@ -1146,7 +1138,8 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
-                className="rounded-full p-1.5 text-muted-foreground hover:bg-white/10 hover:text-foreground cursor-pointer"
+                aria-label="Close settings"
+                className="btn-icon"
               >
                 ✕
               </button>
@@ -1155,7 +1148,7 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
             <form onSubmit={handleSaveSettings} className="mt-5 space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono uppercase text-muted-foreground mb-1">
+                  <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                     {<LocalizedText text={"Profile Name"} />}
                   </label>
                   <input
@@ -1163,24 +1156,24 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                     required
                     value={formState.name}
                     onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/15 bg-slate-900 px-3 py-2 text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono uppercase text-muted-foreground mb-1">
+                  <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                     {<LocalizedText text={"Mission Role / Title"} />}
                   </label>
                   <input
                     type="text"
                     value={formState.role}
                     onChange={(e) => setFormState({ ...formState, role: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/15 bg-slate-900 px-3 py-2 text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono uppercase text-muted-foreground mb-1">
+                <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                   {<LocalizedText text={"Verified Gmail / Account Email ("} />}
                   {formState.provider})
                 </label>
@@ -1189,29 +1182,29 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                     type="email"
                     disabled
                     value={formState.email}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/50 px-3 py-2 text-sm text-muted-foreground"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/10 bg-slate-900/50 px-3 py-2 text-sm text-[var(--text-muted)]"
                   />
-                  <span className="shrink-0 rounded-xl bg-emerald-500/20 px-3 py-2 font-mono text-xs text-emerald-400">
+                  <span className="shrink-0 rounded-[var(--radius-lg)] bg-emerald-500/20 px-3 py-2 font-mono text-xs text-[var(--status-ok)]">
                     {<LocalizedText text={"✓ Verified"} />}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono uppercase text-muted-foreground mb-1">
+                <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                   {<LocalizedText text={"Default Home Base Coordinates"} />}
                 </label>
                 <input
                   type="text"
                   value={formState.homeLocation}
                   onChange={(e) => setFormState({ ...formState, homeLocation: e.target.value })}
-                  className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-[var(--radius-lg)] border border-white/15 bg-slate-900 px-3 py-2 text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono uppercase text-muted-foreground mb-1">
+                  <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                     {<LocalizedText text={"Default Globe Mode"} />}
                   </label>
                   <select
@@ -1222,7 +1215,7 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                         defaultView: e.target.value as "3D" | "2D",
                       })
                     }
-                    className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-foreground"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/15 bg-slate-900 px-3 py-2 text-sm text-[var(--text-primary)]"
                   >
                     <option value="3D">{<LocalizedText text={"3D Orbital Globe"} />}</option>
                     <option value="2D">{<LocalizedText text={"2D Satellite Map"} />}</option>
@@ -1230,13 +1223,13 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                 </div>
 
                 <div>
-                  <label className="block font-mono uppercase text-muted-foreground mb-1">
+                  <label className="block font-mono uppercase text-[var(--text-muted)] mb-1">
                     {<LocalizedText text={"Default NASA Layer"} />}
                   </label>
                   <select
                     value={formState.defaultLayer}
                     onChange={(e) => setFormState({ ...formState, defaultLayer: e.target.value })}
-                    className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-foreground"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/15 bg-slate-900 px-3 py-2 text-sm text-[var(--text-primary)]"
                   >
                     <option value="NDVI">{<LocalizedText text={"NDVI Vegetation"} />}</option>
                     <option value="EVI">{<LocalizedText text={"EVI Canopy"} />}</option>
@@ -1256,12 +1249,12 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-900/60 p-3">
+              <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-white/10 bg-slate-900/60 p-3">
                 <div>
-                  <div className="font-semibold text-foreground">
+                  <div className="font-semibold text-[var(--text-primary)]">
                     {<LocalizedText text={"Gmail Hazard & Drought Alerts"} />}
                   </div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-[var(--text-muted)]">
                     {<LocalizedText text={"Send alerts to "} />}
                     {formState.email}{" "}
                     {<LocalizedText text={" when Cyclone or Drought thresholds trigger"} />}
@@ -1279,13 +1272,13 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(false)}
-                  className="rounded-xl border border-white/15 px-4 py-2 text-xs font-semibold text-foreground hover:bg-white/10 cursor-pointer"
+                  className="btn-secondary"
                 >
                   {<LocalizedText text={"Cancel"} />}
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.35)] cursor-pointer"
+                  className="btn-primary"
                 >
                   {<LocalizedText text={"Save Account Changes"} />}
                 </button>

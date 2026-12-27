@@ -8,7 +8,6 @@
 import { memo, useEffect, useRef } from "react";
 import maplibregl, {
   type Map as MaplibreMap,
-  type ImageSource,
   type ProjectionSpecification,
   type RasterTileSource,
   type StyleSpecification,
@@ -31,8 +30,8 @@ import {
   globeProjectionExpression,
   projectionModeForZoom,
 } from "@/lib/orbitalZoom";
+import { filterRegionLabelsForZoom, labelToneForBasemap } from "@/lib/regionLabels";
 import { sharedWebGLContextManager } from "@/lib/webglContextManager";
-import { paintNightSide } from "@/components/globe/solarTerminator";
 
 export interface OrbitalGlobeApi {
   zoomIn: () => void;
@@ -99,9 +98,6 @@ function buildStyle(p: OrbitalSatelliteGlobeProps): StyleSpecification {
       type: globeProjectionExpression() as unknown as NonNullable<ProjectionSpecification["type"]>,
     },
     sky: {
-      "sky-color": "#0a1725",
-      "horizon-color": "#183953",
-      "sky-horizon-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.2, 4, 0.42, 8, 0.8],
       "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 8, 0],
     },
     sources: {
@@ -160,55 +156,107 @@ function buildStyle(p: OrbitalSatelliteGlobeProps): StyleSpecification {
   };
 }
 
-const NIGHT_TEXTURE_COORDINATES: [[number, number], [number, number], [number, number], [number, number]] = [
-  [-180, 90],
-  [180, 90],
-  [180, -90],
-  [-180, -90],
-];
-
-function installDayNightOverlay(map: MaplibreMap): () => void {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
-  paintNightSide(canvas, new Date());
-
-  map.addSource("night-terminator", {
-    type: "image",
-    url: canvas.toDataURL("image/png"),
-    coordinates: NIGHT_TEXTURE_COORDINATES,
-  });
-  const source = map.getSource("night-terminator") as ImageSource;
-  map.addLayer(
-    {
-      id: "night-terminator",
-      type: "raster",
-      source: "night-terminator",
-      paint: { "raster-opacity": 1, "raster-fade-duration": 0 },
-    },
-    map.getLayer("roads") ? "roads" : map.getLayer("labels") ? "labels" : undefined,
-  );
-
-  const updateTimer = window.setInterval(() => {
-    paintNightSide(canvas, new Date());
-    source.updateImage({ url: canvas.toDataURL("image/png") });
-  }, 60_000);
-
-  return () => {
-    window.clearInterval(updateTimer);
-    canvas.width = 0;
-    canvas.height = 0;
-  };
-}
-
 function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const regionMarkersRef = useRef<maplibregl.Marker[]>([]);
   const lastTargetRef = useRef<{ lat: number; lon: number }>({ lat: props.lat, lon: props.lon });
   // Latest props for event handlers registered once at mount.
   const propsRef = useRef(props);
   propsRef.current = props;
+
+  const clearRegionLabels = () => {
+    for (const m of regionMarkersRef.current) m.remove();
+    regionMarkersRef.current = [];
+  };
+
+  /**
+   * Renders altitude/zoom-filtered country, Indian state/UT, and global region labels
+   * directly from bundled regionLabels.json with screen-space collision culling.
+   */
+  const syncRegionLabels = (map: MaplibreMap) => {
+    clearRegionLabels();
+    const { showLabels, basemapStyle, lat: targetLat, lon: targetLon } = propsRef.current;
+    if (!showLabels) return;
+
+    const el = containerRef.current;
+    const width = el?.clientWidth || 800;
+    const height = el?.clientHeight || 500;
+    const zoom = map.getZoom();
+    const tone = labelToneForBasemap(basemapStyle);
+    const candidates = filterRegionLabelsForZoom(zoom).sort((a, b) => b.priority - a.priority);
+
+    // Reserve a small exclusion box around the selected field reticle at close zoom to avoid clutter.
+    const placedBoxes: Array<{ minX: number; maxX: number; minY: number; maxY: number }> = [];
+    if (zoom >= 6) {
+      const targetPt = map.project([targetLon, targetLat]);
+      placedBoxes.push({
+        minX: targetPt.x - 28,
+        maxX: targetPt.x + 28,
+        minY: targetPt.y - 28,
+        maxY: targetPt.y + 28,
+      });
+    }
+
+    const center = map.getCenter();
+    const cLatRad = (center.lat * Math.PI) / 180;
+    const sinCLat = Math.sin(cLatRad);
+    const cosCLat = Math.cos(cLatRad);
+    const nextMarkers: maplibregl.Marker[] = [];
+    for (const entry of candidates) {
+      // Skip far-hemisphere labels so occluded points behind the globe cannot steal collision boxes.
+      const eLatRad = (entry.lat * Math.PI) / 180;
+      const dLonRad = ((entry.lng - center.lng) * Math.PI) / 180;
+      const cosAngle =
+        sinCLat * Math.sin(eLatRad) + cosCLat * Math.cos(eLatRad) * Math.cos(dLonRad);
+      if (cosAngle < -0.05) continue;
+
+      const pt = map.project([entry.lng, entry.lat]);
+      if (pt.x < -20 || pt.x > width + 20 || pt.y < -20 || pt.y > height + 20) continue;
+
+      const approxHalfW = Math.max(24, entry.name.length * 4.2);
+      const approxHalfH = 10;
+      const box = {
+        minX: pt.x - approxHalfW,
+        maxX: pt.x + approxHalfW,
+        minY: pt.y - approxHalfH,
+        maxY: pt.y + approxHalfH,
+      };
+      const overlaps = placedBoxes.some(
+        (b) =>
+          box.minX < b.maxX && box.maxX > b.minX && box.minY < b.maxY && box.maxY > b.minY,
+      );
+      if (overlaps) continue;
+      placedBoxes.push(box);
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "region-map-label-marker";
+      wrapper.style.width = "0";
+      wrapper.style.height = "0";
+      wrapper.style.pointerEvents = "none";
+
+      const span = document.createElement("span");
+      span.textContent = entry.name;
+      span.dataset["labelTier"] = entry.tier;
+      span.dataset["labelTone"] = tone;
+      span.className = [
+        "region-map-label",
+        entry.tier === "country" ? "region-map-label--country" : "region-map-label--state",
+        entry.subtle ? "region-map-label--subtle" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      wrapper.appendChild(span);
+
+      const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+        .setLngLat([entry.lng, entry.lat])
+        .addTo(map);
+      nextMarkers.push(marker);
+    }
+
+    regionMarkersRef.current = nextMarkers;
+  };
 
   // Create the map once.
   useEffect(() => {
@@ -244,26 +292,18 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
       return;
     }
     mapRef.current = map;
-    let removeDayNightOverlay: () => void = () => {};
-    let disposed = false;
-
-    // Keep the credits collapsed to the small (i) button so the bottom map dock never covers them.
-    map.once("load", () => {
-      if (disposed) return;
-      el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-      try {
-        removeDayNightOverlay = installDayNightOverlay(map);
-      } catch (err) {
-        console.warn("Day/night terminator overlay unavailable:", err);
-      }
-    });
-
     const globeCanvas = map.getCanvas();
     const onContextLost = (event: Event) => {
       event.preventDefault();
       propsRef.current.onFailure?.();
     };
     globeCanvas.addEventListener("webglcontextlost", onContextLost);
+
+    // Keep the credits collapsed to the small (i) button so the bottom map dock never covers them.
+    map.once("load", () => {
+      el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      if (mapRef.current === map) syncRegionLabels(map);
+    });
 
     // Missing tiles (ocean gaps, GIBS dates) are expected; keep them out of the error log.
     map.on("error", (e) => {
@@ -281,12 +321,19 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     let raf = 0;
     let lastSent = Number.NaN;
     let lastZoomUpdateAt = 0;
+    let lastLabelBucket = initial.initialZoom < 3.8 ? 0 : initial.initialZoom < 9.5 ? 1 : 2;
     const updateTileState = () => propsRef.current.onLoading?.(true);
     const finishTileState = () => propsRef.current.onLoading?.(false);
     map.on("dataloading", updateTileState);
     map.on("idle", finishTileState);
     map.on("zoom", () => {
       tagProjection();
+      const currentZoom = map.getZoom();
+      const bucket = currentZoom < 3.8 ? 0 : currentZoom < 9.5 ? 1 : 2;
+      if (bucket !== lastLabelBucket) {
+        lastLabelBucket = bucket;
+        syncRegionLabels(map);
+      }
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -309,6 +356,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
       if (mapRef.current !== map) return;
       lastSent = map.getZoom();
       propsRef.current.onZoom(lastSent);
+      syncRegionLabels(map);
     });
 
     map.on("click", (e) => {
@@ -322,6 +370,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     // Keep the locked reticle and coordinate-driven data aligned with a deliberate pan.
     map.on("moveend", () => {
       if (mapRef.current !== map) return;
+      syncRegionLabels(map);
       const center = map.getCenter();
       const lat = round4(center.lat);
       const lon = round4(center.lng);
@@ -354,21 +403,23 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        if (mapRef.current === map) map.resize();
+        if (mapRef.current === map) {
+          map.resize();
+          syncRegionLabels(map);
+        }
       });
       ro.observe(el);
     }
 
     return () => {
-      disposed = true;
       ro?.disconnect();
-      removeDayNightOverlay();
       globeCanvas.removeEventListener("webglcontextlost", onContextLost);
       map.off("dataloading", updateTileState);
       map.off("idle", finishTileState);
       if (raf) cancelAnimationFrame(raf);
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
+      clearRegionLabels();
       mapRef.current = null;
       propsRef.current.onReady(null);
       try {
@@ -389,14 +440,14 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     map.flyTo(cinematicFlight(props.lat, props.lon, flyToZoomFor(map.getZoom())));
   }, [props.lat, props.lon]);
 
-  // The farm scene is loaded only when selected and draws into this map's existing context.
+  // Load the Three.js farm preview only in field mode, drawing into MapLibre's canvas/context.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
     const fieldTerrain = props.fieldTerrain;
+    if (!map) return;
+    const layerId = "agrospace-field-terrain";
     let cancelled = false;
     let layerAdded = false;
-    const layerId = "agrospace-field-terrain";
 
     if (!fieldTerrain) {
       if (map.getLayer(layerId)) map.removeLayer(layerId);
@@ -440,6 +491,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
       (map.getSource("labels") as RasterTileSource | undefined)?.setTiles([
         globeLabelsTileUrl(props.basemapStyle),
       ]);
+      syncRegionLabels(map);
     };
     if (map.isStyleLoaded()) apply();
     else map.once("load", apply);
@@ -475,7 +527,7 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
               minzoom: 11,
               paint: { "raster-opacity": 0.85 },
             },
-            "gibs",
+            map.getLayer("labels") ? "labels" : undefined,
           );
         if (!map.getLayer("labels"))
           map.addLayer({ id: "labels", type: "raster", source: "labels" });
@@ -485,12 +537,13 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
         if (map.getSource("labels")) map.removeSource("labels");
         if (map.getSource("roads")) map.removeSource("roads");
       }
+      syncRegionLabels(map);
     };
     if (map.isStyleLoaded()) apply();
     else map.once("load", apply);
   }, [props.showLabels]);
 
-  // NASA GIBS overlay: swap layer when the telemetry layer changes.
+  // NASA GIBS overlay: swap layer when the telemetry layer changes (always keep below roads/labels).
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -503,6 +556,11 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
         tileSize: 256,
         maxzoom: props.overlayMaxZoom,
       });
+      const beforeId = map.getLayer("roads")
+        ? "roads"
+        : map.getLayer("labels")
+          ? "labels"
+          : undefined;
       map.addLayer(
         {
           id: "gibs",
@@ -510,13 +568,8 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
           source: "gibs",
           paint: { "raster-opacity": propsRef.current.overlayOpacity, "raster-fade-duration": 200 },
         },
-        map.getLayer("night-terminator")
-          ? "night-terminator"
-          : map.getLayer("roads")
-            ? "roads"
-            : undefined,
+        beforeId,
       );
-      if (map.getLayer("agrospace-field-terrain")) map.moveLayer("agrospace-field-terrain");
     };
     if (map.isStyleLoaded()) apply();
     else map.once("load", apply);

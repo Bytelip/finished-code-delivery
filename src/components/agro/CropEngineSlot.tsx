@@ -18,7 +18,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
   );
 
   return (
-    <section id="crop-engine-slot" aria-label="Crop engine" className="h-full">
+    <section id="crop-engine-slot" aria-label="Crop engine">
       <HudCard
         title="Crop & Biomass Engine"
         subtitle="NASA ETc · Water Balance · Yield Telemetry"
@@ -30,7 +30,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
               {crop.crop}
             </span>
             <span
-              className="rounded-full border px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider shrink-0"
+              className="rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold shrink-0"
               style={{
                 borderColor: "color-mix(in srgb, var(--status-ok) 45%, transparent)",
                 backgroundColor: "color-mix(in srgb, var(--status-ok) 12%, var(--bg-surface))",
@@ -40,7 +40,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
               <LocalizedText text="Recommended Sow" />
             </span>
           </div>
-          <div className="max-w-full truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--accent)]">
+          <div className="max-w-full truncate rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--accent)]">
             <LocalizedText text="Window: Sow " />
             {crop.sowingWindow}
           </div>
@@ -73,7 +73,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
         </div>
 
         {/* Budget Coverage Meter */}
-        <div className="mt-4 min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+        <div className="mt-4 min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 font-mono text-xs">
             <span className="flex items-center gap-1.5 font-semibold text-[var(--text-muted)] min-w-0">
               <Droplets className="size-3 shrink-0 text-[var(--accent)]" />
@@ -85,9 +85,9 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
               {coverage}%
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+          <div className="h-2 w-full overflow-hidden rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
             <div
-              className="h-full rounded-full transition-all duration-500"
+              className="h-full rounded-[var(--radius-full)] transition-all duration-500"
               style={{
                 width: `${coverage}%`,
                 backgroundColor:
@@ -102,7 +102,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
         </div>
 
         {/* Advisory Callout */}
-        <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs leading-relaxed text-[var(--text-primary)]">
+        <div className="mt-3.5 flex items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs leading-relaxed text-[var(--text-primary)]">
           <Gauge className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" />
           <p>{crop.advisory}</p>
         </div>

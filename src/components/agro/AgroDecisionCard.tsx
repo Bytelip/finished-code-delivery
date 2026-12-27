@@ -44,6 +44,7 @@ import {
   type Crop600Category,
 } from "@/data/globalCropAtlas600";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
 
 interface AgroDecisionCardProps {
@@ -79,6 +80,7 @@ export function AgroDecisionCard({
   onExportReport,
   className = "",
 }: AgroDecisionCardProps) {
+  const { language } = useLanguage();
   const { input, plantHealth, soil, waterBudget, meta } = telemetry;
 
   // ---------------- 1. TELEMETRY EXTRACTION (ZERO UNDEFINED GUARANTEE) ----------------
@@ -212,26 +214,26 @@ export function AgroDecisionCard({
     const place = meta.regionLabel || "Target Field";
     if (healthScore >= 75) {
       return {
-        statusLabel: "OPTIMAL BIOMASS & CROP HEALTH",
-        statusColor: "text-emerald-400",
-        statusBorder: "border-emerald-500/40",
-        statusBg: "bg-emerald-500/10",
+        statusLabel: "Optimal biomass & crop health",
+        statusColor: "text-[var(--status-ok)]",
+        statusBorder: "border-[var(--status-ok)]/40",
+        statusBg: "bg-[var(--status-ok)]/10",
         recommendation: `MODIS vegetative density and SMAP L4 root-zone moisture (${soilMoisturePct}% vol) in ${place} are optimal. Top recommended rotation crop is ${activeCrop.name} (${activeCrop.adjustedScore}/100) under standard ${input.irrigation} irrigation. Expected savings: +${waterSavedVsPaddy}% water vs. paddy.`,
       };
     } else if (healthScore >= 50) {
       return {
-        statusLabel: "MODERATE WATER & THERMAL STRESS",
-        statusColor: "text-amber-400",
-        statusBorder: "border-amber-500/40",
-        statusBg: "bg-amber-500/10",
+        statusLabel: "Moderate water & thermal stress",
+        statusColor: "text-[var(--status-warn)]",
+        statusBorder: "border-[var(--status-warn)]/40",
+        statusBg: "bg-[var(--status-warn)]/10",
         recommendation: `In ${place}, SMAP L4 root-zone moisture (${soilMoisturePct}% vol) and ESI (${esiRatio}) signal water deficit. Conventional high-water crops like Paddy Rice face critical overdraft; shifting to drought-resilient ${activeCrop.name} (Suitability: ${activeCrop.adjustedScore}/100, Water factor: ${activeCrop.factors.water}/100) saves +${waterSavedVsPaddy}% water with just ${cropWaterDeficitMm}mm deficit. Schedule twilight ${input.irrigation}.`,
       };
     } else {
       return {
-        statusLabel: "SEVERE DROUGHT / STRESS ALERT",
-        statusColor: "text-rose-400",
-        statusBorder: "border-rose-500/40",
-        statusBg: "bg-rose-500/10",
+        statusLabel: "Severe drought · Stress alert",
+        statusColor: "text-[var(--status-danger)]",
+        statusBorder: "border-[var(--status-danger)]/40",
+        statusBg: "bg-[var(--status-danger)]/10",
         recommendation: `CRITICAL ALERT for ${place}: Root-zone moisture (${soilMoisturePct}% vol) is critically depleted. High-water monocultures face total failure. Immediate shift to ultra-hardy ${activeCrop.name} (${activeCrop.adjustedScore}/100, saves +${waterSavedVsPaddy}% water) and micro-irrigation is essential to secure harvest.`,
       };
     }
@@ -261,7 +263,7 @@ export function AgroDecisionCard({
         {/* ========================================================================= */}
         {/* CARD A: AI AGRONOMIC DECISION ENGINE (Col-span 4)                         */}
         {/* ========================================================================= */}
-        <div className="@5xl:col-span-4 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-4 backdrop-blur-2xl relative overflow-hidden">
+        <div className="@5xl:col-span-4 rounded-[var(--radius-lg)] bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-4 backdrop-blur-2xl relative overflow-hidden">
           <BorderBeam
             size={240}
             duration={14}
@@ -271,29 +273,45 @@ export function AgroDecisionCard({
           />
 
           {/* Card Header */}
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--accent)]">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--accent)]/40 bg-[var(--accent-surface)] text-[var(--accent)]">
                 <Sparkles className="size-4 animate-pulse" />
               </div>
-              <div>
-                <h3 className="font-mono text-sm font-semibold normal-case tracking-normal text-[var(--accent)]">
-                  {<LocalizedText text={"AI Agronomic & Climate Decision Engine"} />}
-                </h3>
-                <span className="font-mono text-xs text-[var(--text-muted)]">
-                  {<LocalizedText text={"NASA POWER · SMAP L4 · ECOSTRESS ESI"} />}
-                </span>
+              <div className="min-w-0">
+                <h2
+                  lang={language}
+                  className="font-mono text-sm font-semibold normal-case tracking-normal text-[var(--accent)]"
+                >
+                  <LocalizedText text="AI agronomic & climate decision engine" />
+                </h2>
+                <ul
+                  aria-label="Data sources"
+                  className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs normal-case tracking-normal text-[var(--text-muted)]"
+                >
+                  <li>
+                    <LocalizedText text="NASA POWER" />
+                  </li>
+                  <li aria-hidden="true">·</li>
+                  <li>
+                    <LocalizedText text="SMAP L4" />
+                  </li>
+                  <li aria-hidden="true">·</li>
+                  <li>
+                    <LocalizedText text="ECOSTRESS ESI" />
+                  </li>
+                </ul>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-[var(--accent-surface)] border border-[var(--accent)]/30 text-[var(--accent)] font-mono text-xs">
-                {<LocalizedText text={"600 CROPS v6.0"} />}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-surface)] border border-[var(--accent)]/30 text-[var(--accent)] font-mono text-xs">
+                <LocalizedText text="600 Crops v6.0" />
               </span>
             </div>
           </div>
 
           {/* Radial Gauge & Composite Scoring */}
-          <div className="flex flex-col items-center justify-center p-4 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)]">
+          <div className="flex flex-col items-center justify-center p-4 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)]">
             <div className="relative size-36 flex items-center justify-center">
               <svg className="size-full -rotate-90" viewBox="0 0 120 120">
                 <circle
@@ -320,21 +338,21 @@ export function AgroDecisionCard({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-mono text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
+                <span className="font-mono text-2xl sm:text-3xl font-black text-[var(--text-primary)] tabular-nums tracking-tight">
                   {Math.round(healthScore)}
                 </span>
-                <span className="font-mono text-xs uppercase tracking-wider text-emerald-400 font-bold mt-0.5">
-                  {<LocalizedText text={"HEALTH SCORE"} />}
+                <span className="font-mono text-xs text-[var(--status-ok)] font-bold mt-0.5">
+                  <LocalizedText text="Health score" />
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {<LocalizedText text={"Scale / 100"} />}
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="Scale / 100" />
                 </span>
               </div>
             </div>
 
             <div
               className={cn(
-                "mt-2 text-center rounded-md px-2.5 py-0.5 font-mono text-xs font-bold border",
+                "mt-2 text-center rounded-[var(--radius-sm)] px-2.5 py-0.5 font-mono text-xs font-bold border",
                 statusColor,
                 statusBg,
                 statusBorder,
@@ -346,52 +364,52 @@ export function AgroDecisionCard({
 
           {/* Sub-Metrics Micro Meters */}
           <div className="flex flex-col gap-2 min-w-0">
-            <div className="p-2.5 rounded-lg bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-[11px] sm:text-xs">
-                <span className="text-muted-foreground min-w-0 truncate">
-                  {<LocalizedText text={"N-P-K NUTRIENT BALANCE INDEX"} />}
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-xs">
+                <span className="text-[var(--text-muted)] min-w-0 truncate">
+                  <LocalizedText text="N-P-K nutrient balance index" />
                 </span>
                 <span className="text-[var(--accent)] font-bold tabular-nums shrink-0">
-                  {<LocalizedText text={"OPTIMAL (91.4%)"} />}
+                  <LocalizedText text="Optimal (91.4%)" />
                 </span>
               </div>
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-white/10 h-1.5 rounded-[var(--radius-full)] overflow-hidden">
                 <div
-                  className="bg-[var(--accent)] h-full rounded-full"
+                  className="bg-[var(--accent)] h-full rounded-[var(--radius-full)]"
                   style={{ width: "91.4%" }}
                 />
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-[11px] sm:text-xs">
-                <span className="text-muted-foreground min-w-0 truncate">
-                  {<LocalizedText text={"IRRIGATION WATER OPTIMIZATION"} />}
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-xs">
+                <span className="text-[var(--text-muted)] min-w-0 truncate">
+                  <LocalizedText text="Irrigation water optimization" />
                 </span>
                 <span className="text-[var(--status-ok)] font-bold tabular-nums shrink-0">
-                  {<LocalizedText text={"94.2% RATIO"} />}
+                  <LocalizedText text="94.2% ratio" />
                 </span>
               </div>
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-white/10 h-1.5 rounded-[var(--radius-full)] overflow-hidden">
                 <div
-                  className="bg-[var(--status-ok)] h-full rounded-full"
+                  className="bg-[var(--status-ok)] h-full rounded-[var(--radius-full)]"
                   style={{ width: "94.2%" }}
                 />
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-[11px] sm:text-xs">
-                <span className="text-muted-foreground min-w-0 truncate">
-                  {<LocalizedText text={"FROST RISK INVERSION (7-DAY)"} />}
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex flex-col gap-1 min-w-0 overflow-hidden">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 font-mono text-xs">
+                <span className="text-[var(--text-muted)] min-w-0 truncate">
+                  <LocalizedText text="Frost risk inversion (7-day)" />
                 </span>
                 <span className="text-[var(--status-warn)] font-bold tabular-nums shrink-0">
-                  {<LocalizedText text={"LOW (2.0%)"} />}
+                  <LocalizedText text="Low (2.0%)" />
                 </span>
               </div>
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-white/10 h-1.5 rounded-[var(--radius-full)] overflow-hidden">
                 <div
-                  className="bg-[var(--status-warn)] h-full rounded-full"
+                  className="bg-[var(--status-warn)] h-full rounded-[var(--radius-full)]"
                   style={{ width: "2%" }}
                 />
               </div>
@@ -400,98 +418,98 @@ export function AgroDecisionCard({
 
           {/* 4 Satellite Metric Tiles (Zero-Undefined Guarantee) */}
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
-            <div className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
-              <div className="flex items-center gap-1 text-muted-foreground font-mono text-[11px] sm:text-xs">
+            <div className="p-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono text-xs">
                 <Sprout className="size-3 shrink-0 text-[var(--status-ok)]" />
-                <span className="truncate">{<LocalizedText text={"NDVI Vigor"} />}</span>
+                <span className="truncate"><LocalizedText text="NDVI Vigor" /></span>
               </div>
-              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+              <div className="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {ndviValue.toFixed(2)}
-                <span className="text-xs font-normal text-muted-foreground ml-1">
-                  {<LocalizedText text={"index"} />}
+                <span className="text-xs font-normal text-[var(--text-muted)] ml-1">
+                  <LocalizedText text="index" />
                 </span>
               </div>
               <div className="text-xs text-[var(--status-ok)] truncate">
-                {<LocalizedText text={"MODIS Terra 250m"} />}
+                <LocalizedText text="MODIS Terra 250m" />
               </div>
             </div>
 
-            <div className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
-              <div className="flex items-center gap-1 text-muted-foreground font-mono text-[11px] sm:text-xs">
+            <div className="p-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono text-xs">
                 <Droplets className="size-3 shrink-0 text-[var(--accent)]" />
-                <span className="truncate">{<LocalizedText text={"Root Moisture"} />}</span>
+                <span className="truncate"><LocalizedText text="Root Moisture" /></span>
               </div>
-              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+              <div className="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {soilMoisturePct.toFixed(1)}%
-                <span className="text-xs font-normal text-muted-foreground ml-1">
-                  {<LocalizedText text={"vol"} />}
+                <span className="text-xs font-normal text-[var(--text-muted)] ml-1">
+                  <LocalizedText text="vol" />
                 </span>
               </div>
               <div className="text-xs text-[var(--accent)] truncate">
-                {<LocalizedText text={"SMAP L4 Polar"} />}
+                <LocalizedText text="SMAP L4 Polar" />
               </div>
             </div>
 
-            <div className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
-              <div className="flex items-center gap-1 text-muted-foreground font-mono text-[11px] sm:text-xs">
+            <div className="p-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono text-xs">
                 <Sun className="size-3 shrink-0 text-[var(--status-warn)]" />
-                <span className="truncate">{<LocalizedText text={"Evapo ESI"} />}</span>
+                <span className="truncate"><LocalizedText text="Evapo ESI" /></span>
               </div>
-              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+              <div className="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {esiRatio.toFixed(2)}
-                <span className="text-xs font-normal text-muted-foreground ml-1">
-                  {<LocalizedText text={"ratio"} />}
+                <span className="text-xs font-normal text-[var(--text-muted)] ml-1">
+                  <LocalizedText text="ratio" />
                 </span>
               </div>
               <div className="text-xs text-[var(--status-warn)] truncate">
-                {<LocalizedText text={"ISS ECOSTRESS 70m"} />}
+                <LocalizedText text="ISS ECOSTRESS 70m" />
               </div>
             </div>
 
-            <div className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
-              <div className="flex items-center gap-1 text-muted-foreground font-mono text-[11px] sm:text-xs">
+            <div className="p-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-1 text-[var(--text-muted)] font-mono text-xs">
                 <CloudRain className="size-3 shrink-0 text-[var(--accent)]" />
-                <span className="truncate">{<LocalizedText text={"Rainfall"} />}</span>
+                <span className="truncate"><LocalizedText text="Rainfall" /></span>
               </div>
-              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+              <div className="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                 {Math.round(rainMm)}
-                <span className="text-xs font-normal text-muted-foreground ml-1">
-                  {<LocalizedText text={"mm/mo"} />}
+                <span className="text-xs font-normal text-[var(--text-muted)] ml-1">
+                  <LocalizedText text="mm/mo" />
                 </span>
               </div>
               <div className="text-xs text-[var(--accent)] truncate">
-                {<LocalizedText text={"GPM IMERG Core"} />}
+                <LocalizedText text="GPM IMERG Core" />
               </div>
             </div>
           </div>
 
           {/* Actionable Farmer Advisory Stream */}
-          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/85 border border-[var(--border-subtle)] flex flex-col gap-1.5">
+          <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/85 border border-[var(--border-subtle)] flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-cyan-300 font-mono text-xs font-bold">
-                <Bot className="size-3.5 text-cyan-300" />
-                <span>{<LocalizedText text={"AI SYNTHETIC ADVISORY"} />}</span>
+              <div className="flex items-center gap-1.5 text-[var(--accent)] font-mono text-xs font-bold">
+                <Bot className="size-3.5 text-[var(--accent)]" />
+                <span><LocalizedText text="AI synthetic advisory" /></span>
               </div>
-              <span className="text-xs font-mono text-muted-foreground">
-                {<LocalizedText text={"CONFIDENCE: 97.4%"} />}
+              <span className="text-xs font-mono text-[var(--text-muted)]">
+                <LocalizedText text="Confidence: 97.4%" />
               </span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/40 bg-emerald-500/10 p-2">
-              <div className="relative inline-block max-w-full overflow-hidden rounded-md">
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--status-ok)]/40 bg-[var(--status-ok)]/10 p-2">
+              <div className="relative inline-block max-w-full overflow-hidden rounded-[var(--radius-md)]">
                 <Button
                   type="button"
                   size="sm"
                   variant="primary"
                   aria-pressed="true"
                   onClick={() => setSelectedCropId(activeCrop.id)}
-                  className="relative z-10 max-w-full"
+                  className="relative z-10 max-w-full flex-wrap justify-start whitespace-normal text-left"
                   title={`Selected Crop: ${activeCrop.name} (${activeCrop.adjustedScore}/100)`}
                 >
-                  <Sprout className="size-4 text-emerald-400" />
+                  <Sprout className="size-4 text-[var(--status-ok)]" />
                   <span className="font-bold">
-                    {<LocalizedText text={"🌱 Best Crop Match:"} />}
+                    <LocalizedText text="🌱 Best Crop Match:" />
                   </span>
-                  <span className="font-semibold text-foreground underline decoration-emerald-400/60">
+                  <span className="font-semibold text-[var(--text-primary)] underline decoration-[var(--status-ok)]/60">
                     {activeCrop.name} ({activeCrop.adjustedScore}/100)
                   </span>
                 </Button>
@@ -503,12 +521,12 @@ export function AgroDecisionCard({
                   colorTo="#38bdf8"
                 />
               </div>
-              <span className="text-xs font-semibold text-emerald-400">
-                {<LocalizedText text={"Water Saved vs. Paddy: +"} />}
+              <span className="text-xs font-semibold text-[var(--status-ok)]">
+                <LocalizedText text="Water Saved vs. Paddy: +" />
                 {waterSavedVsPaddy}%
               </span>
             </div>
-            <p className="font-sans text-xs text-foreground leading-relaxed">
+            <p className="font-sans text-xs text-[var(--text-secondary)] leading-relaxed">
               <LocalizedText text={recommendation} />
             </p>
           </div>
@@ -517,18 +535,19 @@ export function AgroDecisionCard({
           <Button
             type="button"
             size="sm"
+            variant="secondary"
             onClick={onExportReport}
-            className="w-full mt-auto"
+            className="mt-auto w-full"
           >
             <FileText className="size-3.5 text-[var(--accent)]" />
-            <span>{<LocalizedText text={"📄 Export NASA Field Report"} />}</span>
+            <span><LocalizedText text="📄 Export NASA Field Report" /></span>
           </Button>
         </div>
 
         {/* ========================================================================= */}
         {/* CARD B: FIELD SHIFT: TOP 5 CROPS LEADERBOARD (Col-span 5)                 */}
         {/* ========================================================================= */}
-        <div className="@5xl:col-span-5 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-3.5 backdrop-blur-2xl relative overflow-hidden">
+        <div className="@5xl:col-span-5 rounded-[var(--radius-lg)] bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-3.5 backdrop-blur-2xl relative overflow-hidden">
           <BorderBeam
             size={220}
             duration={16}
@@ -539,29 +558,29 @@ export function AgroDecisionCard({
 
           {/* Header */}
           <div className="flex flex-col gap-2 border-b border-white/10 pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex size-7 items-center justify-center rounded-lg border border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-                  <Wheat className="size-4 text-emerald-400" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--status-ok)]/40 bg-[var(--status-ok)]/15 text-[var(--status-ok)]">
+                  <Wheat className="size-4 text-[var(--status-ok)]" />
                 </div>
-                <div>
-                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
-                    {<LocalizedText text={"🌾 Top Recommended Crops for "} />}
+                <div className="min-w-0">
+                  <h2 className="font-mono text-sm font-semibold normal-case tracking-normal text-[var(--status-ok)]">
+                    <LocalizedText text="🌾 Top recommended crops for " />
                     {meta.regionLabel}
-                  </h3>
+                  </h2>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <span className="font-mono text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-1.5 py-0.2 rounded-md font-semibold">
+                    <span className="font-mono text-xs text-[var(--accent)] bg-[var(--accent-surface)] border border-[var(--accent)]/30 px-1.5 py-0.5 rounded-[var(--radius-sm)] font-semibold">
                       {zoneInfo.zoneDisplay}
                     </span>
-                    <span className="font-mono text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.2 rounded-md font-semibold">
-                      {<LocalizedText text={"Region: "} />}
+                    <span className="font-mono text-xs text-[var(--status-ok)] bg-[var(--status-ok)]/10 border border-[var(--status-ok)]/30 px-1.5 py-0.5 rounded-[var(--radius-sm)] font-semibold">
+                      <LocalizedText text="Region: " />
                       {zoneInfo.worldRegion}
                     </span>
                   </div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs">
-                {<LocalizedText text={"600 ATLAS"} />}
+              <span className="shrink-0 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--status-ok)]/10 border border-[var(--status-ok)]/30 text-[var(--status-ok)] font-mono text-xs">
+                <LocalizedText text="600 Atlas" />
               </span>
             </div>
 
@@ -577,7 +596,7 @@ export function AgroDecisionCard({
                     variant={isSelected ? "primary" : "secondary"}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(pill.id)}
-                    className="shrink-0"
+                    className="whitespace-nowrap shrink-0"
                   >
                     <span>{pill.icon}</span>
                     <span>
@@ -589,14 +608,10 @@ export function AgroDecisionCard({
             </div>
           </div>
 
-          <div className="font-sans text-xs text-muted-foreground">
-            {
-              <LocalizedText
-                text={
-                  "Ranked predictive model for crop rotation shift under forecasted micro-climate alterations & groundwater dynamics:"
-                }
-              />
-            }
+          <div className="font-sans text-xs text-[var(--text-muted)]">
+            <LocalizedText
+              text="Ranked predictive model for crop rotation shift under forecasted micro-climate alterations & groundwater dynamics:"
+            />
           </div>
 
           {/* Top 5 Crops Leaderboard Rows */}
@@ -612,7 +627,7 @@ export function AgroDecisionCard({
                   whileHover={{ y: -2, scale: 1.008 }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                   className={cn(
-                    "relative rounded-xl border p-3 flex flex-col gap-2 transition-all backdrop-blur-xl",
+                    "relative rounded-[var(--radius-md)] border p-3 flex flex-col gap-2 transition-all backdrop-blur-xl",
                     isSelected
                       ? "border-[var(--accent)] bg-[var(--accent-surface)] ring-1 ring-[var(--accent)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 hover:border-[var(--accent)]/50",
@@ -631,34 +646,33 @@ export function AgroDecisionCard({
                   {/* Header & 5-Factor Micro Gauges wrapped in select button */}
                   <button
                     type="button"
-                    aria-pressed={crop.id === selectedCropId}
                     onClick={() => setSelectedCropId(crop.id)}
-                    className="btn-card w-full flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] p-3 gap-1.5 whitespace-normal"
+                    className="btn-card w-full gap-2"
                   >
                     {/* Header Row: Rank, Crop Name, Botanical Name, Shift Score */}
                     <div className="flex items-center justify-between w-full">
                       <div className="flex items-center gap-2">
                         <span
                           className={cn(
-                            "size-5 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0",
+                            "size-5 rounded-[var(--radius-full)] flex items-center justify-center font-mono text-xs font-bold shrink-0",
                             isTop
-                              ? "bg-emerald-400 text-black shadow-[0_0_8px_#10b981]"
-                              : "bg-white/15 text-foreground",
+                              ? "bg-[var(--status-ok)] text-[var(--text-inverse)]"
+                              : "bg-white/15 text-[var(--text-primary)]",
                           )}
                         >
                           {idx + 1}
                         </span>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold text-foreground">
+                            <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
                               {(crop.name.split("/")[0] ?? crop.name).trim()}
                             </span>
-                            <span className="text-muted-foreground text-xs font-mono">
+                            <span className="text-[var(--text-muted)] text-xs font-mono">
                               ({categoryIcon} <LocalizedText text={crop.season} />)
                             </span>
                           </div>
                           {crop.botanicalName && (
-                            <span className="text-xs font-mono text-cyan-300 italic block">
+                            <span className="text-xs font-mono text-[var(--accent)] italic block">
                               {crop.botanicalName}
                             </span>
                           )}
@@ -671,17 +685,17 @@ export function AgroDecisionCard({
                             className="font-mono text-xs font-extrabold"
                             style={{ color: crop.tierColorHex }}
                           >
-                            {<LocalizedText text={"Live NASA: "} />}
+                            <LocalizedText text="Live NASA: " />
                             {crop.adjustedScore}%
                           </span>
-                          <span className="text-xs font-mono px-1.5 py-0.2 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
-                            {<LocalizedText text={"Atlas: "} />}
+                          <span className="text-xs font-mono px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-white/5 border border-white/10 text-[var(--text-muted)]">
+                            <LocalizedText text="Atlas: " />
                             {crop.baseScore}%
                           </span>
                         </div>
                         <span
                           className={cn(
-                            "text-xs font-mono px-1.5 py-0.2 rounded-md font-bold uppercase",
+                            "text-xs font-mono px-1.5 py-0.5 rounded-[var(--radius-sm)] font-bold",
                             crop.tierBadgeClass,
                           )}
                         >
@@ -696,13 +710,13 @@ export function AgroDecisionCard({
                         className="flex flex-col gap-3 py-1"
                         title={`Water: ${crop.factors.water}/100`}
                       >
-                        <span className="text-muted-foreground text-xs">
-                          {<LocalizedText text={"Water: "} />}
+                        <span className="text-[var(--text-muted)] text-xs">
+                          <LocalizedText text="Water: " />
                           {crop.factors.water}%
                         </span>
-                        <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-white/10 h-2 rounded-[var(--radius-full)] overflow-hidden">
                           <div
-                            className="bg-cyan-400 h-full rounded-full"
+                            className="bg-[var(--accent)] h-full rounded-[var(--radius-full)]"
                             style={{ width: `${crop.factors.water}%` }}
                           />
                         </div>
@@ -712,13 +726,13 @@ export function AgroDecisionCard({
                         className="flex flex-col gap-3 py-1"
                         title={`Soil: ${crop.factors.soil}/100`}
                       >
-                        <span className="text-muted-foreground text-xs">
-                          {<LocalizedText text={"Soil: "} />}
+                        <span className="text-[var(--text-muted)] text-xs">
+                          <LocalizedText text="Soil: " />
                           {crop.factors.soil}%
                         </span>
-                        <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-white/10 h-2 rounded-[var(--radius-full)] overflow-hidden">
                           <div
-                            className="bg-emerald-400 h-full rounded-full"
+                            className="bg-[var(--status-ok)] h-full rounded-[var(--radius-full)]"
                             style={{ width: `${crop.factors.soil}%` }}
                           />
                         </div>
@@ -728,13 +742,13 @@ export function AgroDecisionCard({
                         className="flex flex-col gap-3 py-1"
                         title={`Terrain: ${crop.factors.terrain}/100`}
                       >
-                        <span className="text-muted-foreground text-xs">
-                          {<LocalizedText text={"Terrain: "} />}
+                        <span className="text-[var(--text-muted)] text-xs">
+                          <LocalizedText text="Terrain: " />
                           {crop.factors.terrain}%
                         </span>
-                        <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-white/10 h-2 rounded-[var(--radius-full)] overflow-hidden">
                           <div
-                            className="bg-amber-400 h-full rounded-full"
+                            className="bg-[var(--status-warn)] h-full rounded-[var(--radius-full)]"
                             style={{ width: `${crop.factors.terrain}%` }}
                           />
                         </div>
@@ -744,13 +758,13 @@ export function AgroDecisionCard({
                         className="flex flex-col gap-3 py-1"
                         title={`Climate: ${crop.factors.climate}/100`}
                       >
-                        <span className="text-muted-foreground text-xs">
-                          {<LocalizedText text={"Climate: "} />}
+                        <span className="text-[var(--text-muted)] text-xs">
+                          <LocalizedText text="Climate: " />
                           {crop.factors.climate}%
                         </span>
-                        <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-white/10 h-2 rounded-[var(--radius-full)] overflow-hidden">
                           <div
-                            className="bg-sky-400 h-full rounded-full"
+                            className="bg-[var(--accent)] h-full rounded-[var(--radius-full)]"
                             style={{ width: `${crop.factors.climate}%` }}
                           />
                         </div>
@@ -760,13 +774,13 @@ export function AgroDecisionCard({
                         className="flex flex-col gap-3 py-1"
                         title={`Economics: ${crop.factors.economics}/100`}
                       >
-                        <span className="text-muted-foreground text-xs">
-                          {<LocalizedText text={"Econ: "} />}
+                        <span className="text-[var(--text-muted)] text-xs">
+                          <LocalizedText text="Econ: " />
                           {crop.factors.economics}%
                         </span>
-                        <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-white/10 h-2 rounded-[var(--radius-full)] overflow-hidden">
                           <div
-                            className="bg-purple-400 h-full rounded-full"
+                            className="bg-[var(--chart-5)] h-full rounded-[var(--radius-full)]"
                             style={{ width: `${crop.factors.economics}%` }}
                           />
                         </div>
@@ -786,7 +800,7 @@ export function AgroDecisionCard({
                     className="mt-1 w-auto self-start"
                   >
                     <Scale className="size-4" />
-                    <span>{<LocalizedText text={"⚡ Compare & Simulate Shift"} />}</span>
+                    <span><LocalizedText text="⚡ Compare & Simulate Shift" /></span>
                   </Button>
                 </motion.div>
               );
@@ -797,7 +811,7 @@ export function AgroDecisionCard({
         {/* ========================================================================= */}
         {/* CARD C: 4-DAY METEOROLOGICAL & SPECTRAL FORECAST STRIP (Col-span 3)        */}
         {/* ========================================================================= */}
-        <div className="@5xl:col-span-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-4 backdrop-blur-2xl relative overflow-hidden">
+        <div className="@5xl:col-span-3 rounded-[var(--radius-lg)] bg-[var(--bg-glass)] border border-[var(--border-subtle)] p-4 @2xl:p-5 shadow-[var(--shadow-hud)] flex flex-col gap-4 backdrop-blur-2xl relative overflow-hidden">
           <BorderBeam
             size={200}
             duration={18}
@@ -807,136 +821,136 @@ export function AgroDecisionCard({
           />
 
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg border border-amber-400/40 bg-amber-500/15 text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.3)]">
-                <SunMedium className="size-4 text-amber-400" />
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--status-warn)]/40 bg-[var(--status-warn)]/15 text-[var(--status-warn)]">
+                <SunMedium className="size-4 text-[var(--status-warn)]" />
               </div>
-              <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-amber-400">
-                  {<LocalizedText text={"4-Day Agro-Met Strip"} />}
-                </h3>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {<LocalizedText text={"Open-Meteo · GFS Tandem"} />}
+              <div className="min-w-0">
+                <h2 className="font-mono text-sm font-semibold normal-case tracking-normal text-[var(--status-warn)]">
+                  <LocalizedText text="4-day agro-met strip" />
+                </h2>
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="Open-Meteo · GFS Tandem" />
                 </span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs">
-              {<LocalizedText text={"SPECTRAL"} />}
+            <span className="shrink-0 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--status-warn)]/10 border border-[var(--status-warn)]/30 text-[var(--status-warn)] font-mono text-xs">
+              <LocalizedText text="Spectral" />
             </span>
           </div>
 
           {/* 4-Day Forecast Cards (D0, D+1, D+2, D+3) */}
           <div className="flex flex-col gap-2.5">
             {/* Day 1 (Today) */}
-            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-lg bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
+                <div className="size-8 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
                   <Sun className="size-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-mono text-xs font-bold text-foreground">
-                    {<LocalizedText text={"TODAY • D0"} />}
+                  <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                    <LocalizedText text="Today • D0" />
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {<LocalizedText text={"LST 28°C / 16°C"} />}
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    <LocalizedText text="LST 28°C / 16°C" />
                   </span>
                 </div>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs text-emerald-400 font-bold">
-                  {<LocalizedText text={"10% RAIN"} />}
+                <div className="text-xs text-[var(--status-ok)] font-bold">
+                  <LocalizedText text="10% rain" />
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {<LocalizedText text={"ET₀ 4.8 mm/d"} />}
+                <div className="text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="ET₀ 4.8 mm/d" />
                 </div>
               </div>
             </div>
 
             {/* Day 2 (Convective Front) */}
-            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-lg bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--accent)] border border-[var(--border-subtle)]">
+                <div className="size-8 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--accent)] border border-[var(--border-subtle)]">
                   <CloudRain className="size-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-mono text-xs font-bold text-foreground">
-                    {<LocalizedText text={"TOMORROW • D+1"} />}
+                  <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                    <LocalizedText text="Tomorrow • D+1" />
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {<LocalizedText text={"LST 23°C / 14°C"} />}
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    <LocalizedText text="LST 23°C / 14°C" />
                   </span>
                 </div>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs text-cyan-300 font-bold">
-                  {<LocalizedText text={"65% RAIN"} />}
+                <div className="text-xs text-[var(--accent)] font-bold">
+                  <LocalizedText text="65% rain" />
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {<LocalizedText text={"ET₀ 2.6 mm/d"} />}
+                <div className="text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="ET₀ 2.6 mm/d" />
                 </div>
               </div>
             </div>
 
             {/* Day 3 */}
-            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-lg bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
+                <div className="size-8 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
                   <CloudSun className="size-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-mono text-xs font-bold text-foreground">
-                    {<LocalizedText text={"WEDNESDAY • D+2"} />}
+                  <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                    <LocalizedText text="Wednesday • D+2" />
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {<LocalizedText text={"LST 25°C / 15°C"} />}
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    <LocalizedText text="LST 25°C / 15°C" />
                   </span>
                 </div>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs text-emerald-400 font-bold">
-                  {<LocalizedText text={"20% RAIN"} />}
+                <div className="text-xs text-[var(--status-ok)] font-bold">
+                  <LocalizedText text="20% rain" />
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {<LocalizedText text={"ET₀ 3.9 mm/d"} />}
+                <div className="text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="ET₀ 3.9 mm/d" />
                 </div>
               </div>
             </div>
 
             {/* Day 4 */}
-            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/80 border border-[var(--border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-lg bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
+                <div className="size-8 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--status-warn)] border border-[var(--border-subtle)]">
                   <Sun className="size-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-mono text-xs font-bold text-foreground">
-                    {<LocalizedText text={"THURSDAY • D+3"} />}
+                  <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                    <LocalizedText text="Thursday • D+3" />
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {<LocalizedText text={"LST 29°C / 17°C"} />}
+                  <span className="font-mono text-xs text-[var(--text-muted)]">
+                    <LocalizedText text="LST 29°C / 17°C" />
                   </span>
                 </div>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs text-emerald-400 font-bold">
-                  {<LocalizedText text={"5% RAIN"} />}
+                <div className="text-xs text-[var(--status-ok)] font-bold">
+                  <LocalizedText text="5% rain" />
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {<LocalizedText text={"ET₀ 5.1 mm/d"} />}
+                <div className="text-xs text-[var(--text-muted)]">
+                  <LocalizedText text="ET₀ 5.1 mm/d" />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Telemetry Solar Irradiation Module (DNI Sparkline) */}
-          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/85 border border-[var(--border-subtle)] flex flex-col gap-2 mt-auto">
+          <div className="p-3 rounded-[var(--radius-md)] bg-[var(--bg-surface)]/85 border border-[var(--border-subtle)] flex flex-col gap-2 mt-auto">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-muted-foreground uppercase">
-                {<LocalizedText text={"DIRECT NORMAL IRRAD (DNI)"} />}
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                <LocalizedText text="Direct normal irradiance (DNI)" />
               </span>
-              <span className="font-mono text-xs text-amber-400 font-bold">
-                {<LocalizedText text={"820 W/m²"} />}
+              <span className="font-mono text-xs text-[var(--status-warn)] font-bold">
+                <LocalizedText text="820 W/m²" />
               </span>
             </div>
 
@@ -961,10 +975,10 @@ export function AgroDecisionCard({
               />
             </svg>
 
-            <div className="flex justify-between font-mono text-xs text-muted-foreground">
-              <span>{<LocalizedText text={"06:00 DAWN"} />}</span>
-              <span>{<LocalizedText text={"12:00 ZENITH"} />}</span>
-              <span>{<LocalizedText text={"18:00 DUSK"} />}</span>
+            <div className="flex justify-between font-mono text-xs text-[var(--text-muted)]">
+              <span><LocalizedText text="06:00 Dawn" /></span>
+              <span><LocalizedText text="12:00 Zenith" /></span>
+              <span><LocalizedText text="18:00 Dusk" /></span>
             </div>
           </div>
         </div>
@@ -975,79 +989,79 @@ export function AgroDecisionCard({
       {/* ========================================================================= */}
       <Dialog open={!!modalCrop} onOpenChange={(open) => !open && setModalCrop(null)}>
         {modalCrop && (
-          <DialogContent className="w-[calc(100vw-1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] backdrop-blur-2xl text-[var(--text-primary)] p-4 sm:p-6 rounded-xl shadow-[var(--shadow-hud)]">
+          <DialogContent className="w-[calc(100vw-1rem)] max-w-2xl max-h-[90dvh] overflow-y-auto overflow-x-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] backdrop-blur-2xl text-[var(--text-primary)] p-4 sm:p-6 rounded-[var(--radius-lg)] shadow-[var(--shadow-hud)]">
             <DialogHeader className="border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2 text-cyan-300 font-mono text-xs uppercase tracking-wider">
-                <Scale className="size-4 text-cyan-300" />
+              <div className="flex items-center gap-2 text-[var(--accent)] font-mono text-xs">
+                <Scale className="size-4 text-[var(--accent)]" />
                 <span>
-                  {<LocalizedText text={"Field Shift Suitability & Crop Comparison Engine"} />}
+                  <LocalizedText text="Field Shift Suitability & Crop Comparison Engine" />
                 </span>
               </div>
-              <DialogTitle className="text-xl font-bold flex items-center gap-2.5 mt-1 text-foreground">
+              <DialogTitle className="text-xl font-bold flex flex-wrap items-center gap-2.5 mt-1 text-[var(--text-primary)]">
                 <span>{CATEGORY_ICONS[modalCrop.category] || "🌱"}</span>
                 <span>{modalCrop.name}</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/40 font-mono font-normal">
-                  {<LocalizedText text={"Score: "} />}
+                <span className="text-xs px-2.5 py-0.5 rounded-[var(--radius-full)] bg-[var(--status-ok)]/20 text-[var(--status-ok)] border border-[var(--status-ok)]/40 font-mono font-normal">
+                  <LocalizedText text="Score: " />
                   {modalCrop.adjustedScore}/100 • <LocalizedText text={modalCrop.suitabilityTier} />
                 </span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                {zoneInfo.zoneDisplay} {<LocalizedText text={" • Field Coordinates: ["} />}
+              <DialogDescription className="text-xs text-[var(--text-muted)] mt-0.5">
+                {zoneInfo.zoneDisplay} <LocalizedText text=" • Field Coordinates: [" />
                 {input.lat.toFixed(3)}, {input.lon.toFixed(3)}
-                {<LocalizedText text={"] • Elevation: "} />}
+                <LocalizedText text="] • Elevation: " />
                 {zoneInfo.elevationM}
-                {<LocalizedText text={"m ASL"} />}
+                <LocalizedText text="m ASL" />
               </DialogDescription>
             </DialogHeader>
 
             {/* Side-by-Side Comparison Matrix */}
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Baseline Monoculture Box */}
-              <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-950/20">
-                <div className="flex items-center justify-between text-xs font-mono text-rose-400 font-bold mb-2">
-                  <span>{<LocalizedText text={"BASELINE (Conventional Paddy Rice)"} />}</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-xs">
-                    {<LocalizedText text={"HIGH DEFICIT"} />}
+              <div className="p-3.5 rounded-[var(--radius-md)] border border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10">
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--status-danger)] font-bold mb-2">
+                  <span><LocalizedText text="BASELINE (Conventional Paddy Rice)" /></span>
+                  <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--status-danger)]/20 border border-[var(--status-danger)]/40 text-xs">
+                    <LocalizedText text="High deficit" />
                   </span>
                 </div>
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between py-1 border-b border-rose-500/15">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Suitability Index:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-danger)]/15">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Suitability Index:" />
                     </span>
-                    <span className="font-mono font-bold text-rose-400">48 / 100</span>
+                    <span className="font-mono font-bold text-[var(--status-danger)]">48 / 100</span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-rose-500/15">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Water Consumption:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-danger)]/15">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Water Consumption:" />
                     </span>
-                    <span className="font-mono font-bold text-rose-400">
-                      {<LocalizedText text={"1,250 mm/season (~12.5M L/ha)"} />}
+                    <span className="font-mono font-bold text-[var(--status-danger)]">
+                      <LocalizedText text="1,250 mm/season (~12.5M L/ha)" />
                     </span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-rose-500/15">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Borewell Overdraft Risk:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-danger)]/15">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Borewell Overdraft Risk:" />
                     </span>
-                    <span className="font-mono font-bold text-rose-400">
-                      {<LocalizedText text={"Critical ("} />}
+                    <span className="font-mono font-bold text-[var(--status-danger)]">
+                      <LocalizedText text="Critical (" />
                       {input.borewellDepth}
-                      {<LocalizedText text={"m depth)"} />}
+                      <LocalizedText text="m depth)" />
                     </span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Soil Health Trajectory:"} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Soil Health Trajectory:" />
                     </span>
-                    <span className="font-mono text-rose-400">
-                      {<LocalizedText text={"Depleting mineral reserves"} />}
+                    <span className="font-mono text-[var(--status-danger)]">
+                      <LocalizedText text="Depleting mineral reserves" />
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Recommended Shift Target Box */}
-              <div className="p-3.5 rounded-xl border border-emerald-500/40 bg-emerald-950/25 relative overflow-hidden">
+              <div className="p-3.5 rounded-[var(--radius-md)] border border-[var(--status-ok)]/40 bg-[var(--status-ok)]/10 relative overflow-hidden">
                 <BorderBeam
                   size={160}
                   duration={8}
@@ -1055,53 +1069,53 @@ export function AgroDecisionCard({
                   colorFrom="#10b981"
                   colorTo="#38bdf8"
                 />
-                <div className="flex items-center justify-between text-xs font-mono text-emerald-400 font-bold mb-2">
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--status-ok)] font-bold mb-2">
                   <span>
-                    {<LocalizedText text={"SHIFT TARGET ("} />}
+                    <LocalizedText text="SHIFT TARGET (" />
                     {modalCrop.name})
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-xs">
-                    {<LocalizedText text={"OPTIMAL MATCH"} />}
+                  <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--status-ok)]/20 border border-[var(--status-ok)]/40 text-xs">
+                    <LocalizedText text="Optimal match" />
                   </span>
                 </div>
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between py-1 border-b border-emerald-500/20">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Suitability Index:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-ok)]/20">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Suitability Index:" />
                     </span>
-                    <span className="font-mono font-bold text-emerald-400">
+                    <span className="font-mono font-bold text-[var(--status-ok)]">
                       {modalCrop.adjustedScore} / 100 (+
                       {Math.max(0, Math.round(modalCrop.adjustedScore - 48))}{" "}
-                      {<LocalizedText text={" pts)"} />}
+                      <LocalizedText text=" pts)" />
                     </span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-emerald-500/20">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Water Requirement:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-ok)]/20">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Water Requirement:" />
                     </span>
-                    <span className="font-mono font-bold text-emerald-400">
-                      {modalCrop.waterRequirementMm} {<LocalizedText text={" mm/season (+"} />}
+                    <span className="font-mono font-bold text-[var(--status-ok)]">
+                      {modalCrop.waterRequirementMm} <LocalizedText text=" mm/season (+" />
                       {Math.max(
                         0,
                         Math.round(((1250 - modalCrop.waterRequirementMm) / 1250) * 100),
                       )}
-                      {<LocalizedText text={"% saved)"} />}
+                      <LocalizedText text="% saved)" />
                     </span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-emerald-500/20">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Climate Resilience:"} />}
+                  <div className="flex justify-between py-1 border-b border-[var(--status-ok)]/20">
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Climate Resilience:" />
                     </span>
-                    <span className="font-mono font-bold text-emerald-400">
-                      {<LocalizedText text={"Deep root-zone buffer"} />}
+                    <span className="font-mono font-bold text-[var(--status-ok)]">
+                      <LocalizedText text="Deep root-zone buffer" />
                     </span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"Soil Regeneration:"} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="Soil Regeneration:" />
                     </span>
-                    <span className="font-mono text-emerald-400">
-                      {<LocalizedText text={"High biomass aeration & recovery"} />}
+                    <span className="font-mono text-[var(--status-ok)]">
+                      <LocalizedText text="High biomass aeration & recovery" />
                     </span>
                   </div>
                 </div>
@@ -1109,14 +1123,14 @@ export function AgroDecisionCard({
             </div>
 
             {/* 5-Factor Weighted Score Breakdown */}
-            <div className="mt-4 p-3.5 rounded-xl border border-white/10 bg-white/5 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-mono font-bold text-cyan-300">
+            <div className="mt-4 p-3.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/40 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-mono font-bold text-[var(--accent)]">
                 <span className="flex items-center gap-1.5">
-                  <BarChart3 className="size-3.5 text-cyan-300" />
-                  {<LocalizedText text={"NASA 5-Factor Suitability Breakdown"} />}
+                  <BarChart3 className="size-3.5 text-[var(--accent)]" />
+                  <LocalizedText text="NASA 5-Factor Suitability Breakdown" />
                 </span>
-                <span className="text-xs text-muted-foreground font-normal">
-                  {<LocalizedText text={"Formula-calibrated (Water weight: "} />}
+                <span className="text-xs text-[var(--text-muted)] font-normal">
+                  <LocalizedText text="Formula-calibrated (Water weight: " />
                   {modalCrop.waterWeightPct}%)
                 </span>
               </div>
@@ -1124,16 +1138,16 @@ export function AgroDecisionCard({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"💧 Water Suitability ("} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="💧 Water Suitability (" />
                       {modalCrop.waterWeightPct}
-                      {<LocalizedText text={"% weight)"} />}
+                      <LocalizedText text="% weight)" />
                     </span>
-                    <span className="text-cyan-300 font-bold">{modalCrop.factors.water}/100</span>
+                    <span className="text-[var(--accent)] font-bold">{modalCrop.factors.water}/100</span>
                   </div>
-                  <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-white/10 rounded-[var(--radius-full)] overflow-hidden">
                     <div
-                      className="h-full bg-cyan-400 rounded-full"
+                      className="h-full bg-[var(--accent)] rounded-[var(--radius-full)]"
                       style={{ width: `${modalCrop.factors.water}%` }}
                     />
                   </div>
@@ -1141,14 +1155,14 @@ export function AgroDecisionCard({
 
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"🌱 Soil Chemistry & Depth (20% weight)"} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="🌱 Soil Chemistry & Depth (20% weight)" />
                     </span>
-                    <span className="text-emerald-400 font-bold">{modalCrop.factors.soil}/100</span>
+                    <span className="text-[var(--status-ok)] font-bold">{modalCrop.factors.soil}/100</span>
                   </div>
-                  <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-white/10 rounded-[var(--radius-full)] overflow-hidden">
                     <div
-                      className="h-full bg-emerald-400 rounded-full"
+                      className="h-full bg-[var(--status-ok)] rounded-[var(--radius-full)]"
                       style={{ width: `${modalCrop.factors.soil}%` }}
                     />
                   </div>
@@ -1156,16 +1170,16 @@ export function AgroDecisionCard({
 
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"⛰️ Terrain & Slope (20% weight)"} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="⛰️ Terrain & Slope (20% weight)" />
                     </span>
-                    <span className="text-amber-400 font-bold">
+                    <span className="text-[var(--status-warn)] font-bold">
                       {modalCrop.factors.terrain}/100
                     </span>
                   </div>
-                  <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-white/10 rounded-[var(--radius-full)] overflow-hidden">
                     <div
-                      className="h-full bg-amber-400 rounded-full"
+                      className="h-full bg-[var(--status-warn)] rounded-[var(--radius-full)]"
                       style={{ width: `${modalCrop.factors.terrain}%` }}
                     />
                   </div>
@@ -1173,14 +1187,14 @@ export function AgroDecisionCard({
 
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">
-                      {<LocalizedText text={"☀️ Climate & Thermal ESI (20% weight)"} />}
+                    <span className="text-[var(--text-muted)]">
+                      <LocalizedText text="☀️ Climate & Thermal ESI (20% weight)" />
                     </span>
-                    <span className="text-cyan-300 font-bold">{modalCrop.factors.climate}/100</span>
+                    <span className="text-[var(--accent)] font-bold">{modalCrop.factors.climate}/100</span>
                   </div>
-                  <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-white/10 rounded-[var(--radius-full)] overflow-hidden">
                     <div
-                      className="h-full bg-sky-400 rounded-full"
+                      className="h-full bg-[var(--accent)] rounded-[var(--radius-full)]"
                       style={{ width: `${modalCrop.factors.climate}%` }}
                     />
                   </div>
@@ -1189,14 +1203,14 @@ export function AgroDecisionCard({
 
               <div className="pt-1">
                 <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-muted-foreground">
-                    {<LocalizedText text={"💰 Economic Yield & Market Margin (20% weight)"} />}
+                  <span className="text-[var(--text-muted)]">
+                    <LocalizedText text="💰 Economic Yield & Market Margin (20% weight)" />
                   </span>
-                  <span className="text-cyan-300 font-bold">{modalCrop.factors.economics}/100</span>
+                  <span className="text-[var(--accent)] font-bold">{modalCrop.factors.economics}/100</span>
                 </div>
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-white/10 rounded-[var(--radius-full)] overflow-hidden">
                   <div
-                    className="h-full bg-purple-400 rounded-full"
+                    className="h-full bg-[var(--chart-5)] rounded-[var(--radius-full)]"
                     style={{ width: `${modalCrop.factors.economics}%` }}
                   />
                 </div>
@@ -1210,10 +1224,11 @@ export function AgroDecisionCard({
                 variant="secondary"
                 onClick={() => setModalCrop(null)}
               >
-                {<LocalizedText text={"Close Inspector"} />}
+                <LocalizedText text="Close Inspector" />
               </Button>
               <Button
                 type="button"
+                variant="primary"
                 onClick={() => {
                   setSelectedCropId(modalCrop.id);
                   const savings = Math.max(
@@ -1232,10 +1247,9 @@ export function AgroDecisionCard({
                   );
                   setModalCrop(null);
                 }}
-                className="btn-primary"
               >
-                <Zap className="size-3.5 fill-black" />
-                <span>{<LocalizedText text={"Apply Shift to Farm Plan"} />}</span>
+                <Zap className="size-3.5 fill-current" />
+                <span><LocalizedText text="Apply Shift to Farm Plan" /></span>
               </Button>
             </div>
           </DialogContent>

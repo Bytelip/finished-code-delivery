@@ -56,7 +56,7 @@ describe("Field Shift: Crop Suitability Atlas & Scoring Model", () => {
     });
 
     expect(evaluatedSugarcane.hardFilterViolation).toBe(true);
-    expect(evaluatedSugarcane.suitabilityTier).toBe("LOW / INFEASIBLE");
+    expect(evaluatedSugarcane.suitabilityTier).toBe("Low · Infeasible");
     expect(evaluatedSugarcane.hardFilterMessage).toContain("INFEASIBLE WATER BUDGET");
 
     // Ragi should be boosted and remain Very High suitability
@@ -68,7 +68,7 @@ describe("Field Shift: Crop Suitability Atlas & Scoring Model", () => {
 
     expect(evaluatedRagi.hardFilterViolation).toBe(false);
     expect(evaluatedRagi.adjustedScore).toBeGreaterThanOrEqual(85);
-    expect(evaluatedRagi.suitabilityTier).toBe("VERY HIGH");
+    expect(evaluatedRagi.suitabilityTier).toBe("Very high");
   });
 
   it("generates sustainable 3-season crop rotation plan for Zone 10", () => {

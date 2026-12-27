@@ -4,16 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const buttonVariants = cva("", {
+const buttonVariants = cva(
+  "whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  {
     variants: {
       variant: {
         primary: "btn-primary",
         secondary: "btn-secondary",
+        ghost: "btn-ghost",
         toggle: "btn-secondary",
         icon: "btn-icon",
-        link: "btn-ghost",
-        ghost: "btn-ghost",
         card: "btn-card",
+        link: "btn-ghost underline-offset-4 hover:underline",
       },
       size: {
         default: "",

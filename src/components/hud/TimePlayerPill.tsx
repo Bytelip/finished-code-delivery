@@ -51,6 +51,7 @@ interface TimePlayerPillProps {
   customDate?: string;
   onCustomDateChange?: (isoDate: string) => void;
   showModelBadge?: boolean;
+  compact?: boolean;
   className?: string;
 }
 
@@ -63,6 +64,7 @@ export function TimePlayerPill({
   customDate,
   onCustomDateChange,
   showModelBadge = false,
+  compact = false,
   className,
 }: TimePlayerPillProps) {
   const currentStep =
@@ -74,7 +76,7 @@ export function TimePlayerPill({
         day: "2-digit",
         month: "short",
         year: "numeric",
-      })} (${isLive ? "LIVE" : customDate ? "CUSTOM" : currentStep.label})`
+      })} (${isLive ? "Live" : customDate ? "Custom" : currentStep.label})`
     : currentStep.timestamp;
 
   const handlePrev = () => {
@@ -95,17 +97,26 @@ export function TimePlayerPill({
   return (
     <div
       data-hud-overlay="time-player-dock"
-      className={cn("pointer-events-auto flex flex-wrap items-center gap-2 select-none", className)}
+      className={cn(
+        "pointer-events-auto flex shrink-0 items-center gap-1.5 select-none",
+        !compact && "flex-wrap gap-2",
+        className,
+      )}
     >
       {/* Center Player Pill */}
-      <div className="flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-2 py-1 text-xs font-mono text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl">
+      <div
+        className={cn(
+          "flex items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-xs font-mono text-[var(--text-primary)]",
+          compact ? "flex-nowrap bg-[var(--surface-tile)]" : "flex-wrap bg-[var(--surface-glass)] px-2 py-1 shadow-[var(--shadow-hud)] backdrop-blur-xl",
+        )}
+      >
         {/* Play / Pause Button */}
         <button
           type="button"
           onClick={onTogglePlay}
           aria-label={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
           title={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
-          className="btn-primary shrink-0"
+          className="btn-primary"
         >
           {isPlaying ? (
             <Pause className="size-3.5 fill-current" />
@@ -122,14 +133,14 @@ export function TimePlayerPill({
           title="Step Backward"
           className="btn-icon"
         >
-          <SkipBack className="size-3.5" />
+          <SkipBack className="size-3.5 text-[var(--text-muted)]" />
         </button>
 
         {/* Current Timestamp Display */}
-        <div className="min-w-[9.5rem] px-1.5 py-0.5 text-center">
+        <div className={cn("px-1.5 py-0.5 text-center", compact ? "min-w-[8.25rem]" : "min-w-[9.5rem]")}>
           <span
             data-testid="time-player-date"
-            className="block truncate font-semibold tracking-wide text-xs text-[var(--text-primary)]"
+            className="block truncate font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]"
           >
             {displayDateLabel}
           </span>
@@ -143,13 +154,13 @@ export function TimePlayerPill({
           title="Step Forward"
           className="btn-icon"
         >
-          <SkipForward className="size-3.5" />
+          <SkipForward className="size-3.5 text-[var(--text-muted)]" />
         </button>
 
         {/* Optional Date Scrubber Jump */}
-        {onCustomDateChange && (
+        {onCustomDateChange && !compact && (
           <label
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] cursor-pointer hover:border-[var(--accent)]"
+            className="hidden sm:inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] px-2.5 text-xs text-[var(--text-muted)] cursor-pointer hover:border-[var(--accent)]"
             title="Scrub season clock to any date"
           >
             <Calendar className="size-3 text-[var(--accent)]" />
@@ -158,7 +169,7 @@ export function TimePlayerPill({
               aria-label="Scrub timeline to specific date"
               value={customDate ?? ""}
               onChange={(e) => onCustomDateChange(e.target.value)}
-              className="w-[6.75rem] bg-transparent font-mono text-[11px] text-[var(--text-primary)] outline-none"
+              className="w-[7.25rem] bg-transparent font-mono text-xs text-[var(--text-primary)] outline-none"
             />
           </label>
         )}
@@ -167,21 +178,27 @@ export function TimePlayerPill({
         <button
           type="button"
           onClick={handleJumpLive}
+          aria-pressed={isLive}
           title="Jump to Live System Clock"
-          className={isLive ? "btn-primary" : "btn-secondary"}
+          className={cn(
+            isLive ? "btn-primary" : "btn-secondary",
+            "shrink-0 whitespace-nowrap",
+          )}
         >
           <span
-            className={cn("size-1.5 rounded-full", isLive && "animate-pulse")}
+            className={cn("size-1.5 rounded-[var(--radius-full)]", isLive && "animate-pulse")}
             style={{
               backgroundColor: isLive ? "var(--status-ok)" : "var(--text-muted)",
             }}
           />
-          <LocalizedText text="LIVE" />
+          <span className={isLive ? "text-[var(--status-ok)]" : "text-[var(--text-primary)]"}>
+            <LocalizedText text="Live" />
+          </span>
         </button>
       </div>
 
       {showModelBadge && (
-        <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-1 text-xs font-mono text-[var(--text-muted)] shadow-sm backdrop-blur-md">
+        <div className="hidden lg:flex items-center gap-1.5 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] px-3 py-1 font-sans text-xs text-[var(--text-muted)] shadow-sm backdrop-blur-md">
           <Layers className="size-3 text-[var(--accent)]" />
           <LocalizedText text="NASA GIBS · Open-Meteo 7D" />
         </div>

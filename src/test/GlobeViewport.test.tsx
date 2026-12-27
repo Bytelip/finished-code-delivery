@@ -179,7 +179,7 @@ describe("GlobeViewport", () => {
     const stagePill = container.querySelector('[data-hud-overlay="zoom-stage-pill"]');
     expect(stagePill).not.toBeNull();
     // Default mode in jsdom fallback is 2D Field GIS (Stage 4, Mercator)
-    expect(stagePill?.textContent).toContain("2D TACTICAL MAP");
+    expect(stagePill?.textContent).toContain("2D Tactical Map");
   });
 
   it("smoothly triggers projection transition when Target Farm and Full Orbit are clicked", () => {
@@ -203,5 +203,28 @@ describe("GlobeViewport", () => {
     // Verify 3D and 2D mode toggle buttons remain intact
     expect(screen.getByRole("button", { name: /3D Orbital View/i })).toBeDefined();
     expect(screen.getByRole("button", { name: /2D Field GIS View/i })).toBeDefined();
+  });
+
+  it("enables region/state Labels toggle by default and shows selected region in HUD", () => {
+    const { container } = render(
+      <GlobeViewport
+        telemetry={telemetry}
+        activeLayer="NDVI"
+        onLayer={vi.fn()}
+        opacity={70}
+        onOpacity={vi.fn()}
+        onPick={vi.fn()}
+      />,
+    );
+
+    const labelsBtn = screen.getByRole("button", { name: /Hide region and state labels/i });
+    expect(labelsBtn.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(labelsBtn);
+    expect(
+      screen.getByRole("button", { name: /Show region and state labels/i }).getAttribute("aria-pressed"),
+    ).toBe("false");
+
+    const regionHud = container.querySelector('[data-hud-overlay="selected-region"]');
+    expect(regionHud?.textContent).toBeTruthy();
   });
 });

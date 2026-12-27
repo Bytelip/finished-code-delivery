@@ -47,6 +47,7 @@ import {
   deleteCropAccount,
   getCropAccountById,
   loadCropAccounts,
+  resolveCleanRegionLabel,
   setActiveCropAccountId,
   updateCropAccount,
   type CropAccount,
@@ -57,6 +58,7 @@ import {
   computeWaterSupplyGuide,
 } from "@/services/cropAccountScheduleEngine";
 import { deleteAllPhotosForAccount } from "@/services/cropPhotoDb";
+import { getActiveUserId } from "@/services/userStorage";
 
 export const Route = createFileRoute("/crop/$accountId")({
   head: () => ({
@@ -67,34 +69,47 @@ export const Route = createFileRoute("/crop/$accountId")({
 
 function CropAccountRouteWrapper() {
   const { accountId } = Route.useParams();
-  return <AuthGate>{() => <CropAccountWorkspace accountId={accountId} />}</AuthGate>;
+  return <AuthGate>{({ user }) => <CropAccountWorkspace accountId={accountId} userId={user.id} />}</AuthGate>;
 }
 
 const SSR_REF_MS = Date.UTC(2026, 11, 1, 12, 0, 0);
 
-export function CropAccountWorkspace({ accountId }: { accountId: string }) {
+export function CropAccountWorkspace({
+  accountId,
+  userId,
+}: {
+  accountId: string;
+  userId?: string | null | undefined;
+}) {
   const navigate = useNavigate();
+  const effectiveUserId = userId ?? getActiveUserId();
 
   const [accounts, setAccounts] = useState<CropAccount[]>([]);
   const [account, setAccount] = useState<CropAccount | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   const [plantingInput, setPlantingInput] = useState("2026-12-01T07:00");
-  const [acresInput, setAcresInput] = useState("1");
+  const [acresInput, setAcresInput] = useState("1.0");
+  const [acresError, setAcresError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [referenceMs, setReferenceMs] = useState(SSR_REF_MS);
 
   const reloadAccounts = useCallback(() => {
-    const list = loadCropAccounts();
+    if (!effectiveUserId) {
+      setAccounts([]);
+      setAccount(null);
+      return;
+    }
+    const list = loadCropAccounts(effectiveUserId);
     setAccounts(list);
-    const found = getCropAccountById(accountId);
+    const found = getCropAccountById(accountId, effectiveUserId);
     setAccount(found);
     if (found) {
-      setActiveCropAccountId(found.id);
+      setActiveCropAccountId(found.id, effectiveUserId);
       setPlantingInput(found.plantingDateTime);
       setAcresInput(String(found.acres));
     }
-  }, [accountId]);
+  }, [accountId, effectiveUserId]);
 
   useEffect(() => {
     setReferenceMs(Date.now());
@@ -106,10 +121,22 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
     return () => window.removeEventListener(CROP_ACCOUNTS_EVENT, onChange);
   }, [reloadAccounts]);
 
+  // Route guard: redirect cleanly to Dashboard when account belongs to another user or does not exist.
+  useEffect(() => {
+    if (!hydrated || !effectiveUserId || account) return;
+    const owned = getCropAccountById(accountId, effectiveUserId);
+    if (!owned) {
+      toast.info("This crop account is unavailable or belongs to another user.", {
+        id: "crop-route-guard",
+      });
+      void navigate({ to: "/", replace: true });
+    }
+  }, [hydrated, effectiveUserId, account, accountId, navigate]);
+
   const referenceDate = useMemo(() => new Date(referenceMs), [referenceMs]);
   const lat = account?.lat ?? 12.6622;
   const lon = account?.lon ?? 77.4503;
-  const regionLabel = account?.regionLabel ?? "Harohalli, India";
+  const regionLabel = resolveCleanRegionLabel(account?.regionLabel, lat, lon);
 
   const detectedSeason = useMemo(
     () => detectActiveSeason(lat, lon, referenceDate, regionLabel),
@@ -222,7 +249,8 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
 
   const parsedAcres = useMemo(() => {
     const n = Number.parseFloat(acresInput);
-    return Number.isFinite(n) && n > 0 ? n : (account?.acres ?? 1);
+    if (Number.isFinite(n) && n >= 0.1) return n;
+    return account?.acres && account.acres > 0 ? account.acres : 1.0;
   }, [acresInput, account?.acres]);
 
   const rawSmap =
@@ -248,37 +276,78 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
   const handleSaveSetup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!account) return;
-    const acresVal = Math.max(0.1, Number.parseFloat(acresInput) || 1);
-    const updated = updateCropAccount(account.id, {
-      plantingDateTime: plantingInput,
-      acres: acresVal,
-    });
+    const trimmed = acresInput.trim();
+    if (!trimmed) {
+      const fallbackAcres = 1.0;
+      setAcresInput("1.0");
+      setAcresError(null);
+      const updated = updateCropAccount(
+        account.id,
+        {
+          plantingDateTime: plantingInput,
+          acres: fallbackAcres,
+        },
+        effectiveUserId,
+      );
+      if (updated) {
+        setAccount(updated);
+        toast.success(
+          `Saved ${updated.cropName} setup (${updated.acres} Acres · Day ${cycle.dayNumber} · ${cycle.stage})`,
+          { id: "crop-setup" },
+        );
+      }
+      return;
+    }
+
+    const parsed = Number.parseFloat(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setAcresError("Land size must be greater than 0 acres (minimum 0.1).");
+      toast.error("Enter a valid land size greater than 0 acres.", { id: "acres-validation" });
+      return;
+    }
+
+    const acresVal = Math.max(0.1, Math.round(parsed * 100) / 100);
+    setAcresError(null);
+    const updated = updateCropAccount(
+      account.id,
+      {
+        plantingDateTime: plantingInput,
+        acres: acresVal,
+      },
+      effectiveUserId,
+    );
     if (updated) {
       setAccount(updated);
       setAcresInput(String(updated.acres));
       toast.success(
         `Saved ${updated.cropName} setup (${updated.acres} Acres · Day ${cycle.dayNumber} · ${cycle.stage})`,
+        { id: "crop-setup" },
       );
     }
   };
 
   const handleAddCropFromModal = (chosen: CatalogCropEntry) => {
-    const created = createCropAccount({
-      cropId: chosen.id,
-      lat,
-      lon,
-      regionLabel,
-    });
-    toast.success(`Created ${created.cropName} account`);
+    const created = createCropAccount(
+      {
+        cropId: chosen.id,
+        lat,
+        lon,
+        regionLabel,
+      },
+      effectiveUserId,
+    );
+    toast.success(`Created ${created.cropName} account`, { id: "crop-created" });
     void navigate({ to: "/crop/$accountId", params: { accountId: created.id } });
   };
 
   const handleDeleteCurrentAccount = async () => {
     if (!account) return;
     const deletingId = account.id;
-    const remaining = deleteCropAccount(deletingId);
-    await deleteAllPhotosForAccount(deletingId);
-    toast.info(`Deleted ${account.cropName} account and cleared its photos.`);
+    const remaining = deleteCropAccount(deletingId, effectiveUserId);
+    await deleteAllPhotosForAccount(deletingId, effectiveUserId);
+    toast.info(`Deleted ${account.cropName} account and cleared its photos.`, {
+      id: "crop-deleted",
+    });
     if (remaining[0]) {
       void navigate({
         to: "/crop/$accountId",
@@ -302,7 +371,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               type="button"
               data-testid="back-to-dashboard-btn"
               onClick={() => void navigate({ to: "/" })}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              className="btn-secondary"
             >
               <ArrowLeft className="size-3.5" />
               <span>Back to Dashboard</span>
@@ -323,16 +392,12 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       onClick={() =>
                         void navigate({ to: "/crop/$accountId", params: { accountId: acc.id } })
                       }
-                      className={cn(
-                        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 font-mono text-xs font-semibold transition-colors cursor-pointer",
-                        isActive
-                          ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                      )}
+                      aria-pressed={isActive}
+                      className="btn-secondary shrink-0"
                     >
                       <Sprout className="size-3 shrink-0" />
                       <span>{acc.cropName}</span>
-                      <span className="text-[10px] opacity-80">({acc.acres}ac)</span>
+                      <span className="text-xs opacity-80">({acc.acres}ac)</span>
                     </button>
                   );
                 })}
@@ -345,11 +410,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               type="button"
               data-testid="workspace-add-crop-btn"
               onClick={() => setPickerOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 font-sans text-xs font-semibold shadow-sm cursor-pointer"
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "var(--primary-foreground)",
-              }}
+              className="btn-primary"
             >
               <Plus className="size-3.5" />
               <span>Add Crop</span>
@@ -361,10 +422,10 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                 data-testid="delete-crop-account-btn"
                 onClick={() => void handleDeleteCurrentAccount()}
                 title="Delete this crop account"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs font-semibold text-[var(--status-danger)] hover:border-[var(--status-danger)] transition-colors cursor-pointer"
+                className="btn-secondary"
               >
-                <Trash2 className="size-3.5" />
-                <span className="hidden sm:inline">Delete Account</span>
+                <Trash2 className="size-3.5 text-[var(--status-danger)]" />
+                <span className="hidden sm:inline text-[var(--status-danger)]">Delete Account</span>
               </button>
             )}
 
@@ -376,7 +437,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
 
       <main className="mx-auto max-w-7xl space-y-5 p-3 sm:p-6">
         {hydrated && !account ? (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-8 text-center shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-8 text-center shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
             <Sprout className="mx-auto size-10 text-[var(--accent)]" />
             <h1 className="text-xl font-bold text-[var(--text-primary)]">Crop Account Not Found</h1>
             <p className="mx-auto max-w-md text-sm text-[var(--text-muted)]">
@@ -387,18 +448,14 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold cursor-pointer"
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: "var(--primary-foreground)",
-                }}
+                className="btn-primary"
               >
                 <Plus className="size-4" /> + Choose / Add Crop
               </button>
               <button
                 type="button"
                 onClick={() => void navigate({ to: "/" })}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="btn-secondary"
               >
                 <ArrowLeft className="size-4" /> Back to Dashboard
               </button>
@@ -407,7 +464,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
         ) : (
           <>
             {/* Crop Profile Summary & Planting Setup Card */}
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-6 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-5">
+            <section className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-6 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-5">
               <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -420,7 +477,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       </span>
                     )}
                     <span
-                      className="rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold"
+                      className="rounded-[var(--radius-full)] border px-2.5 py-0.5 font-mono text-xs font-semibold"
                       style={{
                         borderColor: alignment.isInSeason
                           ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -456,7 +513,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <span
                     data-testid="account-cycle-badge"
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold tabular-nums"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border px-3 py-1 font-mono text-xs font-semibold tabular-nums"
                     style={{
                       borderColor: "color-mix(in srgb, var(--accent) 42%, transparent)",
                       backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-surface))",
@@ -470,7 +527,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                     · {cycle.stage}
                   </span>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--text-primary)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--text-primary)]">
                     <Gauge className="size-3.5 text-[var(--accent)]" />
                     Fit {suitability.score}/100 ({suitability.tier})
                   </span>
@@ -479,7 +536,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                     type="button"
                     onClick={() => setRefreshTick((t) => t + 1)}
                     disabled={forecastLoading}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                    className="btn-secondary"
                   >
                     <RefreshCw
                       className={cn(
@@ -500,7 +557,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                 <div className="space-y-1">
                   <label
                     htmlFor="account-planting-datetime"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                    className="block font-mono text-xs font-semibold text-[var(--text-muted)]"
                   >
                     Planting Date & Time
                   </label>
@@ -513,18 +570,22 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       const next = e.target.value;
                       setPlantingInput(next);
                       if (account && next) {
-                        const updated = updateCropAccount(account.id, { plantingDateTime: next });
+                        const updated = updateCropAccount(
+                          account.id,
+                          { plantingDateTime: next },
+                          effectiveUserId,
+                        );
                         if (updated) setAccount(updated);
                       }
                     }}
-                    className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs sm:text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                    className="h-10 w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs sm:text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label
                     htmlFor="account-land-acres"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                    className="block font-mono text-xs font-semibold text-[var(--text-muted)]"
                   >
                     Land Size (Acres)
                   </label>
@@ -536,38 +597,70 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       min="0.1"
                       step="0.1"
                       value={acresInput}
+                      aria-invalid={Boolean(acresError)}
+                      aria-describedby={acresError ? "account-land-acres-error" : undefined}
                       onChange={(e) => {
                         const val = e.target.value;
                         setAcresInput(val);
-                        const num = Number.parseFloat(val);
-                        if (account && Number.isFinite(num) && num > 0) {
-                          const updated = updateCropAccount(account.id, { acres: num });
+                        const trimmed = val.trim();
+                        if (!trimmed) {
+                          setAcresError(null);
+                          return;
+                        }
+                        const num = Number.parseFloat(trimmed);
+                        if (!Number.isFinite(num) || num <= 0) {
+                          setAcresError("Land size must be greater than 0 acres (minimum 0.1).");
+                          return;
+                        }
+                        setAcresError(null);
+                        if (account && num >= 0.1) {
+                          const updated = updateCropAccount(account.id, { acres: num }, effectiveUserId);
                           if (updated) setAccount(updated);
                         }
                       }}
-                      className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-3 pr-16 font-mono text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                      onBlur={() => {
+                        if (!acresInput.trim()) {
+                          setAcresInput("1.0");
+                          setAcresError(null);
+                          if (account) {
+                            const updated = updateCropAccount(
+                              account.id,
+                              { acres: 1.0 },
+                              effectiveUserId,
+                            );
+                            if (updated) setAccount(updated);
+                          }
+                        }
+                      }}
+                      className="h-10 w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-3 pr-16 font-mono text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
                     />
                     <span className="pointer-events-none absolute right-3 font-mono text-xs font-semibold text-[var(--text-muted)]">
                       Acres
                     </span>
                   </div>
+                  {acresError && (
+                    <p
+                      id="account-land-acres-error"
+                      role="alert"
+                      className="font-mono text-xs text-[var(--status-danger)]"
+                    >
+                      {acresError}
+                    </p>
+                  )}
                 </div>
 
                 <button
                   type="submit"
                   data-testid="save-setup-btn"
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 font-sans text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
-                  style={{
-                    backgroundColor: "var(--accent)",
-                    color: "var(--primary-foreground)",
-                  }}
+                  disabled={Boolean(acresError)}
+                  className="btn-primary"
                 >
                   <Save className="size-4" />
                   <span>Save Setup</span>
                 </button>
 
                 {/* Live Cycle Progress Bar */}
-                <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                <div className="space-y-1.5 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                     <span className="text-[var(--text-muted)]">
                       Target Harvest:{" "}
@@ -575,13 +668,13 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                         {cycle.targetHarvestLabel}
                       </strong>
                     </span>
-                    <span className="font-semibold tabular-nums text-[var(--accent)]">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text-secondary)]">
                       {cycle.progressPct}% ({cycle.daysToHarvest}d remaining)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+                  <div className="h-2 w-full overflow-hidden rounded-[var(--radius-full)] bg-[var(--bg-canvas)]">
                     <div
-                      className="h-full rounded-full transition-all duration-300"
+                      className="h-full rounded-[var(--radius-full)] transition-all duration-300"
                       style={{
                         width: `${Math.max(4, cycle.progressPct)}%`,
                         backgroundColor: "var(--status-ok)",
@@ -599,7 +692,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               className="grid grid-cols-1 gap-4 lg:grid-cols-3"
             >
               {/* COLUMN 1: Water Supply Guide (When & How Much) */}
-              <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
+              <div className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                     <div className="flex items-center gap-2">
@@ -608,13 +701,13 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                         <h2 className="text-base font-bold text-[var(--text-primary)]">
                           Water Supply Guide
                         </h2>
-                        <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="font-mono text-xs text-[var(--text-muted)]">
                           When & How Much ({parsedAcres} Acres)
                         </p>
                       </div>
                     </div>
                     <span
-                      className="rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold"
+                      className="rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold"
                       style={{
                         borderColor: waterGuide.skipTodayRain
                           ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -626,7 +719,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                  <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
                     <div className="flex items-center justify-between font-mono text-xs">
                       <span className="text-[var(--text-muted)]">Next Irrigation</span>
                       <span className="font-bold text-[var(--text-primary)]">
@@ -640,26 +733,26 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                   </div>
 
                   {/* Acreage Volume Readouts */}
-                  <div className="grid grid-cols-3 gap-2 font-mono">
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-[10px] uppercase text-[var(--text-muted)]">Depth</div>
-                      <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">Depth</div>
+                      <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">
                         {waterGuide.mmPerDay} mm
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-[10px] uppercase text-[var(--text-muted)]">Per Acre</div>
-                      <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">Per acre</div>
+                      <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">
                         {waterGuide.litersPerAcre.toLocaleString("en-US")} L
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-[10px] uppercase text-[var(--text-muted)]">
-                        Field Total
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">
+                        Field total
                       </div>
                       <div
                         data-testid="water-total-liters"
-                        className="mt-0.5 text-sm font-bold tabular-nums text-[var(--accent)]"
+                        className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--accent)]"
                       >
                         {waterGuide.totalLitersForField.toLocaleString("en-US")} L
                       </div>
@@ -678,7 +771,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               </div>
 
               {/* COLUMN 2: Pesticide Spray Schedule (When to Spray) */}
-              <div className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
+              <div className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                   <div className="flex items-center gap-2">
                     <Wind className="size-5 text-[var(--status-warn)]" />
@@ -686,12 +779,12 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       <h2 className="text-base font-bold text-[var(--text-primary)]">
                         Pesticide Spray Schedule
                       </h2>
-                      <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
                         Low-Wind IPM & Weather Safeguards
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+                  <span className="rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--text-primary)]">
                     {spraySchedule.length} Window(s)
                   </span>
                 </div>
@@ -707,19 +800,19 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2"
+                        className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-[var(--text-primary)]">
                               {item.title}
                             </div>
-                            <div className="font-mono text-[11px] text-[var(--accent)]">
+                            <div className="font-mono text-xs text-[var(--accent)]">
                               {item.recommendedDayLabel} · {item.safeTimeWindow}
                             </div>
                           </div>
                           <span
-                            className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold"
                             style={{
                               borderColor: `color-mix(in srgb, ${sevColor} 45%, transparent)`,
                               color: sevColor,
@@ -734,7 +827,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                           {item.guidance}
                         </p>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-1.5 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
                           <span>
                             Wind {item.windKmh} km/h · Rain {item.rainMm} mm
                           </span>
@@ -749,7 +842,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
               </div>
 
               {/* COLUMN 3: Cultivation & Harvest Timeline */}
-              <div className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
+              <div className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                   <div className="flex items-center gap-2">
                     <Layers className="size-5 text-[var(--status-ok)]" />
@@ -757,7 +850,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       <h2 className="text-base font-bold text-[var(--text-primary)]">
                         Cultivation & Harvest Timeline
                       </h2>
-                      <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
                         Day 1 to {cycle.targetHarvestLabel} ({cycle.totalDurationDays}d cycle)
                       </p>
                     </div>
@@ -777,7 +870,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                       <li key={step.id} className="relative space-y-0.5">
                         <span
                           className={cn(
-                            "absolute -left-5 top-1 size-3.5 rounded-full border-2 border-[var(--bg-canvas)]",
+                            "absolute -left-5 top-1 size-3.5 rounded-[var(--radius-full)] border-2 border-[var(--bg-canvas)]",
                             step.status === "active" && "animate-pulse",
                           )}
                           style={{ backgroundColor: dotColor }}
@@ -787,7 +880,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                             Day {step.dayNumber} · {step.title}
                           </span>
                           <span
-                            className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px]"
+                            className="rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs"
                             style={{
                               color:
                                 step.status === "active"
@@ -800,7 +893,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
                             {step.dateLabel}
                           </span>
                         </div>
-                        <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+                        <p className="text-xs leading-snug text-[var(--text-muted)]">
                           {step.description}
                         </p>
                       </li>
@@ -814,6 +907,7 @@ export function CropAccountWorkspace({ accountId }: { accountId: string }) {
             {account && (
               <CropHealthInspection
                 accountId={account.id}
+                userId={effectiveUserId}
                 telemetry={liveTelemetry}
                 todayForecast={forecast[0]}
                 cycle={cycle}

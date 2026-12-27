@@ -101,17 +101,17 @@ function ColorChannelControl({
   };
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-xs font-semibold text-[var(--text-primary)]">{label}</div>
-          <div className="text-[11px] text-[var(--text-muted)]">{description}</div>
+          <div className="text-xs text-[var(--text-muted)]">{description}</div>
         </div>
         {value && (
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="shrink-0 rounded-md border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+            className="btn-secondary shrink-0"
           >
             Auto
           </button>
@@ -119,7 +119,7 @@ function ColorChannelControl({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="relative flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 cursor-pointer">
+        <label className="relative flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 cursor-pointer">
           <input
             type="color"
             aria-label={`${label} color picker`}
@@ -128,7 +128,7 @@ function ColorChannelControl({
               const norm = normalizeHex(e.target.value);
               if (norm) onChange(norm);
             }}
-            className="size-6 cursor-pointer rounded border-0 bg-transparent p-0"
+            className="size-6 cursor-pointer rounded-[var(--radius-sm)] border-0 bg-transparent p-0"
           />
           <input
             type="text"
@@ -151,15 +151,10 @@ function ColorChannelControl({
                 title={`${sw.label} (${sw.hex})`}
                 aria-label={`${label}: ${sw.label}`}
                 onClick={() => onChange(sw.hex)}
-                className={cn(
-                  "size-6 rounded-full border transition-transform hover:scale-110 cursor-pointer flex items-center justify-center",
-                  active
-                    ? "ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-surface)] border-white"
-                    : "border-black/20 dark:border-white/25",
-                )}
+                className="btn-icon"
                 style={{ backgroundColor: sw.hex }}
               >
-                {active && <Check className="size-3 text-white drop-shadow" />}
+                {active && <Check className="size-3 text-[var(--text-inverse)] drop-shadow" />}
               </button>
             );
           })}
@@ -268,7 +263,7 @@ export function ThemeStudioModal() {
       onClick={() => setIsStudioOpen(false)}
     >
       <div
-        className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-2xl"
+        className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -282,7 +277,7 @@ export function ThemeStudioModal() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)]"
+              className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-lg)] border border-[var(--border-subtle)]"
               style={{
                 backgroundColor: "var(--accent-surface)",
                 color: "var(--accent)",
@@ -297,7 +292,7 @@ export function ThemeStudioModal() {
                 </h2>
                 {hasCustomOverrides && (
                   <span
-                    className="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold"
+                    className="rounded-[var(--radius-full)] px-2 py-0.5 font-mono text-xs font-bold"
                     style={{
                       backgroundColor: "var(--accent)",
                       color: contrastMetrics.primaryFgHex,
@@ -319,7 +314,7 @@ export function ThemeStudioModal() {
               type="button"
               onClick={() => setIsStudioOpen(false)}
               aria-label="Close Theme Studio"
-              className="grid size-8 place-items-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="btn-icon"
             >
               <X className="size-4" />
             </button>
@@ -331,10 +326,10 @@ export function ThemeStudioModal() {
           {/* Base Preset Row */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
                 Base Theme Preset ({mode === "dark" ? "Dark" : "Light"})
               </span>
-              <span className="font-mono text-[11px] text-[var(--accent)]">
+              <span className="font-mono text-xs text-[var(--accent)]">
                 Zero-flash boot enabled
               </span>
             </div>
@@ -346,15 +341,11 @@ export function ThemeStudioModal() {
                     key={preset.id}
                     type="button"
                     onClick={() => setTheme(preset.id)}
-                    className={cn(
-                      "flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs transition-all cursor-pointer",
-                      selected
-                        ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--text-primary)]"
-                        : "border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                    )}
+                    aria-pressed={selected}
+                    className="btn-card flex-row items-center gap-2"
                   >
                     <span
-                      className="size-3.5 shrink-0 rounded-full border border-white/30"
+                      className="size-3.5 shrink-0 rounded-[var(--radius-full)] border border-white/30"
                       style={{
                         background: `linear-gradient(135deg, ${preset.swatch.secondary} 50%, ${preset.swatch.primary} 50%)`,
                       }}
@@ -368,7 +359,7 @@ export function ThemeStudioModal() {
 
           {/* Live Preview & WCAG Contrast Safety Guard */}
           <div
-            className="rounded-xl border border-[var(--border-subtle)] p-4 space-y-3"
+            className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-4 space-y-3"
             style={{
               backgroundColor: effectiveCanvas,
               borderRadius: CORNER_RADIUS_SCALE[customConfig.cornerRadius].lg,
@@ -376,15 +367,15 @@ export function ThemeStudioModal() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
-                className="font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                className="font-mono text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
                 style={{ color: contrastMetrics.textHex }}
               >
                 <ShieldCheck className="size-3.5" style={{ color: effectiveAccent }} />
                 Live HUD Preview & WCAG Auto-Contrast Guard
               </span>
-              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
                 <span
-                  className="rounded-md border border-[var(--border-subtle)] px-2 py-0.5"
+                  className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-0.5"
                   style={{
                     backgroundColor: effectiveSurface,
                     color: contrastMetrics.textHex,
@@ -394,7 +385,7 @@ export function ThemeStudioModal() {
                   {contrastMetrics.autoAdjustedText ? " · Auto-Adjusted" : ""}
                 </span>
                 <span
-                  className="rounded-md px-2 py-0.5 font-bold"
+                  className="rounded-[var(--radius-sm)] px-2 py-0.5 font-bold"
                   style={{
                     backgroundColor: effectiveAccent,
                     color: contrastMetrics.primaryFgHex,
@@ -420,14 +411,14 @@ export function ThemeStudioModal() {
                 >
                   NDVI VEGETATION · SENTINEL-2 LIVE
                 </div>
-                <div className="text-[11px] text-[var(--text-muted)]">
+                <div className="text-xs text-[var(--text-muted)]">
                   Opacity {Math.round(customConfig.glassOpacity * 100)}% · Blur{" "}
                   {customConfig.blurPx}px · Corners {customConfig.cornerRadius}
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className="rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold"
+                  className="rounded-[var(--radius-full)] px-2.5 py-1 font-mono text-xs font-semibold"
                   style={{
                     backgroundColor: "var(--accent-surface)",
                     color: "var(--accent)",
@@ -438,12 +429,7 @@ export function ThemeStudioModal() {
                 <button
                   type="button"
                   onClick={() => updateCustomConfig({})}
-                  className="px-3 py-1.5 font-mono text-xs font-bold shadow-sm transition-transform active:scale-95"
-                  style={{
-                    backgroundColor: effectiveAccent,
-                    color: contrastMetrics.primaryFgHex,
-                    borderRadius: CORNER_RADIUS_SCALE[customConfig.cornerRadius].sm,
-                  }}
+                  className="btn-primary"
                 >
                   Primary CTA
                 </button>
@@ -477,13 +463,13 @@ export function ThemeStudioModal() {
               swatches={mode === "dark" ? SURFACE_SWATCHES_DARK : SURFACE_SWATCHES_LIGHT}
               onChange={(hex) => updateCustomConfig({ surface: hex })}
             />
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-xs font-semibold text-[var(--text-primary)]">
                     Text Contrast Override
                   </div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
+                  <div className="text-xs text-[var(--text-muted)]">
                     WCAG safety guard prevents low-contrast text ink.
                   </div>
                 </div>
@@ -491,14 +477,14 @@ export function ThemeStudioModal() {
                   <button
                     type="button"
                     onClick={() => updateCustomConfig({ textOverride: null })}
-                    className="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="btn-secondary"
                   >
                     Auto
                   </button>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <label className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 cursor-pointer">
+                <label className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 cursor-pointer">
                   <input
                     type="color"
                     aria-label="Text contrast override color picker"
@@ -507,7 +493,7 @@ export function ThemeStudioModal() {
                       const norm = normalizeHex(e.target.value);
                       if (norm) updateCustomConfig({ textOverride: norm });
                     }}
-                    className="size-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                    className="size-6 cursor-pointer rounded-[var(--radius-sm)] border-0 bg-transparent p-0"
                   />
                   <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {customConfig.textOverride ?? "AUTO"}
@@ -521,12 +507,8 @@ export function ThemeStudioModal() {
                         key={sw.label}
                         type="button"
                         onClick={() => updateCustomConfig({ textOverride: sw.hex })}
-                        className={cn(
-                          "rounded-lg border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                          active
-                            ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--text-primary)] font-semibold"
-                            : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                        )}
+                        aria-pressed={active}
+                        className="btn-secondary"
                       >
                         {sw.label}
                       </button>
@@ -538,7 +520,7 @@ export function ThemeStudioModal() {
           </div>
 
           {/* HUD Glass & Geometry Sliders */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-primary)]">HUD Glass Opacity</span>
@@ -590,20 +572,7 @@ export function ThemeStudioModal() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => updateCustomConfig({ cornerRadius: radiusMode })}
-                      className={cn(
-                        "rounded-lg border px-2 py-1.5 font-mono text-[11px] capitalize transition-all cursor-pointer",
-                        active
-                          ? "border-[var(--accent)] font-bold"
-                          : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                      )}
-                      style={
-                        active
-                          ? {
-                              backgroundColor: "var(--accent)",
-                              color: contrastMetrics.primaryFgHex,
-                            }
-                          : undefined
-                      }
+                      className="btn-secondary capitalize"
                     >
                       {radiusMode}
                     </button>
@@ -614,7 +583,7 @@ export function ThemeStudioModal() {
           </div>
 
           {/* Save, Switch & Manage Custom Themes */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4 space-y-3">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-[var(--accent)]" />
@@ -624,14 +593,14 @@ export function ThemeStudioModal() {
                 <button
                   type="button"
                   onClick={() => void handleCopyJson()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+                  className="btn-secondary"
                 >
                   <Copy className="size-3" /> Export JSON
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowJsonPanel((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+                  className="btn-secondary"
                 >
                   <Upload className="size-3" /> Import JSON
                 </button>
@@ -651,16 +620,12 @@ export function ThemeStudioModal() {
                 }}
                 placeholder="Name your theme (e.g., Monsoon Emerald HUD)"
                 aria-label="Custom theme name"
-                className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleSaveTheme}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs font-bold transition-all hover:brightness-110 cursor-pointer"
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: contrastMetrics.primaryFgHex,
-                }}
+                className="btn-primary"
               >
                 <Save className="size-3.5" />
                 Save as Custom Theme
@@ -679,7 +644,7 @@ export function ThemeStudioModal() {
                     <div
                       key={saved.id}
                       className={cn(
-                        "flex items-center justify-between gap-2 rounded-xl border px-3 py-2",
+                        "flex items-center justify-between gap-2 rounded-[var(--radius-lg)] border px-3 py-2",
                         active
                           ? "border-[var(--accent)] bg-[var(--accent-surface)]"
                           : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50",
@@ -688,10 +653,10 @@ export function ThemeStudioModal() {
                       <button
                         type="button"
                         onClick={() => applySavedCustomTheme(saved.id)}
-                        className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+                        className="btn-ghost min-w-0 flex-1 justify-start text-left"
                       >
                         <span
-                          className="size-4 shrink-0 rounded-full border border-white/30"
+                          className="size-4 shrink-0 rounded-[var(--radius-full)] border border-white/30"
                           style={{
                             background: `linear-gradient(135deg, ${swatchCanvas} 50%, ${swatchAccent} 50%)`,
                           }}
@@ -700,7 +665,7 @@ export function ThemeStudioModal() {
                           <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
                             {saved.name}
                           </div>
-                          <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                          <div className="font-mono text-xs text-[var(--text-muted)]">
                             {saved.baseTheme} · {saved.config.cornerRadius}
                           </div>
                         </div>
@@ -712,9 +677,9 @@ export function ThemeStudioModal() {
                           deleteSavedCustomTheme(saved.id);
                           toast.info(`Deleted "${saved.name}"`);
                         }}
-                        className="grid size-7 shrink-0 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-rose-500/15 hover:text-rose-400 transition-colors cursor-pointer"
+                        className="btn-icon shrink-0"
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2 className="size-3.5 text-[var(--status-danger)]" />
                       </button>
                     </div>
                   );
@@ -723,13 +688,13 @@ export function ThemeStudioModal() {
             )}
 
             {showJsonPanel && (
-              <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-                <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
+              <div className="space-y-2 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
                   <span>Paste exported theme JSON or download current snippet</span>
                   <button
                     type="button"
                     onClick={() => setImportDraft(exportThemeJson(saveName.trim() || undefined))}
-                    className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline cursor-pointer"
+                    className="btn-ghost"
                   >
                     <Download className="size-3" /> Load Current
                   </button>
@@ -740,24 +705,20 @@ export function ThemeStudioModal() {
                   onChange={(e) => setImportDraft(e.target.value)}
                   placeholder='{"schema":"agrospace-theme/v1","name":"My Theme","baseTheme":"orbital-emerald","config":{"accent":"#10B981"}}'
                   aria-label="Theme JSON input"
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 font-mono text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                  className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowJsonPanel(false)}
-                    className="rounded-lg border border-[var(--border-subtle)] px-3 py-1 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="btn-secondary"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleImportJson}
-                    className="rounded-lg px-3 py-1 font-mono text-xs font-bold cursor-pointer"
-                    style={{
-                      backgroundColor: "var(--accent)",
-                      color: contrastMetrics.primaryFgHex,
-                    }}
+                    className="btn-primary"
                   >
                     Apply Imported JSON
                   </button>
@@ -775,7 +736,7 @@ export function ThemeStudioModal() {
               resetCustomConfig();
               toast.info("Theme reset to preset default");
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] hover:border-rose-400/50 hover:text-rose-400 transition-colors cursor-pointer"
+            className="btn-secondary"
           >
             <RotateCcw className="size-3.5" />
             Reset to Default
@@ -784,11 +745,7 @@ export function ThemeStudioModal() {
           <button
             type="button"
             onClick={() => setIsStudioOpen(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-mono text-xs font-bold shadow-sm transition-all hover:brightness-110 cursor-pointer"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: contrastMetrics.primaryFgHex,
-            }}
+            className="btn-primary"
           >
             <Check className="size-3.5" />
             Done

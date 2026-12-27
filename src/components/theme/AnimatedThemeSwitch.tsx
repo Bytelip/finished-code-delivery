@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { flushSync } from "react-dom";
+import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
@@ -140,9 +141,22 @@ export const AnimatedThemeSwitch: React.FC<AnimatedThemeSwitchProps> = ({ classN
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
       onClick={handleToggle}
-      className={cn("btn-icon", className)}
+      className={cn("btn-icon relative shrink-0 overflow-hidden", className)}
     >
-      {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+      {/* Keep the compact shared icon-button shell and animate its Sun/Moon glyph. */}
+      <motion.span
+        layout
+        initial={false}
+        animate={{ rotate: isDark ? 0 : 180, scale: isDark ? 1 : 0.92 }}
+        transition={{ type: "spring", stiffness: 520, damping: 32 }}
+        className={cn("relative z-10 inline-flex items-center justify-center", isDark ? "text-[var(--accent)]" : "text-[var(--status-warn)]")}
+      >
+        {isDark ? (
+          <Moon className="size-3.5 fill-indigo-200/20" />
+        ) : (
+          <Sun className="size-3.5 fill-amber-400/25" />
+        )}
+      </motion.span>
     </button>
   );
 };

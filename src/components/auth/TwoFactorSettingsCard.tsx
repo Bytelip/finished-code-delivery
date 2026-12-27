@@ -178,13 +178,13 @@ export const TwoFactorSettingsCard: React.FC = () => {
     <>
       <section
         aria-label="Two-Factor Authentication Security"
-        className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4 space-y-3"
+        className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-4 space-y-3"
       >
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="flex items-start gap-2.5">
             <div
               className={cn(
-                "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border",
+                "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] border",
                 isEnabled
                   ? "border-emerald-500/40 bg-emerald-500/15 text-[var(--status-ok)]"
                   : "border-[var(--border-subtle)] bg-[var(--accent-surface)] text-[var(--accent)]",
@@ -194,27 +194,27 @@ export const TwoFactorSettingsCard: React.FC = () => {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-mono text-xs font-semibold text-foreground">
+                <h3 className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                   <LocalizedText text="Two-Factor Authentication (2FA)" />
                 </h3>
                 {loading ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                     <Loader2 className="size-2.5 animate-spin" />
                     Checking…
                   </span>
                 ) : isEnabled ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-400">
+                  <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-bold uppercase text-[var(--status-ok)]">
                     <ShieldCheck className="size-3" />
                     Enabled
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium uppercase text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-white/15 bg-white/[0.05] px-2 py-0.5 font-mono text-xs font-medium uppercase text-[var(--text-muted)]">
                     <ShieldOff className="size-3" />
                     Off
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 <LocalizedText text="Optional TOTP authenticator verification alongside your Google, Microsoft, or Email sign-in." />
               </p>
             </div>
@@ -222,26 +222,26 @@ export const TwoFactorSettingsCard: React.FC = () => {
         </div>
 
         {loadError && !loading && (
-          <div className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
+          <div className="rounded-[var(--radius-md)] border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-[var(--text-muted)]">
             {loadError}
           </div>
         )}
 
         {isEnabled && activeFactor ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-black/5 dark:bg-black/30 px-3 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-black/5 dark:bg-black/30 px-3 py-2.5 text-xs">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Smartphone className="size-4 shrink-0 text-emerald-400" />
+                <Smartphone className="size-4 shrink-0 text-[var(--status-ok)]" />
                 <div className="min-w-0">
-                  <div className="truncate font-mono font-semibold text-foreground">
+                  <div className="truncate font-mono font-semibold text-[var(--text-primary)]">
                     {activeFactor.friendlyName}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
+                  <div className="font-mono text-xs text-[var(--text-muted)]">
                     TOTP · Enrolled {formatDate(activeFactor.createdAt)}
                   </div>
                 </div>
               </div>
-              <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-400">
+              <span className="rounded-[var(--radius-sm)] border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-[var(--status-ok)]">
                 Active
               </span>
             </div>
@@ -253,15 +253,15 @@ export const TwoFactorSettingsCard: React.FC = () => {
                   setDisableError("");
                   setDisableTarget(activeFactor);
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 font-mono text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                className="btn-secondary"
               >
-                <ShieldOff className="size-3.5" />
-                <span>Disable 2FA</span>
+                <ShieldOff className="size-3.5 text-[var(--status-danger)]" />
+                <span className="text-[var(--status-danger)]">Disable 2FA</span>
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-black/5 dark:bg-black/30 px-3 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-black/5 dark:bg-black/30 px-3 py-2.5 text-xs">
             <span className="text-[var(--text-muted)]">
               <LocalizedText text="Use Google Authenticator, 1Password, Microsoft Authenticator, or Authy." />
             </span>
@@ -269,7 +269,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
               type="button"
               disabled={loading}
               onClick={() => void handleOpenEnroll()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 font-mono text-xs font-bold text-[var(--primary-foreground)] shadow-sm hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer shrink-0"
+              className="btn-primary shrink-0"
             >
               <ShieldCheck className="size-3.5" />
               <span>Enable 2FA</span>
@@ -289,7 +289,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
             aria-label="Set Up Two-Factor Authentication"
           >
             <div
-              className="w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] overflow-x-hidden"
+              className="w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] overflow-x-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
@@ -301,7 +301,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
                   type="button"
                   onClick={() => void handleCloseEnroll()}
                   aria-label="Close 2FA setup"
-                  className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/10 hover:text-[var(--text-primary)] cursor-pointer"
+                  className="btn-icon"
                 >
                   <X className="size-4" />
                 </button>
@@ -310,15 +310,15 @@ export const TwoFactorSettingsCard: React.FC = () => {
               <div className="p-5 space-y-4 text-xs">
                 {enrolling ? (
                   <div className="flex flex-col items-center justify-center gap-3 py-10">
-                    <Loader2 className="size-6 animate-spin text-cyan-300" />
-                    <p className="text-muted-foreground">Generating authenticator credentials…</p>
+                    <Loader2 className="size-6 animate-spin text-[var(--accent)]" />
+                    <p className="text-[var(--text-muted)]">Generating authenticator credentials…</p>
                   </div>
                 ) : (
                   <>
                     {enrollError && (
                       <div
                         role="alert"
-                        className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-400"
+                        className="flex items-start gap-2 rounded-[var(--radius-md)] border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-[var(--status-danger)]"
                       >
                         <ShieldAlert className="size-3.5 shrink-0 mt-0.5" />
                         <span>{enrollError}</span>
@@ -327,14 +327,14 @@ export const TwoFactorSettingsCard: React.FC = () => {
 
                     {enrollment && (
                       <form onSubmit={(e) => void handleVerifyEnable(e)} className="space-y-4">
-                        <p className="text-muted-foreground leading-relaxed">
+                        <p className="text-[var(--text-muted)] leading-relaxed">
                           1. Scan this QR code with your authenticator app, or copy the manual setup
                           key below.
                         </p>
 
                         {/* Crisp white padded container so phone cameras scan easily */}
                         <div className="flex justify-center">
-                          <div className="rounded-lg bg-white p-3.5 shadow-sm">
+                          <div className="rounded-[var(--radius-md)] bg-white p-3.5 shadow-sm">
                             <img
                               src={toQrImageSrc(enrollment.qrCode)}
                               alt="Two-factor authentication QR code"
@@ -345,23 +345,23 @@ export const TwoFactorSettingsCard: React.FC = () => {
 
                         {/* Manual Secret Key with Copy button */}
                         <div className="space-y-1.5">
-                          <span className="block text-[11px] font-mono text-muted-foreground">
+                          <span className="block text-xs font-mono text-[var(--text-muted)]">
                             Manual Setup Key
                           </span>
-                          <div className="flex items-center justify-between gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2">
-                            <code className="truncate font-mono text-xs tracking-wide text-cyan-300 select-all">
+                          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-white/12 bg-white/[0.04] px-3 py-2">
+                            <code className="truncate font-mono text-xs tracking-wide text-[var(--accent)] select-all">
                               {enrollment.secret}
                             </code>
                             <button
                               type="button"
                               onClick={handleCopySecret}
                               aria-label="Copy setup key"
-                              className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-white/15 bg-white/[0.05] px-2 font-mono text-[11px] text-foreground hover:border-cyan-400/50 cursor-pointer"
+                              className="btn-secondary shrink-0"
                             >
                               {copiedSecret ? (
                                 <>
-                                  <Check className="size-3 text-emerald-400" />
-                                  <span className="text-emerald-400">Copied</span>
+                                  <Check className="size-3 text-[var(--status-ok)]" />
+                                  <span className="text-[var(--status-ok)]">Copied</span>
                                 </>
                               ) : (
                                 <>
@@ -377,7 +377,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="totp-enroll-code"
-                            className="block text-[11px] font-mono text-muted-foreground"
+                            className="block text-xs font-mono text-[var(--text-muted)]"
                           >
                             2. Enter the 6-digit code generated by your app
                           </label>
@@ -393,14 +393,14 @@ export const TwoFactorSettingsCard: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleCloseEnroll()}
-                            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04] px-3 font-mono font-medium text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                            className="btn-secondary"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={totpCode.length !== 6 || verifying}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 font-mono font-bold text-[var(--primary-foreground)] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                            className="btn-primary"
                           >
                             {verifying && <Loader2 className="size-3.5 animate-spin" />}
                             <span>{verifying ? "Verifying…" : "Verify & Enable"}</span>
@@ -426,7 +426,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
             aria-label="Disable Two-Factor Authentication"
           >
             <div
-              className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] overflow-hidden"
+              className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
@@ -439,16 +439,16 @@ export const TwoFactorSettingsCard: React.FC = () => {
                   disabled={disabling}
                   onClick={() => setDisableTarget(null)}
                   aria-label="Close confirmation"
-                  className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/10 hover:text-[var(--text-primary)] cursor-pointer"
+                  className="btn-icon"
                 >
                   <X className="size-4" />
                 </button>
               </div>
 
               <div className="p-5 space-y-4 text-xs">
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-[var(--text-muted)] leading-relaxed">
                   Are you sure you want to remove{" "}
-                  <span className="font-mono font-semibold text-foreground">
+                  <span className="font-mono font-semibold text-[var(--text-primary)]">
                     {disableTarget.friendlyName}
                   </span>
                   ? Your account will no longer ask for a 6-digit authenticator code at sign-in.
@@ -457,7 +457,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
                 {disableError && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-rose-400"
+                    className="rounded-[var(--radius-md)] border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-[var(--status-danger)]"
                   >
                     {disableError}
                   </div>
@@ -468,7 +468,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
                     type="button"
                     disabled={disabling}
                     onClick={() => setDisableTarget(null)}
-                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04] px-3 font-mono font-medium text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                    className="btn-secondary"
                   >
                     Cancel
                   </button>
@@ -476,7 +476,7 @@ export const TwoFactorSettingsCard: React.FC = () => {
                     type="button"
                     disabled={disabling}
                     onClick={() => void handleConfirmDisable()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-500 px-3.5 font-mono font-semibold text-white hover:bg-rose-600 disabled:opacity-50 cursor-pointer"
+                    className="btn-primary"
                   >
                     {disabling && <Loader2 className="size-3.5 animate-spin" />}
                     <span>{disabling ? "Removing…" : "Confirm Disable"}</span>

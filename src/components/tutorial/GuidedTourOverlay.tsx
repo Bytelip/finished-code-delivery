@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import { writeUserStorageRaw } from "@/services/userStorage";
 
 export const TOUR_STORAGE_KEY = "agrospace_tour_completed_v1";
 
@@ -322,11 +323,7 @@ export function GuidedTourOverlay({
 
   const handleClose = () => {
     if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(TOUR_STORAGE_KEY, "true");
-      } catch {
-        // ignore
-      }
+      writeUserStorageRaw("settings", "tour_completed");
     }
     // If we're scrolled down for step 6, restore to top
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -473,7 +470,7 @@ export function GuidedTourOverlay({
       {cutoutRect && (
         <motion.div
           key={`spotlight-border-${currentStep.id}`}
-          className="fixed pointer-events-none rounded-xl border-2 border-cyan-400"
+          className="fixed pointer-events-none rounded-[var(--radius-lg)] border-2 border-cyan-400"
           style={{ zIndex: 9995 }}
           initial={false}
           animate={{
@@ -486,7 +483,7 @@ export function GuidedTourOverlay({
         >
           {/* Radiant visionOS outer and inner glows */}
           <div
-            className="absolute inset-0 rounded-xl pointer-events-none"
+            className="absolute inset-0 rounded-[var(--radius-lg)] pointer-events-none"
             style={{
               boxShadow:
                 "0 0 0 1px rgba(6, 182, 212, 0.6), 0 0 35px rgba(6, 182, 212, 0.45), inset 0 0 18px rgba(6, 182, 212, 0.25)",
@@ -505,7 +502,7 @@ export function GuidedTourOverlay({
       <AnimatePresence mode="wait">
         <motion.div
           key={`tour-card-${currentStep.id}`}
-          className="fixed z-[10000] w-[390px] max-w-[calc(100vw-2rem)] rounded-xl bg-[#070D19]/96 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.22)] p-5 text-foreground pointer-events-auto"
+          className="fixed z-[10000] w-[390px] max-w-[calc(100vw-2rem)] rounded-[var(--radius-lg)] bg-[#070D19]/96 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.22)] p-5 text-[var(--text-primary)] pointer-events-auto"
           initial={{ opacity: 0, scale: 0.94, y: cardTop + 12, x: cardLeft }}
           animate={{
             opacity: 1,
@@ -537,8 +534,8 @@ export function GuidedTourOverlay({
           {/* Top Step Progress Bar & Dots */}
           <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]" />
-              <span className="font-mono text-xs font-bold text-cyan-300 tracking-widest uppercase">
+              <span className="size-2 rounded-[var(--radius-full)] bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]" />
+              <span className="font-mono text-xs font-bold text-[var(--accent)] tracking-widest uppercase">
                 {<LocalizedText text={"STEP "} />}
                 {currentStepIndex + 1} {<LocalizedText text={" OF "} />}
                 {steps.length} • {currentStep.category}
@@ -554,7 +551,7 @@ export function GuidedTourOverlay({
                   onClick={() => goToStep(idx)}
                   title={`Jump to Step ${idx + 1}`}
                   className={cn(
-                    "h-1.5 rounded-full transition-all cursor-pointer",
+                    "h-1.5 rounded-[var(--radius-full)] transition-all cursor-pointer",
                     idx === currentStepIndex
                       ? "w-5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]"
                       : idx < currentStepIndex
@@ -569,8 +566,9 @@ export function GuidedTourOverlay({
             <button
               type="button"
               onClick={handleClose}
-              className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer ml-1"
+              className="btn-icon ml-1"
               title="Exit Tour (Esc)"
+              aria-label="Exit Tour"
             >
               <X className="size-4" />
             </button>
@@ -578,10 +576,10 @@ export function GuidedTourOverlay({
 
           {/* Title & Body Description */}
           <div className="py-3">
-            <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] tracking-tight flex items-center gap-2">
               {currentStep.title}
             </h3>
-            <p className="text-xs sm:text-sm text-foreground leading-relaxed mt-2 font-normal">
+            <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed mt-2 font-normal">
               {currentStep.description}
             </p>
           </div>
@@ -591,14 +589,14 @@ export function GuidedTourOverlay({
             <button
               type="button"
               onClick={() => currentStep.onMicroAction?.()}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-mono font-bold transition-all cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.15)] group"
+              className="btn-secondary w-full justify-between group"
             >
               <div className="flex items-center gap-2 truncate">
-                <Sparkles className="size-3.5 text-cyan-300 shrink-0 animate-spin-slow" />
+                <Sparkles className="size-3.5 text-[var(--accent)] shrink-0 animate-spin-slow" />
                 <span className="truncate">{currentStep.actionLabel}</span>
               </div>
-              <span className="text-xs text-cyan-300 group-hover:translate-x-0.5 transition-transform shrink-0 font-semibold">
-                {<LocalizedText text={"TRY LIVE ↗"} />}
+              <span className="text-xs text-[var(--accent)] group-hover:translate-x-0.5 transition-transform shrink-0 font-semibold">
+                {<LocalizedText text={"Try live ↗"} />}
               </span>
             </button>
           </div>
@@ -608,7 +606,7 @@ export function GuidedTourOverlay({
             <button
               type="button"
               onClick={handleClose}
-              className="text-xs font-mono text-muted-foreground hover:text-foreground cursor-pointer px-1 py-1 transition-colors"
+              className="btn-ghost"
             >
               {t("tour_skip", "Skip Tour")}
             </button>
@@ -620,7 +618,6 @@ export function GuidedTourOverlay({
                   size="sm"
                   variant="secondary"
                   onClick={handleBack}
-                  className="h-8 px-3 text-xs font-mono font-semibold text-foreground hover:text-foreground hover:bg-white/10 cursor-pointer"
                 >
                   <ChevronLeft className="size-3.5 mr-1" />
                   {t("tour_back", "Back")}
@@ -631,8 +628,8 @@ export function GuidedTourOverlay({
                 <Button
                   type="button"
                   size="sm"
+                  variant="primary"
                   onClick={handleNext}
-                  className="h-8 px-4 text-xs font-mono font-bold bg-cyan-500 hover:bg-cyan-400 text-muted-foreground shadow-[0_0_16px_rgba(6,182,212,0.4)] cursor-pointer"
                 >
                   {t("tour_next", "Next")}
                   <ChevronRight className="size-3.5 ml-1" />
@@ -641,8 +638,8 @@ export function GuidedTourOverlay({
                 <Button
                   type="button"
                   size="sm"
+                  variant="primary"
                   onClick={handleClose}
-                  className="h-8 px-4 text-xs font-mono font-black bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-muted-foreground shadow-[0_0_20px_rgba(6,182,212,0.5)] cursor-pointer"
                 >
                   🚀 {t("tour_launch", "Launch Observatory")}
                 </Button>
@@ -651,7 +648,7 @@ export function GuidedTourOverlay({
           </div>
 
           {/* Mini Keyboard Hint */}
-          <div className="mt-2 text-center text-xs font-mono text-foreground">
+          <div className="mt-2 text-center text-xs font-mono text-[var(--text-primary)]">
             {<LocalizedText text={"← Prev • → Next • Esc Exit"} />}
           </div>
         </motion.div>

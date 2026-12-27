@@ -156,12 +156,12 @@ export const CORNER_RADIUS_SCALE: Record<
     xxl: "0.625rem",
   },
   balanced: {
-    base: "0.5rem",
-    sm: "0.375rem",
-    md: "0.5rem",
-    lg: "0.75rem",
-    xl: "1rem",
-    xxl: "1.25rem",
+    base: "10px",
+    sm: "6px",
+    md: "10px",
+    lg: "16px",
+    xl: "16px",
+    xxl: "16px",
   },
   rounded: {
     base: "0.875rem",
@@ -195,6 +195,8 @@ export const CUSTOM_THEME_CSS_VAR_KEYS = [
   "--border",
   "--input",
   "--text-primary",
+  "--text-secondary",
+  "--text-inverse",
   "--foreground",
   "--card-foreground",
   "--popover-foreground",
@@ -387,6 +389,7 @@ export function deriveThemeCssVars(
     vars["--accent-glow"] = rgbaFromHex(effectiveAccent, mode === "dark" ? 0.34 : 0.22);
     vars["--accent-surface"] = rgbaFromHex(effectiveAccent, mode === "dark" ? 0.16 : 0.12);
     vars["--primary-foreground"] = primaryFg.hex;
+    vars["--text-inverse"] = primaryFg.hex;
     vars["--border-subtle"] = rgbaFromHex(effectiveAccent, mode === "dark" ? 0.28 : 0.22);
     vars["--border"] = vars["--border-subtle"];
     vars["--input"] = vars["--border-subtle"];
@@ -415,6 +418,7 @@ export function deriveThemeCssVars(
 
   if (config.textOverride || customSurfaceApplies || customCanvasApplies) {
     vars["--text-primary"] = guardedText.hex;
+    vars["--text-secondary"] = surfaceIsDark ? "#CBD5E1" : "#334155";
     vars["--foreground"] = guardedText.hex;
     vars["--card-foreground"] = guardedText.hex;
     vars["--popover-foreground"] = guardedText.hex;

@@ -37,7 +37,7 @@ export const SegmentedCodeInput: React.FC<SegmentedCodeInputProps> = ({
             <div
               key={index}
               className={cn(
-                "flex h-11 sm:h-12 flex-1 min-w-0 max-w-[44px] items-center justify-center rounded-xl border bg-[var(--bg-surface)] font-mono text-lg sm:text-xl font-bold tabular-nums transition-all select-none",
+                "flex h-11 sm:h-12 flex-1 min-w-0 max-w-[44px] items-center justify-center rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] font-mono text-lg sm:text-xl font-bold tabular-nums transition-all select-none",
                 char
                   ? "border-[var(--accent)] text-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)]"
                   : "border-[var(--border-subtle)] text-[var(--text-muted)]",

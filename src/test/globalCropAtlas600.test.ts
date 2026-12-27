@@ -107,14 +107,14 @@ describe("Global Crop Suitability Atlas: 600-Crop Engine & Geospatial Resolver",
 
     const evalSugarcane = evaluateCrop600Suitability(sugarcane, ctx);
     expect(evalSugarcane.hardFilterViolation).toBe(true);
-    expect(evalSugarcane.suitabilityTier).toBe("UNSUITABLE / HIGH RISK");
+    expect(evalSugarcane.suitabilityTier).toBe("Unsuitable · High risk");
     expect(evalSugarcane.hardFilterMessage).toContain("CRITICAL WATER DEFICIT");
     expect(evalSugarcane.adjustedScore).toBeLessThanOrEqual(20);
 
     const evalHorseGram = evaluateCrop600Suitability(horseGram, ctx);
     expect(evalHorseGram.hardFilterViolation).toBe(false);
     expect(evalHorseGram.adjustedScore).toBeGreaterThanOrEqual(70);
-    expect(["FAVOURABLE / HIGH", "OPTIMAL / VERY HIGH"]).toContain(evalHorseGram.suitabilityTier);
+    expect(["Favourable · High", "Optimal · Very high"]).toContain(evalHorseGram.suitabilityTier);
   });
 
   it("filters out aquatic/marine crops on upland plateau (elevation > 150m)", () => {
@@ -127,7 +127,7 @@ describe("Global Crop Suitability Atlas: 600-Crop Engine & Geospatial Resolver",
     });
 
     expect(evaluated.hardFilterViolation).toBe(true);
-    expect(evaluated.suitabilityTier).toBe("UNSUITABLE / HIGH RISK");
+    expect(evaluated.suitabilityTier).toBe("Unsuitable · High risk");
     expect(evaluated.hardFilterMessage).toContain("Aquatic / wetland crop infeasible on upland plateau");
   });
 

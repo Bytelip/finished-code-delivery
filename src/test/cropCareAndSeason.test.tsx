@@ -20,6 +20,7 @@ import {
 import { SeasonIndicatorWidget } from "@/components/agro/SeasonIndicatorWidget";
 import { MyCropAndCarePanel } from "@/components/agro/MyCropAndCarePanel";
 import { generateTelemetry } from "@/services/mockNasaTelemetry";
+import { setActiveUserId } from "@/services/userStorage";
 
 class MockResizeObserver {
   observe() {}
@@ -29,11 +30,13 @@ class MockResizeObserver {
 
 beforeEach(() => {
   window.localStorage.clear();
+  setActiveUserId("test-user-a");
   vi.stubGlobal("ResizeObserver", MockResizeObserver);
 });
 
 afterEach(() => {
   cleanup();
+  setActiveUserId(null);
   vi.restoreAllMocks();
 });
 
