@@ -1036,7 +1036,7 @@ export interface LiveTelemetryContext {
 
 export interface EvaluatedCropSuitability extends CropAtlasEntry {
   adjustedScore: number;
-  suitabilityTier: "VERY HIGH" | "HIGH" | "MODERATE" | "LOW / INFEASIBLE";
+  suitabilityTier: "Very high" | "High" | "Moderate" | "Low · Infeasible";
   hardFilterViolation: boolean;
   hardFilterMessage?: string | undefined;
   waterSavingsPercentVsBaseline?: number;
@@ -1098,13 +1098,13 @@ export function evaluateCropSuitability(
   // Determine suitability tier
   let suitabilityTier: EvaluatedCropSuitability["suitabilityTier"];
   if (hardFilterViolation || adjustedScore < 55) {
-    suitabilityTier = "LOW / INFEASIBLE";
+    suitabilityTier = "Low · Infeasible";
   } else if (adjustedScore >= 85) {
-    suitabilityTier = "VERY HIGH";
+    suitabilityTier = "Very high";
   } else if (adjustedScore >= 70) {
-    suitabilityTier = "HIGH";
+    suitabilityTier = "High";
   } else {
-    suitabilityTier = "MODERATE";
+    suitabilityTier = "Moderate";
   }
 
   // Capital safety score (Millets & Pulses have 80-95, fragile horticulture/cash crops have 40-50)

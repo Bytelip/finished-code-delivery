@@ -78,6 +78,7 @@ import {
   saveStoredLocation,
   syncUrlCoords,
 } from "@/utils/preciseLocation";
+import { findNearestRegion } from "@/lib/regionLabels";
 import type {
   AgroTelemetry,
   DashboardTab,
@@ -280,6 +281,7 @@ function AgroSpaceDashboard({
       setLocationMeta({
         label:
           existingFriendly ||
+          findNearestRegion(coords.lat, coords.lon)?.label ||
           `Field ${Math.abs(coords.lat).toFixed(4)}°${coords.lat >= 0 ? "N" : "S"}, ${Math.abs(coords.lon).toFixed(4)}°${coords.lon >= 0 ? "E" : "W"}`,
         zone: synZone,
         elevationM: 500,
@@ -407,7 +409,9 @@ function AgroSpaceDashboard({
     setLat(fixedLat);
     setLon(fixedLon);
     const synZone = computeKoppenClimateZone(fixedLat, fixedLon);
-    const rawCoordsFallback = `Field ${Math.abs(fixedLat).toFixed(4)}°${fixedLat >= 0 ? "N" : "S"}, ${Math.abs(fixedLon).toFixed(4)}°${fixedLon >= 0 ? "E" : "W"}`;
+    const rawCoordsFallback =
+      findNearestRegion(fixedLat, fixedLon)?.label ||
+      `Field ${Math.abs(fixedLat).toFixed(4)}°${fixedLat >= 0 ? "N" : "S"}, ${Math.abs(fixedLon).toFixed(4)}°${fixedLon >= 0 ? "E" : "W"}`;
 
     setLocationMeta((prev) => {
       // 1. If explicit friendly label is passed (not starting with "Field "), always use it
@@ -839,13 +843,66 @@ function AgroSpaceDashboard({
                 <PlantHealthRadar health={telemetry.plantHealth} />
                 <WaterBudgetChart data={telemetry.waterBudget} crop={telemetry.crop.crop} />
               </div>
-              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-start">
                 <HazardMatrixSlot
                   hazards={telemetry.hazards}
                   telemetry={telemetry}
                   variant="summary"
                 />
-                <CropEngineSlot crop={telemetry.crop} />
+                <div className="flex min-w-0 flex-col gap-4">
+                  <CropEngineSlot crop={telemetry.crop} />
+                  <section
+                    aria-label="Soil and water telemetry breakdown"
+                    className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+                      <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                        Agronomic Soil &amp; Water Summary
+                      </h3>
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                        {telemetry.meta.climateZone}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 font-mono text-xs">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Surface SM</div>
+                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm0_5 ?? 0)}%
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Root-zone SM</div>
+                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm28_100 ?? 0)}%
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Elevation</div>
+                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.meta.elevationM)} m
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Irrigation</div>
+                        <div className="mt-0.5 text-sm font-bold text-[var(--accent)]">
+                          {telemetry.input.irrigation}
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Borewell Depth</div>
+                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                          {telemetry.input.borewellDepth} m
+                        </div>
+                      </div>
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="text-[var(--text-muted)]">Seasonal ETc</div>
+                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                          {Math.round(telemetry.crop.seasonalETc)} mm
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
               </div>
             </div>
           )}
@@ -938,7 +995,7 @@ function AgroSpaceDashboard({
                     <button
                       type="button"
                       onClick={() => setLiveRetryTick((n) => n + 1)}
-                      className="btn-secondary font-mono"
+                      className="btn-secondary"
                     >
                       <RefreshCw className="size-3" />
                       <LocalizedText text="Retry" />
@@ -961,21 +1018,21 @@ function AgroSpaceDashboard({
               <button
                 type="button"
                 onClick={() => setTab("overview")}
-                className="btn-ghost font-mono"
+                className="btn-ghost"
               >
                 <LocalizedText text="Overview" />
               </button>
               <button
                 type="button"
                 onClick={() => setTab("crop-atlas")}
-                className="btn-ghost font-mono"
+                className="btn-ghost"
               >
                 <LocalizedText text="Crop Atlas" />
               </button>
               <button
                 type="button"
                 onClick={() => setShowMissionBriefModal(true)}
-                className="btn-ghost font-mono"
+                className="btn-ghost"
               >
                 <LocalizedText text="Data Guide" />
               </button>

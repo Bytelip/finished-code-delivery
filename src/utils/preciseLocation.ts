@@ -11,6 +11,8 @@
  * 5. Provides localStorage and URL query params (?lat=...&lon=...) bidirectional sync.
  */
 
+import { findNearestRegion } from "@/lib/regionLabels";
+
 export interface PreciseLocationResult {
   lat: number;
   lon: number;
@@ -530,12 +532,11 @@ export async function reverseGeocodeAndElevation(
   let elevationM = 0;
   const zone = computeKoppenClimateZone(lat, lon);
 
-  // 1. Reverse Geocode Place Name (Nominatim)
+  // 1. Reverse Geocode Place Name (Nominatim — free keyless API, omit forbidden browser User-Agent header)
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=12&addressdetails=1`;
     const res = await fetchLocationRequest(url, 4000, signal, {
       Accept: "application/json",
-      "User-Agent": "AgroSpace-Nexus-Precision-Agriculture/2.0",
     });
 
     if (res.ok) {
@@ -565,14 +566,19 @@ export async function reverseGeocodeAndElevation(
           addr.county ||
           addr.municipality ||
           addr.suburb;
-        const region = addr.state || addr.country;
-        if (place && region) {
-          label = `${place}, ${region}`;
-        } else if (place) {
-          label = place;
+        const parts = [place, addr.state, addr.country]
+          .filter((p): p is string => Boolean(p && p.trim()))
+          .map((p) => p.trim())
+          .filter((p, idx, arr) => arr.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === idx);
+        if (parts.length > 0) {
+          label = parts.join(", ");
         } else if (data.display_name) {
-          const parts = data.display_name.split(",");
-          label = parts.slice(0, 2).join(",").trim();
+          label = data.display_name
+            .split(",")
+            .slice(0, 3)
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .join(", ");
         }
       }
     }
@@ -581,7 +587,7 @@ export async function reverseGeocodeAndElevation(
     console.warn("Nominatim reverse geocode error:", e);
   }
 
-  // Fallback to BigDataCloud reverse geocode if Nominatim failed
+  // Fallback to BigDataCloud free client reverse-geocode if Nominatim failed/rate-limited
   if (!label) {
     try {
       const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`;
@@ -596,12 +602,13 @@ export async function reverseGeocodeAndElevation(
         }
 
         const data: BigDataCloudReverse = await res.json();
-        const locality = data.locality || data.city || data.principalSubdivision;
-        const state = data.principalSubdivision || data.countryName;
-        if (locality && state) {
-          label = locality !== state ? `${locality}, ${state}` : `${locality}, ${data.countryName}`;
-        } else if (locality) {
-          label = locality;
+        const locality = data.locality || data.city;
+        const parts = [locality, data.principalSubdivision, data.countryName]
+          .filter((p): p is string => Boolean(p && p.trim()))
+          .map((p) => p.trim())
+          .filter((p, idx, arr) => arr.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === idx);
+        if (parts.length > 0) {
+          label = parts.join(", ");
         }
       }
     } catch (e) {
@@ -610,7 +617,15 @@ export async function reverseGeocodeAndElevation(
     }
   }
 
-  // Coordinate fallback if both fail
+  // Offline / rate-limited fallback: nearest bundled state or country centroid from regionLabels.json
+  if (!label) {
+    const nearest = findNearestRegion(lat, lon);
+    if (nearest) {
+      label = nearest.label;
+    }
+  }
+
+  // Coordinate fallback only when far from any land region centroid (e.g., mid-ocean)
   if (!label) {
     const ns = lat >= 0 ? "N" : "S";
     const ew = lon >= 0 ? "E" : "W";

@@ -320,7 +320,7 @@ export function MyCropAndCarePanel({
             data-testid="toggle-crop-picker"
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((o) => !o)}
-            className="btn-primary font-sans"
+            className="btn-primary"
           >
             <Search className="size-3.5 shrink-0" />
             <span>{pickerOpen ? "Close Crop Picker" : "Change Crop"}</span>
@@ -334,7 +334,7 @@ export function MyCropAndCarePanel({
               disabled={forecastLoading}
               aria-label="Refresh 7-day forecast"
               title={`Source: ${forecastSource}`}
-              className="btn-secondary font-mono"
+              className="btn-secondary"
             >
               <RefreshCw
                 className={cn("size-3.5 text-[var(--accent)]", forecastLoading && "animate-spin")}
@@ -367,7 +367,7 @@ export function MyCropAndCarePanel({
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear crop search"
-                  className="btn-icon absolute right-0 top-1/2 -translate-y-1/2 border-transparent bg-transparent"
+                  className="btn-icon absolute right-0 top-1/2 -translate-y-1/2"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -408,7 +408,7 @@ export function MyCropAndCarePanel({
                 type="button"
                 aria-pressed={categoryFilter === cat}
                 onClick={() => setCategoryFilter(cat)}
-                className="btn-secondary rounded-[var(--radius-full)] font-mono"
+                className="btn-secondary"
               >
                 {cat === "ALL" ? `All (${filteredCrops.length})` : cat}
               </button>
@@ -426,7 +426,7 @@ export function MyCropAndCarePanel({
                   data-testid={`crop-option-${crop.id}`}
                   aria-pressed={selected}
                   onClick={() => updateCropId(crop.id)}
-                  className="btn-secondary flex-col items-start justify-start p-2.5 text-left"
+                  className="btn-card"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-semibold text-[var(--text-primary)]">
@@ -467,7 +467,7 @@ export function MyCropAndCarePanel({
               <button
                 type="button"
                 onClick={() => updatePlantingDate("")}
-                className="btn-ghost px-2 font-sans text-xs text-[var(--accent)]"
+                className="btn-ghost"
               >
                 Clear
               </button>
@@ -489,7 +489,7 @@ export function MyCropAndCarePanel({
             htmlFor="my-crop-growth-stage-active"
             className="block font-sans text-xs font-semibold text-[var(--text-secondary)]"
           >
-            Growth stage ({cropState.plantingDate ? "override / auto from date" : "manual stage"})
+            Growth stage · auto or manual override
           </label>
           <div
             className="flex flex-wrap gap-1.5"
@@ -505,7 +505,7 @@ export function MyCropAndCarePanel({
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateStage(st)}
-                  className="btn-secondary font-sans"
+                  className={active ? "btn-primary" : "btn-secondary"}
                 >
                   {st}
                 </button>
@@ -679,7 +679,7 @@ export function MyCropAndCarePanel({
                 aria-pressed={selected}
                 data-testid={`daily-care-card-${idx}`}
                 onClick={() => setSelectedDayIndex(idx)}
-                className="btn-secondary flex-col items-stretch justify-between p-2.5 text-left font-normal"
+                className="btn-card justify-between gap-1"
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">
@@ -746,13 +746,13 @@ export function MyCropAndCarePanel({
               <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" vertical={false} />
               <XAxis
                 dataKey="day"
-                tick={{ fill: "var(--text-muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "var(--font-mono)" }}
                 axisLine={{ stroke: "var(--border-subtle)" }}
                 tickLine={false}
               />
               <YAxis
                 yAxisId="left"
-                tick={{ fill: "var(--text-muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "var(--font-mono)" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -760,7 +760,7 @@ export function MyCropAndCarePanel({
                 yAxisId="right"
                 orientation="right"
                 domain={[0, 100]}
-                tick={{ fill: "var(--text-muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "var(--font-mono)" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -777,7 +777,7 @@ export function MyCropAndCarePanel({
               />
               <Legend
                 wrapperStyle={{
-                  fontSize: 11,
+                  fontSize: "12px",
                   fontFamily: "var(--font-mono)",
                   color: "var(--text-muted)",
                 }}

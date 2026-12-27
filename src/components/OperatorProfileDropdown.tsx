@@ -59,19 +59,15 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
         onClick={onOpenAuth}
         aria-label="Sign in to AgroSpace"
         title="Sign in to AgroSpace"
-        className={
-          compact
-            ? `btn-icon border-[var(--accent)]/45 bg-[var(--accent-surface)] font-mono font-bold text-[var(--accent)] ${className}`
-            : `btn-secondary font-mono text-[var(--accent)] ${className}`
-        }
+        className={compact ? `btn-icon ${className}` : `btn-secondary ${className}`}
       >
         {compact ? (
-          <span>NG</span>
+          <span className="text-[var(--accent)]">NG</span>
         ) : (
           <>
             <Lock className="size-3.5 text-[var(--accent)]" />
-            <span>{<LocalizedText text={"Mission Control Auth"} />}</span>
-            <span className="size-2 rounded-full bg-[var(--status-ok)] shadow-[0_0_8px_var(--status-ok)] animate-pulse" />
+            <span className="text-[var(--accent)]">{<LocalizedText text={"Mission Control Auth"} />}</span>
+            <span className="size-2 rounded-[var(--radius-full)] bg-[var(--status-ok)] shadow-[0_0_8px_var(--status-ok)] animate-pulse" />
           </>
         )}
       </button>
@@ -89,7 +85,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="btn-secondary p-1.5 pr-3 text-left"
+        className="btn-secondary text-left"
         aria-label="Operator Profile Quick Menu"
         aria-expanded={isOpen}
       >
@@ -183,7 +179,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                 setIsOpen(false);
                 onOpenSettings();
               }}
-              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
+              className="btn-ghost w-full justify-start gap-3 text-left"
             >
               <Settings className="size-4 text-[var(--accent)]" />
               <div>
@@ -207,7 +203,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                   onOpenSettings();
                 }
               }}
-              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
+              className="btn-ghost w-full justify-start gap-3 text-left"
             >
               <MapPin className="size-4 text-[var(--status-ok)]" />
               <div className="min-w-0 flex-1">
@@ -232,7 +228,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                 setIsOpen(false);
                 onOpenSettings();
               }}
-              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
+              className="btn-ghost w-full justify-start gap-3 text-left"
             >
               <Bell className="size-4 text-[var(--status-warn)]" />
               <div>
@@ -256,10 +252,10 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
               setIsOpen(false);
               onSignOut();
             }}
-            className="btn-ghost w-full justify-start gap-2.5 px-3 py-2 font-mono text-[var(--status-danger)]"
+            className="btn-ghost w-full justify-start gap-2.5"
           >
             <LogOut className="size-3.5 text-[var(--status-danger)]" />
-            <span><LocalizedText text="Sign Out Operator Clearance" /></span>
+            <span className="text-[var(--status-danger)]"><LocalizedText text="Sign Out Operator Clearance" /></span>
           </button>
         </div>
       )}

@@ -59,11 +59,11 @@ function ResetPasswordRoute() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none";
+    "w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none";
 
   return (
     <CosmicParallaxBg head="AGROSPACE NEXUS" text="ORBITAL TELEMETRY, EARTH INTELLIGENCE">
-      <div className="relative my-4 w-[calc(100%-1.5rem)] max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-5 sm:mx-auto sm:p-8 backdrop-blur-2xl text-[var(--text-primary)] shadow-[var(--shadow-hud)]">
+      <div className="relative my-4 w-[calc(100%-1.5rem)] max-w-md rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-5 sm:mx-auto sm:p-8 backdrop-blur-2xl text-[var(--text-primary)] shadow-[var(--shadow-hud)]">
         <h1 className="text-center text-2xl font-semibold">
           <LocalizedText text="Choose a new password" />
         </h1>
@@ -75,7 +75,7 @@ function ResetPasswordRoute() {
             <button
               type="button"
               onClick={() => navigate({ to: "/login" })}
-              className="mt-4 min-h-11 w-full rounded-xl border border-[var(--border-subtle)] text-[var(--accent)] hover:bg-[var(--accent-surface)] cursor-pointer transition-colors"
+              className="btn-secondary mt-4 w-full"
             >
               <LocalizedText text="Back to sign in" />
             </button>
@@ -85,7 +85,7 @@ function ResetPasswordRoute() {
             {error && (
               <p
                 role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-[var(--status-danger)]"
+                className="rounded-[var(--radius-md)] border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-[var(--status-danger)]"
               >
                 <LocalizedText text={error} />
               </p>
@@ -117,11 +117,7 @@ function ResetPasswordRoute() {
             <button
               type="submit"
               disabled={!valid || saving || !ready}
-              className={`w-full rounded-xl py-3 text-sm font-semibold transition-all ${
-                valid && !saving && ready
-                  ? "bg-[var(--accent)] text-[var(--primary-foreground)] hover:brightness-110 cursor-pointer"
-                  : "cursor-not-allowed bg-[var(--secondary)] text-[var(--text-muted)]"
-              }`}
+              className="btn-primary w-full"
             >
               <LocalizedText text={saving ? "Saving…" : "Save new password"} />
             </button>

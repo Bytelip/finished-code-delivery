@@ -105,7 +105,7 @@ export function TimePlayerPill({
           onClick={onTogglePlay}
           aria-label={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
           title={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
-          className="btn-primary size-9 min-w-9 rounded-[var(--radius-full)] p-0"
+          className="btn-primary"
         >
           {isPlaying ? (
             <Pause className="size-3.5 fill-current" />
@@ -120,9 +120,9 @@ export function TimePlayerPill({
           onClick={handlePrev}
           aria-label="Step Backward"
           title="Step Backward"
-          className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+          className="btn-icon"
         >
-          <SkipBack className="size-3.5" />
+          <SkipBack className="size-3.5 text-[var(--text-muted)]" />
         </button>
 
         {/* Current Timestamp Display */}
@@ -141,9 +141,9 @@ export function TimePlayerPill({
           onClick={handleNext}
           aria-label="Step Forward"
           title="Step Forward"
-          className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+          className="btn-icon"
         >
-          <SkipForward className="size-3.5" />
+          <SkipForward className="size-3.5 text-[var(--text-muted)]" />
         </button>
 
         {/* Optional Date Scrubber Jump */}
@@ -169,16 +169,7 @@ export function TimePlayerPill({
           onClick={handleJumpLive}
           aria-pressed={isLive}
           title="Jump to Live System Clock"
-          className="btn-secondary rounded-[var(--radius-full)] font-mono"
-          style={
-            isLive
-              ? {
-                  borderColor: "color-mix(in srgb, var(--status-ok) 50%, transparent)",
-                  backgroundColor: "color-mix(in srgb, var(--status-ok) 15%, var(--bg-surface))",
-                  color: "var(--status-ok)",
-                }
-              : undefined
-          }
+          className="btn-secondary"
         >
           <span
             className={cn("size-1.5 rounded-[var(--radius-full)]", isLive && "animate-pulse")}
@@ -186,7 +177,9 @@ export function TimePlayerPill({
               backgroundColor: isLive ? "var(--status-ok)" : "var(--text-muted)",
             }}
           />
-          <LocalizedText text="LIVE" />
+          <span className={isLive ? "text-[var(--status-ok)]" : "text-[var(--text-primary)]"}>
+            <LocalizedText text="LIVE" />
+          </span>
         </button>
       </div>
 

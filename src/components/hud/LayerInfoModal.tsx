@@ -47,10 +47,10 @@ export function LayerInfoModal({
           type="button"
           onClick={onClose}
           aria-label={closeDialogTitle}
-          className="btn-icon absolute top-4 right-4 border-transparent bg-transparent text-[var(--text-muted)]"
+          className="btn-icon absolute top-4 right-4"
           title={closeDialogTitle}
         >
-          <X className="size-4" />
+          <X className="size-4 text-[var(--text-muted)]" />
         </button>
 
         {/* Large Decorative Icon / Emoji */}
@@ -99,7 +99,7 @@ export function LayerInfoModal({
         <button
           type="button"
           onClick={onClose}
-          className="btn-primary mt-5 w-full text-sm"
+          className="btn-primary mt-5 w-full"
         >
           <LocalizedText text="OK" />
         </button>

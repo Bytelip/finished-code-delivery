@@ -140,10 +140,10 @@ function AuthCallbackRoute() {
   }, [navigate]);
 
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-8 text-center text-foreground">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-8 text-center text-[var(--text-primary)]">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-lg)] border border-cyan-400/30 bg-cyan-500/10 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
         <svg
-          className="h-6 w-6 animate-spin text-cyan-300"
+          className="h-6 w-6 animate-spin text-[var(--accent)]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -159,10 +159,10 @@ function AuthCallbackRoute() {
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
         </svg>
       </div>
-      <p className="text-sm font-medium text-foreground">
+      <p className="text-sm font-medium text-[var(--text-primary)]">
         <LocalizedText text={statusMessage} />
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1 text-xs text-[var(--text-muted)]">
         <LocalizedText text="Verifying authentication credentials…" />
       </p>
     </main>

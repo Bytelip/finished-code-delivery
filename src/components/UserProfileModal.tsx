@@ -160,7 +160,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-2xl"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glowing Top Frame Accent */}
@@ -170,7 +170,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4.5">
           <div className="flex items-center gap-3">
             <div
-              className="flex size-11 items-center justify-center rounded-xl font-mono text-lg font-black text-muted-foreground shadow-md"
+              className="flex size-11 items-center justify-center rounded-[var(--radius-lg)] font-mono text-lg font-black text-[var(--text-muted)] shadow-md"
               style={{
                 background: `linear-gradient(135deg, ${avatarColor}, #ffffff)`,
                 boxShadow: `0 0 16px ${avatarColor}66`,
@@ -180,16 +180,16 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold tracking-tight text-foreground">{fullName}</h2>
-                <span className="rounded-md bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.3)]">
+                <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">{fullName}</h2>
+                <span className="rounded-[var(--radius-sm)] bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 font-mono text-xs font-bold text-[var(--status-ok)] shadow-[0_0_8px_rgba(16,185,129,0.3)]">
                   {role}
                 </span>
-                <span className="flex items-center gap-1 rounded-md bg-cyan-500/15 border border-cyan-500/40 px-2 py-0.5 font-mono text-xs font-bold text-cyan-300">
-                  <ShieldCheck className="size-3 text-cyan-300" />{" "}
+                <span className="flex items-center gap-1 rounded-[var(--radius-sm)] bg-cyan-500/15 border border-cyan-500/40 px-2 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">
+                  <ShieldCheck className="size-3 text-[var(--accent)]" />{" "}
                   {<LocalizedText text={" GMAIL VERIFIED"} />}
                 </span>
               </div>
-              <p className="font-mono text-xs text-muted-foreground mt-0.5">{profile.email}</p>
+              <p className="font-mono text-xs text-[var(--text-muted)] mt-0.5">{profile.email}</p>
             </div>
           </div>
 
@@ -197,22 +197,19 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Profile Settings"
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-white/10 hover:text-foreground transition-colors cursor-pointer"
+            className="btn-icon"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto border-b border-[var(--border-subtle)] px-6 bg-black/5 dark:bg-black/30">
+        <div className="flex overflow-x-auto border-b border-[var(--border-subtle)] px-6 py-2 gap-1 bg-black/5 dark:bg-black/30">
           <button
             type="button"
+            aria-pressed={activeTab === "profile"}
             onClick={() => setActiveTab("profile")}
-            className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-              activeTab === "profile"
-                ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-surface)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="btn-ghost shrink-0"
           >
             <User className="size-3.5" />
             <span>{<LocalizedText text={"Profile Identity"} />}</span>
@@ -220,12 +217,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
           <button
             type="button"
+            aria-pressed={activeTab === "mission"}
             onClick={() => setActiveTab("mission")}
-            className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-              activeTab === "mission"
-                ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-surface)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="btn-ghost shrink-0"
           >
             <Compass className="size-3.5" />
             <span>{<LocalizedText text={"Mission Preferences"} />}</span>
@@ -233,12 +227,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
           <button
             type="button"
+            aria-pressed={activeTab === "appearance"}
             onClick={() => setActiveTab("appearance")}
-            className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-              activeTab === "appearance"
-                ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-surface)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="btn-ghost shrink-0"
           >
             <Sparkles className="size-3.5" />
             <span>{<LocalizedText text={"Appearance"} />}</span>
@@ -246,12 +237,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
           <button
             type="button"
+            aria-pressed={activeTab === "notifications"}
             onClick={() => setActiveTab("notifications")}
-            className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-              activeTab === "notifications"
-                ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-surface)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="btn-ghost shrink-0"
           >
             <Bell className="size-3.5" />
             <span>{<LocalizedText text={"Hazard Alerts"} />}</span>
@@ -259,12 +247,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
           <button
             type="button"
+            aria-pressed={activeTab === "security"}
             onClick={() => setActiveTab("security")}
-            className={`flex items-center gap-2 border-b-2 px-3 py-3 font-mono text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-              activeTab === "security"
-                ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-surface)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
+            className="btn-ghost shrink-0"
           >
             <Key className="size-3.5" />
             <span>{<LocalizedText text={"Security & 2FA"} />}</span>
@@ -279,7 +264,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Operator Full Name"} />}
                     </label>
                     <input
@@ -287,12 +272,12 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none focus:ring-1 focus:ring-cyan-400"
+                      className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none focus:ring-1 focus:ring-cyan-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Callsign / Title"} />}
                     </label>
                     <input
@@ -300,20 +285,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       value={callsign}
                       onChange={(e) => setCallsign(e.target.value)}
                       placeholder="e.g. Orbital Commander"
-                      className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none focus:ring-1 focus:ring-cyan-400"
+                      className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none focus:ring-1 focus:ring-cyan-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Operational Role Clearance"} />}
                     </label>
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value as OperatorRole)}
-                      className="w-full rounded-xl border border-white/12 bg-[#0c1424] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-[#0c1424] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                     >
                       <option value="COMMANDER">
                         {<LocalizedText text={"COMMANDER (Full Flight Clearance)"} />}
@@ -331,13 +316,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Authentication Provider"} />}
                     </label>
-                    <div className="flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 font-mono text-sm text-foreground">
-                      <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]" />
+                    <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.03] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)]">
+                      <span className="size-2 rounded-[var(--radius-full)] bg-emerald-400 shadow-[0_0_6px_#10b981]" />
                       <span>{profile.provider}</span>
-                      <span className="ml-auto text-xs text-emerald-400 font-bold">
+                      <span className="ml-auto text-xs text-[var(--status-ok)] font-bold">
                         {<LocalizedText text={"ACTIVE"} />}
                       </span>
                     </div>
@@ -346,7 +331,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
                 {/* Avatar Color Theme */}
                 <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                  <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                     {<LocalizedText text={"Operator HUD Aura Color"} />}
                   </label>
                   <div className="flex items-center gap-3">
@@ -357,16 +342,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                           key={col.name}
                           type="button"
                           onClick={() => setAvatarColor(col.hex)}
-                          className={`group relative flex size-9 items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                            isSelected
-                              ? "border-white scale-110 shadow-[0_0_15px_rgba(255,255,255,0.4)]"
-                              : "border-white/20 hover:scale-105"
-                          }`}
+                          className="btn-icon"
                           style={{ backgroundColor: col.hex }}
                           title={col.name}
+                          aria-label={col.name}
                         >
                           {isSelected && (
-                            <Check className="size-4 text-muted-foreground font-black" />
+                            <Check className="size-4 text-[var(--text-inverse)] font-black" />
                           )}
                         </button>
                       );
@@ -381,7 +363,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       {<LocalizedText text={"Default Home Base Name"} />}
                     </label>
                     {onNavigateHome && (
@@ -396,9 +378,10 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                           });
                           onClose();
                         }}
-                        className="flex items-center gap-1 font-mono text-xs text-cyan-300 hover:text-cyan-300 cursor-pointer"
+                        className="btn-ghost"
                       >
-                        <MapPin className="size-3" /> {<LocalizedText text={" Fly to Base"} />}
+                        <MapPin className="size-3 text-[var(--accent)]" />{" "}
+                        <span className="text-[var(--accent)]">{<LocalizedText text={"Fly to Base"} />}</span>
                       </button>
                     )}
                   </div>
@@ -407,13 +390,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     value={homeBaseName}
                     onChange={(e) => setHomeBaseName(e.target.value)}
                     placeholder="e.g. Kolar Plateau, Karnataka"
-                    className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:bg-white/[0.08] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Base Latitude"} />}
                     </label>
                     <input
@@ -421,12 +404,12 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       step="0.0001"
                       value={homeLat}
                       onChange={(e) => setHomeLat(parseFloat(e.target.value) || 0)}
-                      className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Base Longitude"} />}
                     </label>
                     <input
@@ -434,7 +417,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       step="0.0001"
                       value={homeLon}
                       onChange={(e) => setHomeLon(parseFloat(e.target.value) || 0)}
-                      className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -442,9 +425,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={handleUseCurrentCoords}
-                  className="flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 font-mono text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors cursor-pointer"
+                  className="btn-secondary"
                 >
-                  <MapPin className="size-3.5 text-cyan-300" />
+                  <MapPin className="size-3.5 text-[var(--accent)]" />
                   <span>
                     {<LocalizedText text={"Lock Current GPS Position as Home Base ["} />}
                     {currentLat.toFixed(4)}°, {currentLon.toFixed(4)}°]
@@ -453,13 +436,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Default View Mode"} />}
                     </label>
                     <select
                       value={defaultViewMode}
                       onChange={(e) => setDefaultViewMode(e.target.value as "3d" | "2d")}
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       <option value="3d">{<LocalizedText text={"3D Orbital Globe"} />}</option>
                       <option value="2d">{<LocalizedText text={"2D Satellite Map"} />}</option>
@@ -467,13 +450,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Default NASA Layer"} />}
                     </label>
                     <select
                       value={defaultActiveLayer}
                       onChange={(e) => setDefaultActiveLayer(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       {MAP_LAYERS.map((layer) => (
                         <option key={layer} value={layer}>
@@ -484,13 +467,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                       {<LocalizedText text={"Telemetry Units"} />}
                     </label>
                     <select
                       value={units}
                       onChange={(e) => setUnits(e.target.value as "metric" | "imperial")}
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                      className="w-full rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       <option value="metric">
                         {<LocalizedText text={"Metric (°C / km / mm)"} />}
@@ -504,12 +487,12 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
                 {/* Display & Theme Appearance */}
                 <div className="pt-4 border-t border-[var(--border-subtle)] space-y-4">
-                  <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] px-3.5 py-2.5">
+                  <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] px-3.5 py-2.5">
                     <div>
                       <div className="text-xs font-semibold text-[var(--text-primary)]">
                         {<LocalizedText text={"Color Mode (Dark / Light)"} />}
                       </div>
-                      <div className="text-[11px] text-[var(--text-muted)]">
+                      <div className="text-xs text-[var(--text-muted)]">
                         {
                           <LocalizedText
                             text={"Toggle orbital dark or high-contrast daylight mode."}
@@ -527,12 +510,12 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             {/* ---------------- TAB 2B: APPEARANCE & THEME ---------------- */}
             {activeTab === "appearance" && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] px-4 py-3">
+                <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] px-4 py-3">
                   <div>
                     <div className="text-xs font-semibold text-[var(--text-primary)]">
                       {<LocalizedText text={"Dark / Light Display Mode"} />}
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)]">
+                    <div className="text-xs text-[var(--text-muted)]">
                       {
                         <LocalizedText
                           text={"Switch cleanly with full-page circular transition."}
@@ -549,7 +532,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
             {/* ---------------- TAB 3: HAZARD ALERTS & NOTIFICATIONS ---------------- */}
             {activeTab === "notifications" && (
               <div className="space-y-3">
-                <p className="text-xs text-muted-foreground mb-2">
+                <p className="text-xs text-[var(--text-muted)] mb-2">
                   {
                     <LocalizedText
                       text={
@@ -560,7 +543,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </p>
 
                 {/* Cyclone Alert Toggle */}
-                <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
+                <label className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
                   <div className="space-y-0.5">
                     <div className="font-mono text-xs font-semibold text-[var(--status-danger)] flex items-center gap-1.5">
                       <span>🌀</span> {<LocalizedText text={" Severe Cyclone Track Alerts"} />}
@@ -584,7 +567,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </label>
 
                 {/* USGS Quake Toggle */}
-                <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
+                <label className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
                   <div className="space-y-0.5">
                     <div className="font-mono text-xs font-semibold text-[var(--status-ok)] flex items-center gap-1.5">
                       <span>⚡</span> {<LocalizedText text={" USGS Seismic Epicenter Alerts"} />}
@@ -608,7 +591,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </label>
 
                 {/* Drought Alert Toggle */}
-                <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
+                <label className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
                   <div className="space-y-0.5">
                     <div className="font-mono text-xs font-semibold text-[var(--status-warn)] flex items-center gap-1.5">
                       <span>☀️</span>{" "}
@@ -633,7 +616,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </label>
 
                 {/* Email Dispatch Toggle */}
-                <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
+                <label className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3.5 hover:bg-black/10 dark:hover:bg-white/[0.06] transition-colors cursor-pointer">
                   <div className="space-y-0.5">
                     <div className="font-mono text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
                       <span>✉️</span> {<LocalizedText text={" Emergency Email Dispatch"} />}
@@ -659,7 +642,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <TwoFactorSettingsCard />
 
                 <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                     {<LocalizedText text={"Custom NASA Earthdata API Key (Optional)"} />}
                   </label>
                   <input
@@ -667,9 +650,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     value={nasaApiKey}
                     onChange={(e) => setNasaApiKey(e.target.value)}
                     placeholder="Enter NASA CMR / GIBS token for extended rate limits"
-                    className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
                   />
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {
                       <LocalizedText
                         text={
@@ -680,7 +663,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.02] p-4 space-y-2">
+                <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.02] p-4 space-y-2">
                   <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {<LocalizedText text={"Session Security Information"} />}
                   </div>
@@ -712,10 +695,10 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       onSignOut();
                       onClose();
                     }}
-                    className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 font-mono text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                    className="btn-secondary"
                   >
-                    <LogOut className="size-4 text-rose-400" />
-                    <span>{<LocalizedText text={"Sign Out & Terminate Clearance"} />}</span>
+                    <LogOut className="size-4 text-[var(--status-danger)]" />
+                    <span className="text-[var(--status-danger)]">{<LocalizedText text={"Sign Out & Terminate Clearance"} />}</span>
                   </button>
                 </div>
               </div>
@@ -733,13 +716,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="btn-secondary"
               >
                 {<LocalizedText text={"Cancel"} />}
               </button>
               <button
                 type="submit"
-                className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2 font-mono text-xs font-bold text-[var(--primary-foreground)] shadow-[0_0_20px_var(--accent-glow)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                className="btn-primary"
               >
                 <Save className="size-3.5" />
                 <span>{<LocalizedText text={"Save Changes"} />}</span>

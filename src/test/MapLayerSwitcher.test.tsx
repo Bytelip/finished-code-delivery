@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MapLayerSwitcher, BASEMAP_OPTIONS } from "@/components/map/MapLayerSwitcher";
 
@@ -76,5 +76,41 @@ describe("MapLayerSwitcher", () => {
     const terrainCheckbox = screen.getByLabelText(/3D Terrain Relief Mesh/i);
     fireEvent.click(terrainCheckbox);
     expect(onToggle3dTerrain).toHaveBeenCalledWith(false);
+  });
+
+  it("renders menu in a body portal and closes on Escape or outside click", async () => {
+    render(
+      <div style={{ overflow: "hidden", height: 40 }}>
+        <MapLayerSwitcher
+          currentStyle="satellite"
+          onStyleChange={vi.fn()}
+          showLabels={true}
+          onToggleLabels={vi.fn()}
+          viewMode="2d"
+          compact
+        />
+      </div>,
+    );
+
+    const trigger = screen.getByTitle("Change Basemap & Terrain Layers");
+    fireEvent.click(trigger);
+
+    const menu = document.querySelector('[data-hud-overlay="map-layer-menu"]');
+    expect(menu).not.toBeNull();
+    expect(menu?.parentElement).toBe(document.body);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await waitFor(() =>
+      expect(document.querySelector('[data-hud-overlay="map-layer-menu"]')).toBeNull(),
+    );
+
+    fireEvent.click(trigger);
+    expect(document.querySelector('[data-hud-overlay="map-layer-menu"]')).not.toBeNull();
+    fireEvent.mouseDown(document.body);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await waitFor(() =>
+      expect(document.querySelector('[data-hud-overlay="map-layer-menu"]')).toBeNull(),
+    );
   });
 });

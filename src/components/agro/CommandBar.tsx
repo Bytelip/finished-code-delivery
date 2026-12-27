@@ -511,7 +511,7 @@ export function CommandBar({
             type="button"
             onClick={() => setBannerDismissed(true)}
             aria-label="Dismiss notice"
-            className="btn-icon border-transparent bg-transparent"
+            className="btn-icon"
             title="Dismiss notice"
           >
             <X className="size-3.5" />
@@ -598,9 +598,9 @@ export function CommandBar({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+                className="btn-icon"
               >
-                <X className="size-3.5" />
+                <X className="size-3.5 text-[var(--text-muted)]" />
               </button>
             )}
             <button
@@ -610,14 +610,14 @@ export function CommandBar({
               disabled={locating}
               aria-label="Acquire high-precision GPS location"
               title="Acquire high-precision GPS lock"
-              className="btn-ghost shrink-0 font-mono text-[var(--accent)]"
+              className="btn-ghost shrink-0"
             >
               {locating ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin text-[var(--accent)]" />
               ) : (
-                <Crosshair className="size-3.5" />
+                <Crosshair className="size-3.5 text-[var(--accent)]" />
               )}
-              <span className="hidden lg:inline">
+              <span className="hidden lg:inline text-[var(--accent)]">
                 <LocalizedText text="GPS" />
               </span>
             </button>
@@ -628,12 +628,13 @@ export function CommandBar({
               aria-label="Copy shareable location link"
               title="Copy shareable location link"
               aria-pressed={copiedShareLink}
-              className={cn(
-                "btn-icon hidden sm:inline-flex border-transparent bg-transparent",
-                copiedShareLink && "text-[var(--status-ok)]",
-              )}
+              className="btn-icon hidden sm:inline-flex"
             >
-              {copiedShareLink ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
+              {copiedShareLink ? (
+                <Check className="size-3.5 text-[var(--status-ok)]" />
+              ) : (
+                <Share2 className="size-3.5" />
+              )}
             </button>
             <button
               type="button"
@@ -647,7 +648,7 @@ export function CommandBar({
               aria-label="Open advanced field search and filters"
               aria-expanded={isParamsDrawerOpen}
               title="Advanced search and field filters"
-              className="btn-icon border-transparent bg-transparent"
+              className="btn-icon"
             >
               <SlidersHorizontal className="size-3.5" />
             </button>
@@ -659,7 +660,7 @@ export function CommandBar({
                   setSearchPanelOpen(false);
                 }}
                 aria-label="Close mobile search"
-                className="btn-icon md:hidden border-transparent bg-transparent"
+                className="btn-icon md:hidden"
               >
                 <X className="size-3.5" />
               </button>
@@ -748,7 +749,7 @@ export function CommandBar({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleQuickSearch(action)}
-                    className="btn-ghost w-full min-w-0 justify-start gap-3 px-2.5 py-2 text-left"
+                    className="btn-ghost w-full min-w-0 justify-start gap-3 text-left"
                   >
                     <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--accent)]/25 bg-[var(--accent-surface)] text-[var(--accent)]">
                       <Icon className="size-4" />
@@ -783,9 +784,9 @@ export function CommandBar({
             }}
             aria-label="Open location search"
             title="Search location or coordinates"
-            className="btn-icon md:hidden text-[var(--accent)]"
+            className="btn-icon md:hidden"
           >
-            <Search className="size-4" />
+            <Search className="size-4 text-[var(--accent)]" />
           </button>
           <button
             type="button"
@@ -838,7 +839,7 @@ export function CommandBar({
           <button
             type="button"
             onClick={() => setIsParamsDrawerOpen(false)}
-            className="btn-secondary font-mono"
+            className="btn-secondary"
             title="Close Parameters Drawer"
           >
             <X className="size-3.5" /> {t("done", "Done")}
@@ -854,9 +855,9 @@ export function CommandBar({
                   setIsParamsDrawerOpen(false);
                   onOpenMissionBrief();
                 }}
-                className="btn-secondary rounded-[var(--radius-full)] font-mono text-[var(--accent)]"
+                className="btn-secondary"
               >
-                <Rocket className="size-3.5" /> Mission Brief
+                <Rocket className="size-3.5 text-[var(--accent)]" /> Mission Brief
               </button>
             )}
             {onOpenTour && (
@@ -866,9 +867,9 @@ export function CommandBar({
                   setIsParamsDrawerOpen(false);
                   onOpenTour();
                 }}
-                className="btn-secondary rounded-[var(--radius-full)] font-mono text-[var(--accent)]"
+                className="btn-secondary"
               >
-                <GraduationCap className="size-3.5" /> Guided Tour
+                <GraduationCap className="size-3.5 text-[var(--accent)]" /> Guided Tour
               </button>
             )}
           </div>
@@ -925,7 +926,7 @@ export function CommandBar({
               onClick={locate}
               disabled={locating}
               aria-label="Calibrate high-precision field GPS"
-              className="font-mono shrink-0"
+              className="shrink-0"
               title="Acquire multi-sample high-precision GPS lock"
             >
               {locating ? (
@@ -942,7 +943,7 @@ export function CommandBar({
               size="sm"
               onClick={() => void handleCopyShareLink()}
               aria-label="Share current coordinates link"
-              className="font-mono shrink-0"
+              className="shrink-0"
               title="Copy shareable link for current field coordinates"
             >
               {copiedShareLink ? (
@@ -1006,7 +1007,7 @@ export function CommandBar({
                     role="radio"
                     aria-checked={season === s}
                     onClick={() => onSeason(s)}
-                    className="btn-ghost font-mono px-2.5"
+                    className="btn-ghost"
                   >
                     {s}
                   </button>

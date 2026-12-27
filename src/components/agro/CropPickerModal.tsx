@@ -100,9 +100,9 @@ export function CropPickerModal({
                 type="button"
                 aria-label="Clear modal search"
                 onClick={() => setQuery("")}
-                className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 border-transparent bg-transparent text-[var(--text-muted)]"
+                className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2"
               >
-                <X className="size-4" />
+                <X className="size-4 text-[var(--text-muted)]" />
               </button>
             )}
           </div>
@@ -115,7 +115,7 @@ export function CropPickerModal({
                 setScope("india");
                 setCategory("ALL");
               }}
-              className="btn-secondary font-mono"
+              className="btn-secondary"
             >
               India Atlas ({indiaAtlasCount})
             </button>
@@ -126,7 +126,7 @@ export function CropPickerModal({
                 setScope("all");
                 setCategory("ALL");
               }}
-              className="btn-secondary font-mono"
+              className="btn-secondary"
             >
               Global ({MY_CROP_CATALOG.length})
             </button>
@@ -141,7 +141,7 @@ export function CropPickerModal({
               type="button"
               aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
-              className="btn-secondary rounded-[var(--radius-full)] font-mono"
+              className="btn-secondary"
             >
               {cat === "ALL" ? `All (${crops.length})` : cat}
             </button>
@@ -159,7 +159,7 @@ export function CropPickerModal({
                 onSelectCrop(crop);
                 onOpenChange(false);
               }}
-              className="btn-secondary group flex-col items-stretch justify-between p-3 text-left font-normal"
+              className="btn-card group justify-between gap-2"
             >
               <div className="flex w-full items-start justify-between gap-2">
                 <div className="min-w-0">

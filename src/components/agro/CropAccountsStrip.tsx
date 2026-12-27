@@ -1,6 +1,10 @@
 import { ArrowRight, Calendar, MapPin, Sprout, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { computeDetailedAccountCycle, type CropAccount } from "@/services/cropAccountsService";
+import {
+  computeDetailedAccountCycle,
+  resolveCleanRegionLabel,
+  type CropAccount,
+} from "@/services/cropAccountsService";
 import {
   evaluateCropSeasonAlignment,
   getCatalogCropById,
@@ -39,7 +43,7 @@ export function CropAccountsStrip({
         type="button"
         data-testid="choose-add-crop-btn"
         onClick={onOpenPicker}
-        className="btn-primary shrink-0 px-4 font-sans sm:text-sm"
+        className="btn-primary shrink-0"
       >
         <Sprout className="size-4 shrink-0" />
         <span>+ Choose / Add Crop</span>
@@ -65,12 +69,12 @@ export function CropAccountsStrip({
               <div
                 key={acc.id}
                 data-testid={`crop-account-card-${acc.id}`}
-                className="group flex shrink-0 items-stretch rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all hover:border-[var(--accent)]"
+                className="group flex shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 transition-all hover:border-[var(--accent)]"
               >
                 <button
                   type="button"
                   onClick={() => onOpenAccount(acc.id)}
-                  className="btn-ghost flex min-w-[13.5rem] max-w-[17rem] flex-col items-stretch justify-start gap-1 px-3 py-2 text-left font-normal"
+                  className="btn-card min-w-[13.5rem] max-w-[17rem] gap-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
@@ -101,7 +105,9 @@ export function CropAccountsStrip({
                   <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
                     <span className="inline-flex min-w-0 items-center gap-1 truncate">
                       <MapPin className="size-2.5 shrink-0" />
-                      <span className="truncate">{acc.regionLabel}</span>
+                      <span className="truncate">
+                        {resolveCleanRegionLabel(acc.regionLabel, acc.lat, acc.lon)}
+                      </span>
                     </span>
                     <ArrowRight className="size-3 shrink-0 text-[var(--accent)] opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
                   </div>
@@ -115,9 +121,9 @@ export function CropAccountsStrip({
                     e.stopPropagation();
                     onDeleteAccount(acc.id);
                   }}
-                  className="btn-icon h-auto rounded-none rounded-r-[var(--radius-md)] border-y-0 border-r-0 border-l border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] hover:text-[var(--status-danger)]"
+                  className="btn-icon shrink-0"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-3.5 text-[var(--text-muted)]" />
                 </button>
               </div>
             );

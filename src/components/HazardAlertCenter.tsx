@@ -53,14 +53,14 @@ import { LocalizedText } from "@/components/i18n/LocalizedText";
 
 export interface TacticalHazardItem {
   key:
-    | "cyclone"
-    | "earthquake"
-    | "solarStorm"
-    | "eclipse"
-    | "stubbleFire"
-    | "flood"
-    | "heatBlight"
-    | "sprayDrift";
+  | "cyclone"
+  | "earthquake"
+  | "solarStorm"
+  | "eclipse"
+  | "stubbleFire"
+  | "flood"
+  | "heatBlight"
+  | "sprayDrift";
   icon: typeof Wind;
   severity: Severity;
   metric: string;
@@ -400,7 +400,6 @@ export function HazardAlertCenter({
               variant="secondary"
               onClick={() => setFilterSeverity("all")}
               aria-pressed={filterSeverity === "all"}
-              className="rounded-[var(--radius-md)] font-mono"
             >
               <LocalizedText text="All Alerts (8)" />
             </Button>
@@ -412,7 +411,6 @@ export function HazardAlertCenter({
                 variant="secondary"
                 onClick={() => setFilterSeverity(s)}
                 aria-pressed={filterSeverity === s}
-                className="rounded-[var(--radius-md)] font-mono"
               >
                 <span className={cn("size-2 rounded-[var(--radius-full)]", SEVERITY_STYLES[s].dot)} />
                 <span className="capitalize">{localize(s)}</span>
@@ -455,11 +453,11 @@ export function HazardAlertCenter({
                   "relative flex flex-col gap-3 rounded-[var(--radius-md)] border bg-background/60 p-4 transition-all duration-200 backdrop-blur-md overflow-hidden",
                   style.ring,
                   item.severity === "critical" &&
-                    "border-crimson/70 bg-crimson/10 shadow-[0_0_20px_rgba(255,46,86,0.22)]",
+                  "border-crimson/70 bg-crimson/10 shadow-[0_0_20px_rgba(255,46,86,0.22)]",
                   item.severity === "warning" &&
-                    "border-amber/70 bg-amber/10 shadow-[0_0_18px_rgba(255,183,0,0.18)]",
+                  "border-amber/70 bg-amber/10 shadow-[0_0_18px_rgba(255,183,0,0.18)]",
                   item.severity === "watch" &&
-                    "border-cyan/40 bg-cyan/5 shadow-[0_0_14px_rgba(0,240,255,0.12)]",
+                  "border-cyan/40 bg-cyan/5 shadow-[0_0_14px_rgba(0,240,255,0.12)]",
                   item.severity === "nominal" && "border-border/40 hover:border-border/70",
                 )}
               >
@@ -520,10 +518,10 @@ export function HazardAlertCenter({
 
                 {/* Tactical Farmer Mitigation Checklist */}
                 <details className="group mt-2.5 border-t border-border/50 pt-2.5">
-                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 rounded-[var(--radius-md)] text-sm font-mono font-medium text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 rounded-[var(--radius-md)] text-sm font-mono font-medium text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
                     <span className="flex items-center gap-2">
                       <span>{localize(t.hazards.actionChecklist)}</span>
-                      <span className="rounded-[var(--radius-full)] bg-[var(--accent-surface)] px-2 py-1 text-xs text-[var(--accent)]">
+                      <span className="rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-secondary)]">
                         {completedCount}/{steps.length} {localize(t.hazards.completed)}
                       </span>
                     </span>
@@ -533,7 +531,7 @@ export function HazardAlertCenter({
                       </span>
                     )}
                     <ChevronDown
-                      className="size-4 shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180"
+                      className="size-4 shrink-0 text-[var(--text-secondary)] transition-transform group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -549,8 +547,8 @@ export function HazardAlertCenter({
                             aria-pressed={isDone}
                             onClick={() => toggleStep(stepKey)}
                             className={cn(
-                              "btn-secondary w-full items-start justify-start p-2.5 text-left text-sm font-normal",
-                              isDone && "line-through text-[var(--text-muted)]",
+                              "btn-card w-full flex-row items-start justify-start gap-2",
+                              isDone && "line-through",
                             )}
                           >
                             <span className="mt-0.5 shrink-0 text-[var(--accent)]">
@@ -560,7 +558,12 @@ export function HazardAlertCenter({
                                 <Circle className="size-4 text-[var(--text-muted)]" />
                               )}
                             </span>
-                            <span className="flex-1 leading-snug">
+                            <span
+                              className={cn(
+                                "flex-1 leading-snug",
+                                isDone && "line-through text-[var(--text-muted)]",
+                              )}
+                            >
                               <span className="mr-1 font-mono text-xs font-semibold text-[var(--text-muted)]">
                                 {idx + 1}.
                               </span>

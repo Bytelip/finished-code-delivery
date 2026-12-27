@@ -112,7 +112,7 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={onToggle}
-            className="btn-icon relative border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)]"
+            className="btn-icon relative"
             title={collapsed ? "Expand Orbital Dock (Tab / H)" : "Collapse Orbital Dock (Tab / H)"}
             aria-expanded={!collapsed}
             aria-controls="dashboard-sections-nav"
@@ -206,8 +206,8 @@ export function DashboardSidebar({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "btn-ghost relative w-full justify-start text-left",
-                  isMobile && "h-full flex-col justify-center gap-1 px-1 py-1 text-center",
-                  !isMobile && collapsed && "justify-center px-0",
+                  isMobile && "h-full flex-col justify-center gap-1 text-center",
+                  !isMobile && collapsed && "justify-center",
                 )}
               >
                 {active && (
@@ -290,8 +290,8 @@ export function DashboardSidebar({
                   collapsed ? `${p.name} [${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}]` : undefined
                 }
                 className={cn(
-                  "btn-ghost w-full justify-start px-2 py-1.5 text-left",
-                  collapsed && "justify-center px-0",
+                  "btn-ghost w-full justify-start text-left",
+                  collapsed && "justify-center",
                 )}
               >
                 <div
@@ -337,7 +337,7 @@ export function DashboardSidebar({
         type="button"
         onClick={onToggle}
         className={cn(
-          "btn-ghost mt-auto w-full justify-between rounded-none border-t border-[var(--border-subtle)] px-3 font-mono shrink-0",
+          "btn-ghost mt-auto w-full justify-between shrink-0",
           isMobile && "hidden",
         )}
         aria-label={

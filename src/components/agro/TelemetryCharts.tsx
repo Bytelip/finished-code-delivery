@@ -27,11 +27,11 @@ const tooltipProps = {
   contentStyle: {
     background: "var(--bg-surface)",
     border: "1px solid var(--border-subtle)",
-    borderRadius: 8,
+    borderRadius: "var(--radius-md)",
     boxShadow: "var(--shadow-hud)",
     backdropFilter: "blur(12px)",
     fontFamily: "var(--font-mono)",
-    fontSize: 12,
+    fontSize: "12px",
     color: "var(--text-primary)",
     padding: "8px 12px",
   },
@@ -40,7 +40,7 @@ const tooltipProps = {
 };
 const legendProps = {
   wrapperStyle: {
-    fontSize: 12,
+    fontSize: "12px",
     fontFamily: "var(--font-mono)",
     paddingTop: 8,
     color: "var(--text-muted)",

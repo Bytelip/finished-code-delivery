@@ -41,7 +41,7 @@ export function BorderBeam({
       }}
     >
       <div
-        className="absolute top-1/2 left-1/2 aspect-square rounded-full pointer-events-none"
+        className="absolute top-1/2 left-1/2 aspect-square rounded-[var(--radius-full)] pointer-events-none"
         style={{
           width: `${size}%`,
           height: `${size}%`,

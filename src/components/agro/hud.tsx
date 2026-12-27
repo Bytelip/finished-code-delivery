@@ -113,7 +113,7 @@ export function Readout({
   label,
   value,
   unit,
-  tone = "text-foreground",
+  tone = "text-[var(--text-primary)]",
 }: {
   label: string;
   value: ReactNode;

@@ -214,7 +214,7 @@ export function AgroDecisionCard({
     const place = meta.regionLabel || "Target Field";
     if (healthScore >= 75) {
       return {
-        statusLabel: "OPTIMAL BIOMASS & CROP HEALTH",
+        statusLabel: "Optimal biomass & crop health",
         statusColor: "text-[var(--status-ok)]",
         statusBorder: "border-[var(--status-ok)]/40",
         statusBg: "bg-[var(--status-ok)]/10",
@@ -222,7 +222,7 @@ export function AgroDecisionCard({
       };
     } else if (healthScore >= 50) {
       return {
-        statusLabel: "MODERATE WATER & THERMAL STRESS",
+        statusLabel: "Moderate water & thermal stress",
         statusColor: "text-[var(--status-warn)]",
         statusBorder: "border-[var(--status-warn)]/40",
         statusBg: "bg-[var(--status-warn)]/10",
@@ -230,7 +230,7 @@ export function AgroDecisionCard({
       };
     } else {
       return {
-        statusLabel: "SEVERE DROUGHT / STRESS ALERT",
+        statusLabel: "Severe drought · Stress alert",
         statusColor: "text-[var(--status-danger)]",
         statusBorder: "border-[var(--status-danger)]/40",
         statusBg: "bg-[var(--status-danger)]/10",
@@ -502,7 +502,7 @@ export function AgroDecisionCard({
                   variant="secondary"
                   aria-pressed="true"
                   onClick={() => setSelectedCropId(activeCrop.id)}
-                  className="relative z-10 h-auto min-h-[36px] max-w-full flex-wrap justify-start whitespace-normal text-left text-xs text-[var(--status-ok)]"
+                  className="relative z-10 max-w-full flex-wrap justify-start whitespace-normal text-left"
                   title={`Selected Crop: ${activeCrop.name} (${activeCrop.adjustedScore}/100)`}
                 >
                   <Sprout className="size-4 text-[var(--status-ok)]" />
@@ -596,7 +596,7 @@ export function AgroDecisionCard({
                     variant="secondary"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(pill.id)}
-                    className="rounded-[var(--radius-full)] whitespace-nowrap shrink-0 font-mono text-xs"
+                    className="whitespace-nowrap shrink-0"
                   >
                     <span>{pill.icon}</span>
                     <span>
@@ -647,7 +647,7 @@ export function AgroDecisionCard({
                   <button
                     type="button"
                     onClick={() => setSelectedCropId(crop.id)}
-                    className="btn-ghost w-full flex-col items-stretch justify-start text-left p-1 font-normal"
+                    className="btn-card w-full gap-2"
                   >
                     {/* Header Row: Rank, Crop Name, Botanical Name, Shift Score */}
                     <div className="flex items-center justify-between w-full">

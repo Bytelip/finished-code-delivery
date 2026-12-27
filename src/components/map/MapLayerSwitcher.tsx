@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   Layers,
   Check,
@@ -252,30 +253,69 @@ export function MapLayerSwitcher({
 }: MapLayerSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedOption, setExpandedOption] = useState<BasemapStyle | null>(currentStyle);
+  const [menuPos, setMenuPos] = useState<{
+    bottom: number;
+    left: number;
+    maxHeight: number;
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const changeBasemapTitle = useLocalizedValue("Change Basemap & Terrain Layers");
   const closeMenuLabel = useLocalizedValue("Close basemap menu");
   const layerInfoLabel = useLocalizedValue("Layer info");
+
+  // Compute portal anchor opening upward above the trigger so overflow-hidden parents never clip it.
+  const updateMenuPosition = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn || typeof window === "undefined") return;
+    const rect = btn.getBoundingClientRect();
+    const menuWidth = 224; // w-56
+    const bottom = Math.max(12, window.innerHeight - rect.top + 8);
+    const left = Math.min(
+      Math.max(12, rect.right - menuWidth),
+      Math.max(12, window.innerWidth - menuWidth - 12),
+    );
+    const maxHeight = Math.max(180, Math.min(440, rect.top - 16));
+    setMenuPos({ bottom, left, maxHeight });
+  }, []);
 
   // Sync expanded section with active selection
   useEffect(() => {
     setExpandedOption(currentStyle);
   }, [currentStyle]);
 
-  // Close popover when clicking outside
+  // Reposition on open/resize/scroll and close on outside click or Escape
   useEffect(() => {
+    if (!isOpen) return;
+    updateMenuPosition();
+
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const inTrigger = containerRef.current?.contains(target) ?? false;
+      const inMenu = menuRef.current?.contains(target) ?? false;
+      if (!inTrigger && !inMenu) {
         setIsOpen(false);
       }
     }
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
     }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
     };
-  }, [isOpen]);
+  }, [isOpen, updateMenuPosition]);
 
   const activeOption = BASEMAP_OPTIONS.find((o) => o.id === currentStyle) ?? BASEMAP_OPTIONS[0]!;
 
@@ -300,13 +340,12 @@ export function MapLayerSwitcher({
     >
       {/* ---------------- 1. COMPACT FLOATING LAYERS BUTTON (ZOOM EARTH / GOOGLE MAPS STYLE) ---------------- */}
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
+        aria-haspopup="dialog"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={cn(
-          "btn-secondary font-mono",
-          compact && "rounded-[var(--radius-full)] px-3",
-        )}
+        className="btn-secondary"
         title={changeBasemapTitle}
         aria-label={changeBasemapTitle}
       >
@@ -316,6 +355,13 @@ export function MapLayerSwitcher({
             <span className="hidden max-w-24 truncate text-xs font-semibold text-[var(--text-primary)] sm:inline">
               {currentStyle === "satellite" ? "Satellite" : activeOption.label}
             </span>
+            <ChevronDown
+              className={cn(
+                "size-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-200",
+                isOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
           </>
         ) : (
           <>
@@ -336,21 +382,27 @@ export function MapLayerSwitcher({
         )}
       </button>
 
-      {/* ---------------- 2. EXPANDABLE ZOOM EARTH DARK-GLASS MAPS MENU ---------------- */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ type: "spring", bounce: 0.2, duration: 0.25 }}
-            className={cn(
-              "absolute z-40 w-56 overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-2xl backdrop-blur-2xl scrollbar-thin select-none",
-              compact
-                ? "bottom-full right-0 left-auto mb-2 max-h-[min(440px,max(200px,calc(58dvh-6rem)))] sm:max-h-[min(440px,calc(100dvh-13rem))]"
-                : "bottom-12 left-0 mb-1 max-h-[440px]",
-            )}
-          >
+      {/* ---------------- 2. EXPANDABLE ZOOM EARTH DARK-GLASS MAPS MENU (PORTALED ABOVE MAP) ---------------- */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                ref={menuRef}
+                role="dialog"
+                aria-label="Basemap and weather layers"
+                data-hud-overlay="map-layer-menu"
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                transition={{ type: "spring", bounce: 0.2, duration: 0.25 }}
+                style={{
+                  bottom: menuPos?.bottom ?? 72,
+                  left: menuPos?.left ?? 16,
+                  maxHeight: menuPos?.maxHeight ?? 440,
+                }}
+                className="fixed z-[1000] w-56 overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-2xl backdrop-blur-2xl scrollbar-thin select-none"
+              >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-2 px-1">
               <div className="flex items-center gap-1.5">
@@ -366,10 +418,10 @@ export function MapLayerSwitcher({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+                  className="btn-icon"
                   aria-label={closeMenuLabel}
                 >
-                  <X className="size-3.5" />
+                  <X className="size-3.5 text-[var(--text-muted)]" />
                 </button>
               </div>
             </div>
@@ -431,7 +483,9 @@ export function MapLayerSwitcher({
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </div>
   );
 
@@ -446,7 +500,7 @@ export function MapLayerSwitcher({
           type="button"
           aria-pressed={isSelected}
           onClick={() => handleSelectOption(opt)}
-          className="btn-ghost w-full justify-between px-2.5 font-mono text-left"
+          className="btn-ghost w-full justify-between text-left"
         >
           <div className="flex items-center gap-2 truncate">
             <span className="text-sm shrink-0">{opt.emoji}</span>
@@ -498,7 +552,7 @@ export function MapLayerSwitcher({
                     onStyleChange(opt.id);
                     onSubOptionChange?.(sub.id);
                   }}
-                  className="btn-ghost w-full justify-start px-2 font-mono text-left"
+                  className="btn-ghost w-full justify-start text-left"
                   title={sub.description}
                 >
                   <span className="flex items-center gap-1.5 truncate">

@@ -3,6 +3,36 @@ import {
   parseCropDurationDays,
   type CatalogCropEntry,
 } from "@/services/cropCareAndSeasonEngine";
+import { detectAgroClimaticZone } from "@/data/cropSuitabilityAtlas";
+import { findNearestRegion } from "@/lib/regionLabels";
+
+/**
+ * Ensures saved or rendered crop account labels never display corrupt values such as
+ * "0", "0 India", "null", "undefined", or blank strings.
+ */
+export function resolveCleanRegionLabel(
+  rawLabel: string | undefined | null,
+  lat: number,
+  lon: number,
+): string {
+  const trimmed = typeof rawLabel === "string" ? rawLabel.trim() : "";
+  const isCorrupt =
+    !trimmed ||
+    trimmed === "Field Target" ||
+    /^0(\s|,|$)/i.test(trimmed) ||
+    /\b(undefined|null|nan)\b/i.test(trimmed);
+  if (!isCorrupt) return trimmed;
+
+  const nearest = findNearestRegion(lat, lon);
+  if (nearest?.label) return nearest.label;
+
+  const zone = detectAgroClimaticZone(lat, lon);
+  if (zone?.name) return zone.name;
+
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lon >= 0 ? "E" : "W";
+  return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
+}
 
 export const CROP_ACCOUNTS_STORAGE_KEY = "agrospace_crop_accounts_v1";
 export const ACTIVE_CROP_ACCOUNT_STORAGE_KEY = "agrospace_active_crop_account_v1";
@@ -85,10 +115,11 @@ function sanitizeAccount(raw: Partial<CropAccount>): CropAccount | null {
     acres,
     lat: typeof raw.lat === "number" && Number.isFinite(raw.lat) ? raw.lat : 12.6622,
     lon: typeof raw.lon === "number" && Number.isFinite(raw.lon) ? raw.lon : 77.4503,
-    regionLabel:
-      typeof raw.regionLabel === "string" && raw.regionLabel.trim()
-        ? raw.regionLabel
-        : "Field Target",
+    regionLabel: resolveCleanRegionLabel(
+      raw.regionLabel,
+      typeof raw.lat === "number" && Number.isFinite(raw.lat) ? raw.lat : 12.6622,
+      typeof raw.lon === "number" && Number.isFinite(raw.lon) ? raw.lon : 77.4503,
+    ),
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString(),
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
   };
@@ -181,7 +212,7 @@ export function createCropAccount(input: {
         : 1.0,
     lat: Math.round(input.lat * 10000) / 10000,
     lon: Math.round(input.lon * 10000) / 10000,
-    regionLabel: input.regionLabel || "Field Target",
+    regionLabel: resolveCleanRegionLabel(input.regionLabel, input.lat, input.lon),
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
   };
@@ -219,7 +250,11 @@ export function updateCropAccount(
     acres: nextAcres,
     lat: typeof patch.lat === "number" ? Math.round(patch.lat * 10000) / 10000 : current.lat,
     lon: typeof patch.lon === "number" ? Math.round(patch.lon * 10000) / 10000 : current.lon,
-    regionLabel: patch.regionLabel ?? current.regionLabel,
+    regionLabel: resolveCleanRegionLabel(
+      patch.regionLabel ?? current.regionLabel,
+      typeof patch.lat === "number" ? patch.lat : current.lat,
+      typeof patch.lon === "number" ? patch.lon : current.lon,
+    ),
     updatedAt: new Date().toISOString(),
   };
 

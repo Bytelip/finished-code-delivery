@@ -79,11 +79,11 @@ export function ZoomEarthSidebar({
             e.stopPropagation();
             onOpenInfoModal(activeLayer);
           }}
-          className="btn-icon border-transparent bg-transparent text-[var(--accent)]"
+          className="btn-icon"
           aria-label="Layer Information"
           title="Layer Information"
         >
-          <Info className="size-3.5" />
+          <Info className="size-3.5 text-[var(--accent)]" />
         </button>
         <ChevronDown className="size-3.5 text-[var(--text-muted)]" />
       </div>
@@ -107,16 +107,16 @@ export function ZoomEarthSidebar({
           <button
             type="button"
             onClick={() => onOpenInfoModal(activeLayer)}
-            className="btn-icon border-transparent bg-transparent text-[var(--accent)]"
+            className="btn-icon"
             aria-label="Layer Scientific Description"
             title="Layer Scientific Description"
           >
-            <Info className="size-3.5" />
+            <Info className="size-3.5 text-[var(--accent)]" />
           </button>
           <button
             type="button"
             onClick={() => setIsCollapsed(true)}
-            className="btn-icon border-transparent bg-transparent"
+            className="btn-icon"
             aria-label="Collapse Dashbar"
             title="Collapse Dashbar"
           >
@@ -136,7 +136,7 @@ export function ZoomEarthSidebar({
             type="button"
             aria-pressed={activeLayer === "satellite"}
             onClick={() => handleSelectParent("satellite")}
-            className="btn-ghost w-full justify-between px-2.5"
+            className="btn-ghost w-full justify-between"
           >
             <span className="flex items-center gap-2">
               <Satellite className="size-3.5 text-[var(--accent)]" />{" "}
@@ -152,7 +152,7 @@ export function ZoomEarthSidebar({
             type="button"
             aria-pressed={activeLayer === "radar"}
             onClick={() => handleSelectParent("radar")}
-            className="btn-ghost w-full justify-between px-2.5"
+            className="btn-ghost w-full justify-between"
           >
             <span className="flex items-center gap-2">
               <Radio className="size-3.5 text-[var(--status-ok)]" /> <LocalizedText text="Radar" />
@@ -181,7 +181,7 @@ export function ZoomEarthSidebar({
           type="button"
           aria-expanded={isNasaSectionOpen}
           onClick={() => setIsNasaSectionOpen(!isNasaSectionOpen)}
-          className="btn-ghost w-full justify-between px-1.5 font-mono"
+          className="btn-ghost w-full justify-between"
         >
           <span className="flex items-center gap-1.5 text-[var(--status-ok)] font-bold">
             <Sprout className="size-3" /> <LocalizedText text="NASA Agro (" />
@@ -204,7 +204,7 @@ export function ZoomEarthSidebar({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className="btn-ghost w-full justify-between px-2 font-sans"
+                  className="btn-ghost w-full justify-between"
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
@@ -225,7 +225,7 @@ export function ZoomEarthSidebar({
           type="button"
           aria-expanded={isNasaSectionOpen}
           onClick={() => setIsNasaSectionOpen(!isNasaSectionOpen)}
-          className="btn-ghost w-full justify-between px-1.5 font-mono"
+          className="btn-ghost w-full justify-between"
         >
           <span className="flex items-center gap-1.5 text-[var(--status-ok)] font-bold">
             <Sprout className="size-3" /> <LocalizedText text="NASA Agro (" />
@@ -249,7 +249,7 @@ export function ZoomEarthSidebar({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className="btn-ghost w-full justify-between px-2 font-sans"
+                  className="btn-ghost w-full justify-between"
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
@@ -378,7 +378,7 @@ export function ForecastAtmospherePanel({
                 <button
                   type="button"
                   onClick={() => select(id)}
-                  className="btn-ghost min-w-0 flex-1 justify-start gap-2 px-1 text-left font-normal"
+                  className="btn-ghost min-w-0 flex-1 justify-start gap-2 text-left"
                   title={title}
                   aria-pressed={active}
                 >
@@ -412,9 +412,9 @@ export function ForecastAtmospherePanel({
                   aria-label={`${label} NASA data information`}
                   aria-expanded={infoOpen === id}
                   onClick={() => setInfoOpen(infoOpen === id ? null : id)}
-                  className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+                  className="btn-icon"
                 >
-                  <Info className="size-3.5" />
+                  <Info className="size-3.5 text-[var(--text-muted)]" />
                 </button>
                 {expandable && (
                   <button
@@ -422,12 +422,12 @@ export function ForecastAtmospherePanel({
                     aria-label={`${expanded === id ? "Collapse" : "Expand"} ${label} details`}
                     aria-expanded={expanded === id}
                     onClick={() => setExpanded(expanded === id ? null : id)}
-                    className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
+                    className="btn-icon"
                   >
                     {expanded === id ? (
-                      <ChevronUp className="size-3.5" />
+                      <ChevronUp className="size-3.5 text-[var(--text-muted)]" />
                     ) : (
-                      <ChevronDown className="size-3.5" />
+                      <ChevronDown className="size-3.5 text-[var(--text-muted)]" />
                     )}
                   </button>
                 )}
@@ -458,7 +458,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={windHeight === height}
                           onClick={() => setWindHeight(height)}
-                          className="btn-secondary font-mono px-2"
+                          className="btn-secondary"
                         >
                           {height}
                           {height === "2m" ? " ag surface" : " standard"}
@@ -471,7 +471,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={windUnit === selectedUnit}
                           onClick={() => setWindUnit(selectedUnit)}
-                          className="btn-secondary font-mono px-2"
+                          className="btn-secondary"
                         >
                           {selectedUnit}
                         </button>
@@ -487,7 +487,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={temperatureUnit === selectedUnit}
                           onClick={() => setTemperatureUnit(selectedUnit)}
-                          className="btn-secondary font-mono px-2"
+                          className="btn-secondary"
                         >
                           {selectedUnit}
                         </button>
@@ -548,7 +548,7 @@ export function ForecastAtmospherePanel({
         })}
       </div>
       <div
-        className="mt-1 px-2 text-xs leading-tight text-muted-foreground"
+        className="mt-1 px-2 text-xs leading-tight text-[var(--text-muted)]"
         title="Coordinates are submitted to point APIs; gridded source data represents the nearest native grid cell."
       >
         {loading

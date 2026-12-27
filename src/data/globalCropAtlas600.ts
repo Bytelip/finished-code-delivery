@@ -357,7 +357,7 @@ export interface LiveTelemetryContext600 {
 
 export interface EvaluatedCrop600 extends CropAtlas600Entry {
   adjustedScore: number;
-  suitabilityTier: "OPTIMAL / VERY HIGH" | "FAVOURABLE / HIGH" | "MODERATE / CONDITIONAL" | "UNSUITABLE / HIGH RISK";
+  suitabilityTier: "Optimal · Very high" | "Favourable · High" | "Moderate · Conditional" | "Unsuitable · High risk";
   hardFilterViolation: boolean;
   hardFilterMessage?: string | undefined;
   tierColorHex: string;
@@ -446,19 +446,19 @@ export function evaluateCrop600Suitability(
   let tierBadgeClass = "bg-[var(--status-ok)]/15 text-[var(--status-ok)] border-[var(--status-ok)]/40";
 
   if (hardFilterViolation || adjustedScore < 35) {
-    suitabilityTier = "UNSUITABLE / HIGH RISK";
+    suitabilityTier = "Unsuitable · High risk";
     tierColorHex = "var(--status-danger)";
     tierBadgeClass = "bg-[var(--status-danger)]/15 text-[var(--status-danger)] border-[var(--status-danger)]/40";
   } else if (adjustedScore >= 75) {
-    suitabilityTier = "OPTIMAL / VERY HIGH";
+    suitabilityTier = "Optimal · Very high";
     tierColorHex = "var(--status-ok)";
     tierBadgeClass = "bg-[var(--status-ok)]/15 text-[var(--status-ok)] border-[var(--status-ok)]/40";
   } else if (adjustedScore >= 55) {
-    suitabilityTier = "FAVOURABLE / HIGH";
+    suitabilityTier = "Favourable · High";
     tierColorHex = "var(--accent)";
     tierBadgeClass = "bg-[var(--accent)]/15 text-[var(--accent)] border-[var(--accent)]/40";
   } else {
-    suitabilityTier = "MODERATE / CONDITIONAL";
+    suitabilityTier = "Moderate · Conditional";
     tierColorHex = "var(--status-warn)";
     tierBadgeClass = "bg-[var(--status-warn)]/15 text-[var(--status-warn)] border-[var(--status-warn)]/40";
   }
@@ -485,7 +485,7 @@ export function getCropSuitabilityColor(score: number): {
   if (score >= 75) {
     return {
       hex: "#10B981",
-      label: "OPTIMAL / VERY HIGH",
+      label: "Optimal · Very high",
       bg: "bg-[var(--status-ok)]/15",
       text: "text-[var(--status-ok)]",
       border: "border-[var(--status-ok)]/40",
@@ -494,7 +494,7 @@ export function getCropSuitabilityColor(score: number): {
   if (score >= 55) {
     return {
       hex: "#84CC16",
-      label: "FAVOURABLE / HIGH",
+      label: "Favourable · High",
       bg: "bg-[var(--accent)]/15",
       text: "text-[var(--accent)]",
       border: "border-[var(--accent)]/40",
@@ -503,7 +503,7 @@ export function getCropSuitabilityColor(score: number): {
   if (score >= 35) {
     return {
       hex: "#F59E0B",
-      label: "MODERATE / CONDITIONAL",
+      label: "Moderate · Conditional",
       bg: "bg-[var(--status-warn)]/15",
       text: "text-[var(--status-warn)]",
       border: "border-[var(--status-warn)]/40",
@@ -511,7 +511,7 @@ export function getCropSuitabilityColor(score: number): {
   }
   return {
     hex: "#EF4444",
-    label: "UNSUITABLE / HIGH RISK",
+    label: "Unsuitable · High risk",
     bg: "bg-[var(--status-danger)]/15",
     text: "text-[var(--status-danger)]",
     border: "border-[var(--status-danger)]/40",

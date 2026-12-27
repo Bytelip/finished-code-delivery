@@ -72,21 +72,21 @@ export const TwoFactorChallengeForm: React.FC<TwoFactorChallengeFormProps> = ({
 
   return (
     <div className="text-center">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-full)] border border-cyan-400/30 bg-cyan-400/10 text-[var(--accent)] shadow-[0_0_20px_rgba(34,211,238,0.2)]">
         <ShieldCheck className="h-6 w-6" />
       </div>
 
-      <h2 className="text-xl font-semibold text-foreground">
+      <h2 className="text-xl font-semibold text-[var(--text-primary)]">
         <LocalizedText text="Two-Factor Verification" />
       </h2>
 
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-sm text-[var(--text-muted)]">
         <LocalizedText text="Enter the 6-digit verification code from your authenticator app" />
         {email ? (
           <>
             {" "}
             <LocalizedText text="for" />{" "}
-            <span className="font-mono font-medium text-cyan-300 break-all">{email}</span>
+            <span className="font-mono font-medium text-[var(--accent)] break-all">{email}</span>
           </>
         ) : null}
         .
@@ -95,7 +95,7 @@ export const TwoFactorChallengeForm: React.FC<TwoFactorChallengeFormProps> = ({
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-left text-xs text-rose-400"
+          className="mt-4 rounded-[var(--radius-lg)] border border-rose-500/30 bg-rose-500/10 p-3 text-left text-xs text-[var(--status-danger)]"
         >
           <p>{error}</p>
         </div>
@@ -114,11 +114,7 @@ export const TwoFactorChallengeForm: React.FC<TwoFactorChallengeFormProps> = ({
         <button
           type="submit"
           disabled={!canSubmit}
-          className={`w-full rounded-xl py-3 text-sm font-semibold transition-all cursor-pointer ${
-            canSubmit
-              ? "bg-[var(--accent)] text-[var(--primary-foreground)] shadow-[0_0_20px_var(--accent-glow)] hover:brightness-110"
-              : "cursor-not-allowed bg-[var(--secondary)] text-[var(--text-muted)]"
-          }`}
+          className="btn-primary w-full"
         >
           <span className="inline-flex items-center justify-center gap-2">
             {verifying ? (
@@ -134,7 +130,7 @@ export const TwoFactorChallengeForm: React.FC<TwoFactorChallengeFormProps> = ({
           type="button"
           disabled={verifying || signingOut}
           onClick={() => void handleSignOutClick()}
-          className="inline-flex w-full min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 text-xs font-medium text-muted-foreground hover:bg-white/[0.04] hover:text-foreground disabled:opacity-40 cursor-pointer transition-colors"
+          className="btn-secondary w-full"
         >
           <LogOut className="size-3.5" />
           <LocalizedText text={signingOut ? "Signing out…" : "Sign out / Use another account"} />
@@ -157,8 +153,8 @@ export const TwoFactorChallengeScreen: React.FC<TwoFactorChallengeScreenProps> =
 }) => {
   return (
     <CosmicParallaxBg head="AGROSPACE NEXUS" text="ORBITAL TELEMETRY, EARTH INTELLIGENCE">
-      <div className="relative my-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:mx-auto sm:p-7 backdrop-blur-2xl shadow-[var(--shadow-hud)] text-[var(--text-primary)]">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-surface)] shadow-[0_0_20px_var(--accent-glow)]">
+      <div className="relative my-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 sm:mx-auto sm:p-7 backdrop-blur-2xl shadow-[var(--shadow-hud)] text-[var(--text-primary)]">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--accent)]/35 bg-[var(--accent-surface)] shadow-[0_0_20px_var(--accent-glow)]">
           <svg
             className="h-7 w-7 text-[var(--accent)]"
             viewBox="0 0 24 24"
@@ -173,7 +169,7 @@ export const TwoFactorChallengeScreen: React.FC<TwoFactorChallengeScreenProps> =
 
         <TwoFactorChallengeForm email={email} onVerified={onVerified} onSignOut={onSignOut} />
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-6 text-center text-xs leading-relaxed text-[var(--text-muted)]">
           <LocalizedText text="Protected by AgroSpace Two-Factor Security (TOTP)." />
         </p>
       </div>

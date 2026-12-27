@@ -358,9 +358,9 @@ export function FieldShiftCropAdvisor({
                   type="button"
                   aria-label={clearSearchLabel}
                   onClick={() => setSearchQuery("")}
-                  className="btn-icon absolute right-1 top-1/2 -translate-y-1/2 border-transparent bg-transparent text-[var(--text-muted)]"
+                  className="btn-icon absolute right-1 top-1/2 -translate-y-1/2"
                 >
-                  <X className="size-4" />
+                  <X className="size-4 text-[var(--text-muted)]" />
                 </button>
               )}
             </div>
@@ -404,7 +404,6 @@ export function FieldShiftCropAdvisor({
                         variant="ghost"
                         aria-pressed={isSelected}
                         onClick={() => setSeasonFilter(tab)}
-                        className="rounded-[var(--radius-full)] font-mono"
                       >
                         <LocalizedText text={tab} />
                       </Button>
@@ -472,10 +471,10 @@ export function FieldShiftCropAdvisor({
           <div className="space-y-2.5 lg:col-span-7">
             {displayedCrops.map((crop, idx) => {
               const isSelected = crop.id === selectedCropId;
-              const isVeryHigh = crop.suitabilityTier === "OPTIMAL / VERY HIGH";
-              const isHigh = crop.suitabilityTier === "FAVOURABLE / HIGH";
-              const isModerate = crop.suitabilityTier === "MODERATE / CONDITIONAL";
-              const isLow = crop.suitabilityTier === "UNSUITABLE / HIGH RISK";
+              const isVeryHigh = crop.suitabilityTier === "Optimal · Very high";
+              const isHigh = crop.suitabilityTier === "Favourable · High";
+              const isModerate = crop.suitabilityTier === "Moderate · Conditional";
+              const isLow = crop.suitabilityTier === "Unsuitable · High risk";
 
               return (
                 <div
@@ -592,7 +591,7 @@ export function FieldShiftCropAdvisor({
                 size="sm"
                 variant="secondary"
                 onClick={() => setShowAllCrops((s) => !s)}
-                className="mx-auto w-auto font-mono text-[var(--accent)]"
+                className="mx-auto w-auto"
               >
                 {showAllCrops ? (
                   <>

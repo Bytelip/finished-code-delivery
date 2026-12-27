@@ -296,9 +296,44 @@ describe("preciseLocation utilities", () => {
       global.fetch = mockFetch;
 
       const res = await reverseGeocodeAndElevation(12.9719, 77.5937);
-      expect(res.label).toBe("Bengaluru, Karnataka");
+      expect(res.label).toBe("Bengaluru, Karnataka, India");
       expect(res.elevationM).toBe(919);
       expect(res.zone).toBeDefined();
+    });
+
+    it("falls back to BigDataCloud and includes state + country", async () => {
+      const mockFetch = vi
+        .fn()
+        // Call 1: Nominatim fails / rate-limited
+        .mockResolvedValueOnce({ ok: false, status: 429 })
+        // Call 2: BigDataCloud succeeds
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            locality: "Kolar",
+            city: "Kolar",
+            principalSubdivision: "Karnataka",
+            countryName: "India",
+          }),
+        })
+        // Call 3: Open-Meteo elevation
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ elevation: [822] }),
+        });
+      global.fetch = mockFetch;
+
+      const res = await reverseGeocodeAndElevation(13.1367, 78.1292);
+      expect(res.label).toBe("Kolar, Karnataka, India");
+      expect(res.elevationM).toBe(822);
+    });
+
+    it("falls back to nearest bundled state centroid when offline", async () => {
+      const mockFetch = vi.fn().mockRejectedValue(new Error("Offline"));
+      global.fetch = mockFetch;
+
+      const res = await reverseGeocodeAndElevation(15.3, 75.7);
+      expect(res.label).toBe("Karnataka, India");
     });
   });
 

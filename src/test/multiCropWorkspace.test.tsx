@@ -6,6 +6,7 @@ import {
   createCropAccount,
   deleteCropAccount,
   loadCropAccounts,
+  resolveCleanRegionLabel,
   updateCropAccount,
 } from "@/services/cropAccountsService";
 import {
@@ -328,5 +329,19 @@ describe("Dashboard Strip, Picker Modal & Dedicated /crop/:accountId Workspace U
       expect(screen.getByTestId(`photo-slot-${dir}`)).toBeInTheDocument();
     }
     expect(screen.getByTestId("overall-crop-health-score")).toBeInTheDocument();
+
+    // Land size validation blocks 0.0 acres without saving it.
+    fireEvent.change(acresInput, { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(/greater than 0/i);
+    expect(screen.getByTestId("save-setup-btn")).toBeDisabled();
+    expect(loadCropAccounts().find((a) => a.id === account.id)?.acres).toBe(4);
+  });
+
+  it("sanitizes corrupt region labels such as '0 India'", () => {
+    expect(resolveCleanRegionLabel("0 India", 15.3, 75.7)).toBe("Karnataka, India");
+    expect(resolveCleanRegionLabel("0", 15.3, 75.7)).toBe("Karnataka, India");
+    expect(resolveCleanRegionLabel("Kolar, Karnataka, India", 13.13, 78.13)).toBe(
+      "Kolar, Karnataka, India",
+    );
   });
 });

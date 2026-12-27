@@ -34,14 +34,14 @@ export function LanguageSelector({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="btn-secondary rounded-[var(--radius-full)] px-2.5 font-mono text-[var(--accent)] shrink-0"
+        className="btn-secondary shrink-0"
         title={t("language", "Select Language")}
         aria-label={t("language", "Select Language")}
         aria-expanded={open}
         aria-haspopup="listbox"
       >
         {!compact && <Globe className="size-3.5 text-[var(--accent)] shrink-0 animate-pulse" />}
-        <span className="font-semibold">
+        <span className="font-semibold text-[var(--accent)]">
           {compact ? currentLang.code.toUpperCase() : currentLang.nativeName}
         </span>
         {!compact && (
@@ -74,7 +74,7 @@ export function LanguageSelector({
                     setLanguage(l.code);
                     setOpen(false);
                   }}
-                  className="btn-ghost w-full justify-between px-2.5 font-mono"
+                  className="btn-ghost w-full justify-between"
                 >
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-sm">{l.flag}</span>

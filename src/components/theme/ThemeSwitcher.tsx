@@ -36,7 +36,7 @@ export function ThemeSwatch({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-full border border-black/15 dark:border-white/25 shadow-sm",
+        "relative shrink-0 overflow-hidden rounded-[var(--radius-full)] border border-black/15 dark:border-white/25 shadow-sm",
         className,
       )}
       style={{
@@ -70,11 +70,7 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
           type="button"
           variant="secondary"
           size="pill"
-          className={cn(
-            variant === "compact" ? "px-2.5 gap-1.5" : "px-3 gap-1.5 font-mono",
-            "select-none",
-            className,
-          )}
+          className={cn("select-none", className)}
           title={`Active Theme: ${currentConfig.name} (${mode === "dark" ? "Dark" : "Light"})`}
           aria-label={`Select theme palette (Active: ${currentConfig.name})`}
         >
@@ -232,7 +228,7 @@ export function ThemeSettingsCard() {
               type="button"
               onClick={() => setTheme(item.id)}
               aria-pressed={isSelected}
-              className="btn-secondary flex-col items-start gap-2 p-3 text-left font-normal"
+              className="btn-card gap-2"
             >
               <div className="flex items-center justify-between w-full gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -284,7 +280,7 @@ export function ThemeSettingsCard() {
               <button
                 type="button"
                 onClick={resetCustomConfig}
-                className="btn-secondary font-mono"
+                className="btn-secondary"
               >
                 <RotateCcw className="size-3" /> Reset
               </button>
@@ -292,7 +288,7 @@ export function ThemeSettingsCard() {
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}
-              className="btn-primary font-mono"
+              className="btn-primary"
             >
               <Palette className="size-3.5" />
               <LocalizedText text="Customize Theme…" />
@@ -312,7 +308,7 @@ export function ThemeSettingsCard() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => applySavedCustomTheme(saved.id)}
-                  className="btn-secondary rounded-[var(--radius-full)]"
+                  className="btn-secondary"
                 >
                   <ThemeSwatch primary={p} secondary={s} size={12} />
                   <span>{saved.name}</span>

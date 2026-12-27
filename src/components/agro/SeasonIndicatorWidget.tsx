@@ -55,7 +55,7 @@ export function SeasonIndicatorWidget({
       {/* Left: Auto-detected Season + 15-Zone Agro-Climatic Badge + GPS Sync */}
       <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-mono text-xs font-semibold"
           style={{
             borderColor: "color-mix(in srgb, var(--accent) 42%, transparent)",
             backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-surface))",
@@ -74,7 +74,7 @@ export function SeasonIndicatorWidget({
         </div>
 
         <span
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--text-primary)]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--text-primary)]"
           title={season.systemLabel}
         >
           <Calendar className="size-3 text-[var(--text-muted)]" />
@@ -84,7 +84,7 @@ export function SeasonIndicatorWidget({
         {zone ? (
           <span
             data-testid="agro-zone-badge"
-            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-primary)]"
+            className="inline-flex max-w-full items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-primary)]"
             title={`${zone.description} · States: ${zone.statesCovered.join(", ")} · Soil: ${zone.dominantSoil}`}
           >
             <MapPin className="size-3 shrink-0 text-[var(--accent)]" />
@@ -95,7 +95,7 @@ export function SeasonIndicatorWidget({
         ) : (
           <span
             data-testid="agro-zone-badge"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+            className="inline-flex items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
           >
             <Compass className="size-3 shrink-0 text-[var(--accent)]" />
             <span>{season.hemisphere} Hemisphere</span>
@@ -113,7 +113,7 @@ export function SeasonIndicatorWidget({
                 ? "LAN HTTP fallback active (using map coordinates). Click to retry geolocation."
                 : "Detect browser GPS coordinates and update Agro-Climatic Zone"
             }
-            className="btn-secondary rounded-[var(--radius-full)] font-mono shrink-0"
+            className="btn-secondary shrink-0"
           >
             {gpsMode === "locating" ? (
               <Loader2 className="size-3 animate-spin text-[var(--accent)]" />
@@ -143,7 +143,7 @@ export function SeasonIndicatorWidget({
         <button
           type="button"
           onClick={onJumpToMyCrop}
-          className="btn-secondary max-w-full rounded-[var(--radius-full)] font-mono"
+          className="btn-secondary max-w-full"
           title="Jump to My Crop & Daily Care module"
         >
           <Sprout className="size-3.5 shrink-0 text-[var(--status-ok)]" />
@@ -160,7 +160,7 @@ export function SeasonIndicatorWidget({
 
         <span
           data-testid="season-alignment-badge"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-mono text-xs font-semibold"
           style={{
             borderColor: alignment.isInSeason
               ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"

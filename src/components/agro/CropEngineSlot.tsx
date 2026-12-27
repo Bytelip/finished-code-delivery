@@ -18,7 +18,7 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
   );
 
   return (
-    <section id="crop-engine-slot" aria-label="Crop engine" className="h-full">
+    <section id="crop-engine-slot" aria-label="Crop engine">
       <HudCard
         title="Crop & Biomass Engine"
         subtitle="NASA ETc · Water Balance · Yield Telemetry"
@@ -85,9 +85,9 @@ export function CropEngineSlot({ crop }: { crop: CropRecommendation }) {
               {coverage}%
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+          <div className="h-2 w-full overflow-hidden rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
             <div
-              className="h-full rounded-full transition-all duration-500"
+              className="h-full rounded-[var(--radius-full)] transition-all duration-500"
               style={{
                 width: `${coverage}%`,
                 backgroundColor:
