@@ -28,6 +28,7 @@ interface SeasonIndicatorWidgetProps {
   gpsMode?: GpsLockMode;
   onSyncGps?: () => void;
   onJumpToMyCrop?: () => void;
+  compact?: boolean;
   className?: string;
 }
 
@@ -40,6 +41,7 @@ export function SeasonIndicatorWidget({
   gpsMode = "map-fallback",
   onSyncGps,
   onJumpToMyCrop,
+  compact = false,
   className,
 }: SeasonIndicatorWidgetProps) {
   const zone = season.agroClimaticZone;
@@ -48,57 +50,66 @@ export function SeasonIndicatorWidget({
     <div
       data-testid="season-indicator-widget"
       className={cn(
-        "flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-2 shadow-[var(--shadow-hud)] backdrop-blur-xl",
+        compact
+          ? "flex min-w-0 shrink-0 items-center gap-1.5"
+          : "flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] px-3 py-2 shadow-[var(--shadow-hud)] backdrop-blur-xl",
         className,
       )}
     >
       {/* Left: Auto-detected Season + 15-Zone Agro-Climatic Badge + GPS Sync */}
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-1.5",
+          compact ? "flex-nowrap" : "flex-wrap sm:gap-2",
+        )}
+      >
         <span
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-mono text-xs font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-sans text-xs font-medium"
           style={{
-            borderColor: "color-mix(in srgb, var(--accent) 42%, transparent)",
-            backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-surface))",
+            borderColor: "color-mix(in oklab, var(--accent) 32%, transparent)",
+            backgroundColor: "color-mix(in oklab, var(--accent) 10%, var(--bg-surface))",
             color: "var(--accent)",
           }}
         >
           <Clock className="size-3.5 shrink-0" />
-          <span>{isTimeScrubbed ? "Scrubbed Clock" : "Auto Season"}</span>
+          <span>{isTimeScrubbed ? "Scrubbed" : "Auto Season"}</span>
         </span>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-sans text-xs sm:text-sm">
-          <span className="font-semibold tracking-tight text-[var(--text-primary)]">
+        <div className="flex shrink-0 items-center gap-1.5 font-sans text-xs sm:text-sm">
+          <span className="font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap">
             {season.name}
           </span>
-          <span className="font-mono text-xs text-[var(--text-muted)]">({season.monthRange})</span>
+          {!compact && (
+            <span className="font-sans text-xs text-[var(--text-muted)]">({season.monthRange})</span>
+          )}
         </div>
 
         <span
-          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--text-primary)]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--text-secondary)]"
           title={season.systemLabel}
         >
           <Calendar className="size-3 text-[var(--text-muted)]" />
-          <span>{season.daysRemaining}d remaining</span>
+          <span>{season.daysRemaining}d left</span>
         </span>
 
         {zone ? (
           <span
             data-testid="agro-zone-badge"
-            className="inline-flex max-w-full items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-primary)]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] px-2.5 py-0.5 font-sans text-xs font-medium text-[var(--text-primary)]"
             title={`${zone.description} · States: ${zone.statesCovered.join(", ")} · Soil: ${zone.dominantSoil}`}
           >
             <MapPin className="size-3 shrink-0 text-[var(--accent)]" />
-            <span className="truncate font-semibold">
-              Zone {zone.zoneNumber} ({zone.code}) · {zone.name}
+            <span className={cn("whitespace-nowrap", !compact && "truncate font-semibold")}>
+              Zone {zone.zoneNumber} ({zone.code}){compact ? "" : ` · ${zone.name}`}
             </span>
           </span>
         ) : (
           <span
             data-testid="agro-zone-badge"
-            className="inline-flex items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] px-2.5 py-0.5 font-sans text-xs text-[var(--text-muted)]"
           >
             <Compass className="size-3 shrink-0 text-[var(--accent)]" />
-            <span>{season.hemisphere} Hemisphere</span>
+            <span className="whitespace-nowrap">{season.hemisphere}</span>
           </span>
         )}
 
@@ -113,7 +124,7 @@ export function SeasonIndicatorWidget({
                 ? "LAN HTTP fallback active (using map coordinates). Click to retry geolocation."
                 : "Detect browser GPS coordinates and update Agro-Climatic Zone"
             }
-            className="btn-secondary shrink-0"
+            className="btn-secondary shrink-0 whitespace-nowrap"
           >
             {gpsMode === "locating" ? (
               <Loader2 className="size-3 animate-spin text-[var(--accent)]" />
@@ -127,11 +138,11 @@ export function SeasonIndicatorWidget({
             )}
             <span>
               {gpsMode === "locating"
-                ? "Detecting GPS…"
+                ? "GPS…"
                 : gpsMode === "gps-locked"
                   ? "GPS Live"
                   : gpsMode === "lan-fallback"
-                    ? "Map Coords (LAN)"
+                    ? "Map Coords"
                     : "Sync GPS"}
             </span>
           </button>
@@ -139,17 +150,17 @@ export function SeasonIndicatorWidget({
       </div>
 
       {/* Right: Synced Crop + In-Season / Off-Season Badge */}
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className={cn("flex min-w-0 items-center gap-1.5", compact ? "flex-nowrap" : "flex-wrap gap-2")}>
         <button
           type="button"
           onClick={onJumpToMyCrop}
-          className="btn-secondary max-w-full"
+          className="btn-secondary shrink-0 whitespace-nowrap"
           title="Jump to My Crop & Daily Care module"
         >
           <Sprout className="size-3.5 shrink-0 text-[var(--status-ok)]" />
-          <span className="truncate font-semibold">{crop.name}</span>
+          <span className="font-semibold">{crop.name}</span>
           <span className="text-[var(--text-muted)]">·</span>
-          <span className="shrink-0 tabular-nums text-[var(--accent)]">
+          <span className="shrink-0 font-mono tabular-nums text-[var(--accent)]">
             {cycle.isEstimatedDay
               ? `~Day ${cycle.dayNumber}`
               : cycle.dayNumber === 0
@@ -160,14 +171,14 @@ export function SeasonIndicatorWidget({
 
         <span
           data-testid="season-alignment-badge"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-mono text-xs font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-1 font-sans text-xs font-medium"
           style={{
             borderColor: alignment.isInSeason
-              ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
-              : "color-mix(in srgb, var(--status-warn) 50%, transparent)",
+              ? "color-mix(in oklab, var(--status-ok) 35%, transparent)"
+              : "color-mix(in oklab, var(--status-warn) 38%, transparent)",
             backgroundColor: alignment.isInSeason
-              ? "color-mix(in srgb, var(--status-ok) 14%, var(--bg-surface))"
-              : "color-mix(in srgb, var(--status-warn) 16%, var(--bg-surface))",
+              ? "color-mix(in oklab, var(--status-ok) 12%, var(--bg-surface))"
+              : "color-mix(in oklab, var(--status-warn) 14%, var(--bg-surface))",
             color: alignment.isInSeason ? "var(--status-ok)" : "var(--status-warn)",
           }}
           title={alignment.summary}
@@ -177,7 +188,9 @@ export function SeasonIndicatorWidget({
           ) : (
             <AlertTriangle className="size-3.5 shrink-0" />
           )}
-          <span className="whitespace-nowrap">{alignment.badgeText}</span>
+          <span className="whitespace-nowrap">
+            {compact ? alignment.shortBadge : alignment.badgeText}
+          </span>
         </span>
       </div>
     </div>

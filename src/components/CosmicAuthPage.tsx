@@ -1118,8 +1118,8 @@ export const UserProfileNavbarWidget: React.FC<UserProfileNavbarWidgetProps> = (
 
       {/* Full Account & Profile Settings Modal */}
       {settingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-[var(--radius-lg)] border border-cyan-500/30 bg-[#0B111E] p-6 sm:p-8 text-[var(--text-primary)] shadow-[0_0_60px_rgba(6,182,212,0.2)]">
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-md">
+          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 text-[var(--text-primary)] shadow-[var(--shadow-hud)]">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <h3 className="text-lg font-semibold text-[var(--text-primary)]">

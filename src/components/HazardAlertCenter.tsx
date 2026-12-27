@@ -440,11 +440,11 @@ export function HazardAlertCenter({
             ))}
           </div>
 
-          <div className="font-mono text-xs text-[var(--text-muted)]">
+          <div className="font-sans text-xs text-[var(--text-muted)]">
             {variant === "summary" ? (
-              <LocalizedText text="Top 4 Priority Alerts" />
+              <LocalizedText text="Top 4 priority alerts" />
             ) : (
-              <LocalizedText text="8 Tactical Systems Monitored" />
+              <LocalizedText text="8 tactical systems monitored" />
             )}
           </div>
         </div>
@@ -469,15 +469,15 @@ export function HazardAlertCenter({
                 key={item.key}
                 data-severity={item.severity}
                 className={cn(
-                  "relative flex flex-col gap-3 rounded-[var(--radius-md)] border bg-background/60 p-4 transition-all duration-200 backdrop-blur-md overflow-hidden",
-                  style.ring,
+                  "relative flex flex-col gap-3 overflow-hidden rounded-[var(--radius-md)] border bg-[var(--surface-tile)] p-4 transition-all duration-200 backdrop-blur-md",
                   item.severity === "critical" &&
-                  "border-crimson/70 bg-crimson/10 shadow-[0_0_20px_rgba(255,46,86,0.22)]",
+                    "border-crimson/45 bg-crimson/10",
                   item.severity === "warning" &&
-                  "border-amber/70 bg-amber/10 shadow-[0_0_18px_rgba(255,183,0,0.18)]",
+                    "border-amber/40 bg-amber/10",
                   item.severity === "watch" &&
-                  "border-cyan/40 bg-cyan/5 shadow-[0_0_14px_rgba(0,240,255,0.12)]",
-                  item.severity === "nominal" && "border-border/40 hover:border-border/70",
+                    "border-[var(--border-hairline)] hover:border-[var(--accent)]/40",
+                  item.severity === "nominal" &&
+                    "border-[var(--border-hairline)] hover:border-[var(--border-subtle)]",
                 )}
               >
                 {/* Tactical Corner Hazard Accent Bar */}
@@ -485,12 +485,12 @@ export function HazardAlertCenter({
                   className={cn(
                     "absolute top-0 left-0 right-0 h-0.5",
                     item.severity === "critical"
-                      ? "bg-crimson shadow-[0_0_8px_#ff2e56]"
+                      ? "bg-[var(--status-danger)]"
                       : item.severity === "warning"
-                        ? "bg-amber shadow-[0_0_8px_#ffb700]"
+                        ? "bg-[var(--status-warn)]"
                         : item.severity === "watch"
-                          ? "bg-cyan shadow-[0_0_8px_#00f0ff]"
-                          : "bg-emerald/40",
+                          ? "bg-[var(--accent)]/60"
+                          : "bg-transparent",
                   )}
                 />
                 {/* Card Header: Icon, Titles & Severity Badge */}
@@ -506,10 +506,10 @@ export function HazardAlertCenter({
                         <Icon className="size-4" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-[var(--text-primary)] text-sm tracking-tight">
+                        <h3 className="font-sans text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                           {localize(item.translation.title)}
                         </h3>
-                        <div className="mt-0.5 font-mono text-xs normal-case tracking-normal text-[var(--text-muted)]">
+                        <div className="mt-0.5 font-sans text-xs text-[var(--text-muted)]">
                           {localize(item.source)}
                         </div>
                       </div>
@@ -686,19 +686,19 @@ export function FarmerAdvisoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       {/* Modal Card */}
       <div
-        className="relative my-auto w-full max-w-4xl rounded-[var(--radius-lg)] border border-[var(--accent)]/40 bg-card p-6 shadow-2xl printable-bulletin"
+        className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-hud)] printable-bulletin"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Floating Close & Print Actions (Hidden in Print View) */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3 no-print">
-          <span className="font-mono text-xs normal-case tracking-normal text-[var(--accent)]">
+        {/* Pinned Header Actions (Hidden in Print View) */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5 no-print">
+          <span className="font-sans text-xs font-medium text-[var(--accent)]">
             {localize(b.officialSubtitle)}
           </span>
 
@@ -725,7 +725,7 @@ export function FarmerAdvisoryModal({
         </div>
 
         {/* ---------------- OFFICIAL BULLETIN PRINTABLE CONTENT ---------------- */}
-        <div className="space-y-6 printable-paper text-[var(--text-primary)]">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6 printable-paper text-[var(--text-primary)]">
           {/* Official Emblem & Header */}
           <div className="border-b-2 border-[var(--accent)]/40 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-4">

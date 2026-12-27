@@ -87,10 +87,10 @@ export interface OrbitalStage {
 
 /** z<4 orbital, 4–<7 continental, 7–10 state/regional, >10 district/field. */
 export function orbitalStageForZoom(zoom: number): OrbitalStage {
-  if (zoom < 4) return { id: "orbital", stage: "STAGE 1", label: "ORBITAL VIEW" };
-  if (zoom < 7) return { id: "continental", stage: "STAGE 2", label: "CONTINENTAL" };
-  if (zoom <= 10) return { id: "regional", stage: "STAGE 3", label: "STATE / REGIONAL" };
-  return { id: "field", stage: "STAGE 4", label: "DISTRICT / FIELD" };
+  if (zoom < 4) return { id: "orbital", stage: "Stage 1", label: "Orbital View" };
+  if (zoom < 7) return { id: "continental", stage: "Stage 2", label: "Continental" };
+  if (zoom <= 10) return { id: "regional", stage: "Stage 3", label: "State / Regional" };
+  return { id: "field", stage: "Stage 4", label: "District / Field" };
 }
 
 /** Zoom to fly to when the user picks a place: never zoom back out. */

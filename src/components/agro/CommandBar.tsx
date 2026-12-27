@@ -485,7 +485,7 @@ export function CommandBar({
   };
 
   return (
-    <div className="sticky top-0 z-[100] overflow-visible border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-2xl shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+    <div className="sticky top-0 z-[100] overflow-visible border-b border-[var(--border-hairline)] bg-[var(--surface-glass)] backdrop-blur-2xl shadow-[var(--specular-highlight)]">
       {/* ---------------- INSECURE LAN HOST BANNER ---------------- */}
       {showInsecureBanner && !bannerDismissed && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/40 bg-amber-500/15 px-3 py-2 font-mono text-xs text-[var(--status-warn)] sm:px-4">

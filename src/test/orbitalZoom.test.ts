@@ -25,12 +25,12 @@ describe("orbital globe zoom rules", () => {
   });
 
   it("stage pill follows the zoom bands", () => {
-    expect(orbitalStageForZoom(3.9).label).toBe("ORBITAL VIEW");
-    expect(orbitalStageForZoom(4).label).toBe("CONTINENTAL");
-    expect(orbitalStageForZoom(6.9).label).toBe("CONTINENTAL");
-    expect(orbitalStageForZoom(7).label).toBe("STATE / REGIONAL");
-    expect(orbitalStageForZoom(10).label).toBe("STATE / REGIONAL");
-    expect(orbitalStageForZoom(10.1).label).toBe("DISTRICT / FIELD");
+    expect(orbitalStageForZoom(3.9).label).toBe("Orbital View");
+    expect(orbitalStageForZoom(4).label).toBe("Continental");
+    expect(orbitalStageForZoom(6.9).label).toBe("Continental");
+    expect(orbitalStageForZoom(7).label).toBe("State / Regional");
+    expect(orbitalStageForZoom(10).label).toBe("State / Regional");
+    expect(orbitalStageForZoom(10.1).label).toBe("District / Field");
   });
 
   it("picking a place flies to at least zoom 11 and never zooms out", () => {

@@ -1017,10 +1017,10 @@ export function GlobeViewport({
   const globeFlatness = flatnessForZoom(globeZoom);
   const projectionTag =
     projectionMode === "flat"
-      ? "2D FLAT MAP"
+      ? "2D Flat Map"
       : projectionMode === "morph"
-        ? "MORPHING"
-        : "3D GLOBE";
+        ? "Morphing"
+        : "3D Globe";
 
   // 4-Stage Zoom HUD Status Information
   const zoomStageInfo = useMemo(() => {
@@ -1029,52 +1029,52 @@ export function GlobeViewport({
       const mode = projectionModeForZoom(globeZoom);
       const label =
         mode === "flat"
-          ? "FIELD LEVEL • 2D FLAT MAP"
+          ? "Field Level · 2D Flat Map"
           : mode === "morph"
-            ? "DISTRICT / FIELD • FLATTENING TO 2D"
+            ? "District / Field · Flattening to 2D"
             : s.label;
       const tone =
         s.id === "orbital"
-          ? { color: "#38BDF8", badgeColor: "bg-sky-500/20 text-[var(--accent)] border-sky-400/40" }
+          ? { color: "#38BDF8", badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]" }
           : s.id === "continental"
-            ? { color: "#06B6D4", badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-400/40" }
+            ? { color: "#06B6D4", badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]" }
             : s.id === "regional"
-              ? { color: "#22D3EE", badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-300/40" }
+              ? { color: "#22D3EE", badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]" }
               : {
                   color: "#10B981",
-                  badgeColor: "bg-emerald-500/20 text-[var(--status-ok)] border-emerald-400/40",
+                  badgeColor: "bg-[var(--surface-glass)] text-[var(--status-ok)] border-[var(--border-hairline)]",
                 };
       return {
         stage: s.stage,
         label,
-        detail: `ALT: ${formatAltitude(globeZoom)}`,
+        detail: `Alt ${formatAltitude(globeZoom)}`,
         ...tone,
       };
     }
     if (gisZoom >= 13) {
       return {
-        stage: "STAGE 4",
-        label: "2D TACTICAL MAP • FIELD PARCEL GIS",
-        detail: `Zoom ${gisZoom.toFixed(1)} • High-Res`,
+        stage: "Stage 4",
+        label: "2D Tactical Map · Field Parcel GIS",
+        detail: `Zoom ${gisZoom.toFixed(1)} · High-Res`,
         color: "#10B981",
-        badgeColor: "bg-emerald-500/20 text-[var(--status-ok)] border-emerald-400/40",
+        badgeColor: "bg-[var(--surface-glass)] text-[var(--status-ok)] border-[var(--border-hairline)]",
       };
     }
     if (gisZoom > 2) {
       return {
-        stage: "STAGE 4",
-        label: "2D TACTICAL MAP • REGIONAL OVERVIEW",
+        stage: "Stage 4",
+        label: "2D Tactical Map · Regional Overview",
         detail: `Zoom ${gisZoom.toFixed(1)}`,
         color: "#06B6D4",
-        badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-400/40",
+        badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]",
       };
     }
     return {
-      stage: "STAGE 1",
-      label: "AUTO-HAND-OFF • 3D ORBITAL GLOBE",
-      detail: `Zoom ${gisZoom.toFixed(1)} <= 2`,
+      stage: "Stage 1",
+      label: "Auto-Hand-Off · 3D Orbital Globe",
+      detail: `Zoom ${gisZoom.toFixed(1)} ≤ 2`,
       color: "#38BDF8",
-      badgeColor: "bg-sky-500/20 text-[var(--accent)] border-sky-400/40",
+      badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]",
     };
   }, [viewMode, globeZoom, gisZoom]);
 
@@ -1627,19 +1627,25 @@ export function GlobeViewport({
                 </span>
               )}
             </div>
-            {tilesLoading && (
-              <div
-                className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[var(--accent)]"
-                role="status"
-                aria-live="polite"
-              >
-                <span
-                  className="inline-block size-1.5 shrink-0 animate-pulse rounded-[var(--radius-full)]"
-                  style={{ backgroundColor: "var(--accent)" }}
-                />
-                <LocalizedText text={"Loading map tiles…"} />
-              </div>
-            )}
+            <div
+              data-testid="tile-loading-pill"
+              role="status"
+              aria-live="polite"
+              aria-hidden={!tilesLoading}
+              className={cn(
+                "pointer-events-none mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--text-secondary)] shadow-[var(--shadow-hud)] backdrop-blur-md transition-all duration-300 ease-out",
+                tilesLoading ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block size-1.5 shrink-0 rounded-[var(--radius-full)]",
+                  tilesLoading && "animate-pulse",
+                )}
+                style={{ backgroundColor: "var(--accent)" }}
+              />
+              <LocalizedText text={"Syncing tiles…"} />
+            </div>
           </div>
 
           {(basemapStyle === "wind" ||

@@ -282,7 +282,7 @@ export function CropHealthInspection({
               >
                 {health.overallScore}
               </span>
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+              <span className="font-mono text-xs text-[var(--text-muted)]">
                 / 100
               </span>
             </div>
@@ -554,8 +554,8 @@ export function CropHealthInspection({
           className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2.5"
         >
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Timestamped Inspection Gallery
+            <span className="font-sans text-xs font-semibold text-[var(--text-secondary)]">
+              Timestamped inspection gallery
             </span>
             <span className="font-mono text-xs text-[var(--status-ok)] inline-flex items-center gap-1">
               <CheckCircle2 className="size-3.5" />

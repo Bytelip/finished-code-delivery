@@ -672,68 +672,105 @@ export function MyCropAndCarePanel({
           {safeguardReport.days.map((day, idx) => {
             const selected = idx === selectedDayIndex;
             const st = levelStyles(day.status);
+            const emphasizeBadge = day.isToday || selected;
             return (
-              <button
+              <div
                 key={day.date}
-                type="button"
-                aria-pressed={selected}
-                data-testid={`daily-care-card-${idx}`}
-                onClick={() => setSelectedDayIndex(idx)}
-                className="btn-card justify-between gap-1"
+                className={cn(
+                  "relative overflow-hidden rounded-[var(--radius-md)]",
+                  day.isToday
+                    ? "bg-[var(--surface-glass)] shadow-[var(--shadow-hud)]"
+                    : "opacity-90 hover:opacity-100",
+                )}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">
-                    {day.isToday ? "Today" : day.dayLabel}
-                  </span>
+                {day.isToday && (
                   <span
-                    className="size-2 shrink-0 rounded-[var(--radius-full)]"
-                    style={{ backgroundColor: st.color }}
-                    title={day.status}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-[var(--accent)]"
                   />
-                </div>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  data-testid={`daily-care-card-${idx}`}
+                  onClick={() => setSelectedDayIndex(idx)}
+                  className="btn-card w-full"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={cn(
+                        "truncate font-sans text-xs font-semibold",
+                        day.isToday ? "text-[var(--accent)]" : "text-[var(--text-primary)]",
+                      )}
+                    >
+                      {day.isToday ? "Today" : day.dayLabel}
+                    </span>
+                    <span
+                      className="size-2 shrink-0 rounded-[var(--radius-full)]"
+                      style={{ backgroundColor: st.color }}
+                      title={day.status}
+                    />
+                  </div>
 
-                <div className="mt-1.5">
-                  <span
-                    className="inline-block rounded-[var(--radius-full)] border px-1.5 py-0.5 font-mono text-xs font-semibold"
-                    style={{ borderColor: st.border, backgroundColor: st.bg, color: st.color }}
+                  <div className="mt-0.5">
+                    {emphasizeBadge ? (
+                      <span
+                        className="inline-block rounded-[var(--radius-full)] border px-2 py-0.5 font-sans text-xs font-medium"
+                        style={{ borderColor: st.border, backgroundColor: st.bg, color: st.color }}
+                      >
+                        {day.status}
+                      </span>
+                    ) : (
+                      <span
+                        className="font-sans text-xs font-medium"
+                        style={{ color: st.color }}
+                      >
+                        {day.status}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-1 space-y-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-sans">Temp</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {Math.round(day.tempMinC)}–{Math.round(day.tempMaxC)}°
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-sans">RH</span>
+                      <span className="text-[var(--text-secondary)]">{day.humidityMeanPct}%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-0.5">
+                        <CloudRain className="size-2.5" />
+                        {day.rainMm}
+                      </span>
+                      <span style={{ color: "var(--accent)" }}>+{day.netIrrigationMm}mm</span>
+                    </div>
+                  </div>
+
+                  <div
+                    className={cn(
+                      "mt-auto truncate border-t border-[var(--border-hairline)] pt-1.5 font-sans text-xs",
+                      emphasizeBadge
+                        ? "font-semibold text-[var(--text-primary)]"
+                        : "font-normal text-[var(--text-muted)]",
+                    )}
                   >
-                    {day.status}
-                  </span>
-                </div>
-
-                <div className="mt-2 space-y-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                  <div className="flex items-center justify-between">
-                    <span>Temp</span>
-                    <span className="text-[var(--text-primary)] font-semibold">
-                      {Math.round(day.tempMinC)}–{Math.round(day.tempMaxC)}°
-                    </span>
+                    {day.water.badge}
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>RH</span>
-                    <span className="text-[var(--text-primary)]">{day.humidityMeanPct}%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-0.5">
-                      <CloudRain className="size-2.5" />
-                      {day.rainMm}
-                    </span>
-                    <span style={{ color: "var(--accent)" }}>+{day.netIrrigationMm}mm</span>
-                  </div>
-                </div>
-
-                <div className="mt-1.5 truncate border-t border-[var(--border-subtle)] pt-1 font-mono text-xs font-semibold text-[var(--text-primary)]">
-                  {day.water.badge}
-                </div>
-              </button>
+                </button>
+              </div>
             );
           })}
         </div>
       </div>
 
       {/* Recharts 7-Day Trend Mini-Chart */}
-      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-3.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+          <span className="font-sans text-xs font-semibold text-[var(--text-primary)]">
             7-Day Temperature, Humidity & Water Need Trend
           </span>
           <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -743,11 +780,11 @@ export function MyCropAndCarePanel({
         <div className="h-52 w-full min-w-[240px]">
           <ResponsiveContainer width="100%" height={208} minWidth={240}>
             <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-              <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 4" vertical={false} />
+              <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
               <XAxis
                 dataKey="day"
                 tick={{ fill: "var(--text-muted)", fontSize: 12, fontFamily: "var(--font-mono)" }}
-                axisLine={{ stroke: "var(--border-subtle)" }}
+                axisLine={{ stroke: "var(--chart-grid)" }}
                 tickLine={false}
               />
               <YAxis
@@ -766,20 +803,23 @@ export function MyCropAndCarePanel({
               />
               <Tooltip
                 contentStyle={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border-subtle)",
-                  borderRadius: 10,
+                  background: "var(--surface-glass)",
+                  border: "1px solid var(--border-hairline)",
+                  borderRadius: "var(--radius-md)",
                   boxShadow: "var(--shadow-hud)",
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
                   fontFamily: "var(--font-mono)",
                   fontSize: 12,
                   color: "var(--text-primary)",
                 }}
+                labelStyle={{ fontFamily: "var(--font-sans)", color: "var(--accent)", fontWeight: 600 }}
               />
               <Legend
                 wrapperStyle={{
                   fontSize: "12px",
-                  fontFamily: "var(--font-mono)",
-                  color: "var(--text-muted)",
+                  fontFamily: "var(--font-sans)",
+                  color: "var(--text-secondary)",
                 }}
               />
               <Area

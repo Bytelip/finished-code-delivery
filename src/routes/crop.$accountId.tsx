@@ -668,7 +668,7 @@ export function CropAccountWorkspace({
                         {cycle.targetHarvestLabel}
                       </strong>
                     </span>
-                    <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text-secondary)]">
                       {cycle.progressPct}% ({cycle.daysToHarvest}d remaining)
                     </span>
                   </div>
@@ -733,26 +733,26 @@ export function CropAccountWorkspace({
                   </div>
 
                   {/* Acreage Volume Readouts */}
-                  <div className="grid grid-cols-3 gap-2 font-mono">
-                    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-xs uppercase text-[var(--text-muted)]">Depth</div>
-                      <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">Depth</div>
+                      <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">
                         {waterGuide.mmPerDay} mm
                       </div>
                     </div>
-                    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-xs uppercase text-[var(--text-muted)]">Per Acre</div>
-                      <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">Per acre</div>
+                      <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--text-primary)]">
                         {waterGuide.litersPerAcre.toLocaleString("en-US")} L
                       </div>
                     </div>
-                    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-center">
-                      <div className="text-xs uppercase text-[var(--text-muted)]">
-                        Field Total
+                    <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5 text-center">
+                      <div className="font-sans text-xs text-[var(--text-muted)]">
+                        Field total
                       </div>
                       <div
                         data-testid="water-total-liters"
-                        className="mt-0.5 text-sm font-bold tabular-nums text-[var(--accent)]"
+                        className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--accent)]"
                       >
                         {waterGuide.totalLitersForField.toLocaleString("en-US")} L
                       </div>

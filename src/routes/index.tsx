@@ -728,7 +728,11 @@ function AgroSpaceDashboard({
           className="min-w-0 space-y-2.5 p-2 sm:p-3 lg:p-4"
           style={{ paddingLeft: isMobile ? 8 : collapsed ? 80 : 256 }}
         >
-          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+          {/* Single Compact VisionOS Field Context Bar */}
+          <div
+            data-testid="field-context-bar"
+            className="flex w-full min-w-0 items-center justify-between gap-2 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] px-2.5 py-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl no-scrollbar"
+          >
             <SeasonIndicatorWidget
               season={detectedSeason}
               crop={selectedMyCrop}
@@ -737,6 +741,7 @@ function AgroSpaceDashboard({
               isTimeScrubbed={isTimeScrubbed}
               gpsMode={gpsMode}
               onSyncGps={handleSyncGps}
+              compact
               onJumpToMyCrop={() => {
                 if (tab !== "overview" && tab !== "crop-atlas") {
                   setTab("overview");
@@ -748,8 +753,29 @@ function AgroSpaceDashboard({
                   });
                 }, 60);
               }}
-              className="flex-1"
             />
+
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-hairline)]" />
+
+            <CropAccountsStrip
+              accounts={cropAccounts}
+              detectedSeason={detectedSeason}
+              referenceDate={referenceDate}
+              compact
+              onOpenPicker={() => setShowCropPickerModal(true)}
+              onOpenAccount={(accountId) =>
+                void navigate({ to: "/crop/$accountId", params: { accountId } })
+              }
+              onDeleteAccount={(accountId) => {
+                deleteCropAccount(accountId, user?.id);
+                void deleteAllPhotosForAccount(accountId, user?.id);
+                setCropAccounts(loadCropAccounts(user?.id));
+                toast.info("Crop account removed.", { id: "crop-deleted" });
+              }}
+            />
+
+            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-hairline)]" />
+
             <TimePlayerPill
               currentStepIndex={timeStepIndex}
               onStepChange={(idx) => {
@@ -760,29 +786,13 @@ function AgroSpaceDashboard({
               onTogglePlay={() => setIsTimePlaying((p) => !p)}
               referenceDate={referenceDate}
               customDate={customClockDate}
+              compact
               onCustomDateChange={(iso) => {
                 setIsTimePlaying(false);
                 setCustomClockDate(iso);
               }}
-              className="shrink-0 justify-end"
             />
           </div>
-
-          <CropAccountsStrip
-            accounts={cropAccounts}
-            detectedSeason={detectedSeason}
-            referenceDate={referenceDate}
-            onOpenPicker={() => setShowCropPickerModal(true)}
-            onOpenAccount={(accountId) =>
-              void navigate({ to: "/crop/$accountId", params: { accountId } })
-            }
-            onDeleteAccount={(accountId) => {
-              deleteCropAccount(accountId, user?.id);
-              void deleteAllPhotosForAccount(accountId, user?.id);
-              setCropAccounts(loadCropAccounts(user?.id));
-              toast.info("Crop account removed.", { id: "crop-deleted" });
-            }}
-          />
 
           <CropPickerModal
             open={showCropPickerModal}
@@ -857,7 +867,7 @@ function AgroSpaceDashboard({
                 <PlantHealthRadar health={telemetry.plantHealth} />
                 <WaterBudgetChart data={telemetry.waterBudget} crop={telemetry.crop.crop} />
               </div>
-              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-start">
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 items-stretch">
                 <HazardMatrixSlot
                   hazards={telemetry.hazards}
                   telemetry={telemetry}
@@ -867,54 +877,105 @@ function AgroSpaceDashboard({
                   <CropEngineSlot crop={telemetry.crop} />
                   <section
                     aria-label="Soil and water telemetry breakdown"
-                    className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
+                    className="hud-card rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
                       <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">
                         Agronomic Soil &amp; Water Summary
                       </h3>
-                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                      <span className="font-sans text-xs text-[var(--text-muted)]">
                         {telemetry.meta.climateZone}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 font-mono text-xs">
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Surface SM</div>
-                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 text-xs">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Surface SM</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                           {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm0_5 ?? 0)}%
                         </div>
                       </div>
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Root-zone SM</div>
-                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Root-zone SM</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                           {Math.round(telemetry.soil[telemetry.soil.length - 1]?.sm28_100 ?? 0)}%
                         </div>
                       </div>
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Elevation</div>
-                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Elevation</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                           {Math.round(telemetry.meta.elevationM)} m
                         </div>
                       </div>
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Irrigation</div>
-                        <div className="mt-0.5 text-sm font-bold text-[var(--accent)]">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Irrigation</div>
+                        <div className="mt-0.5 font-sans text-sm font-semibold text-[var(--accent)]">
                           {telemetry.input.irrigation}
                         </div>
                       </div>
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Borewell Depth</div>
-                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Borewell depth</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                           {telemetry.input.borewellDepth} m
                         </div>
                       </div>
-                      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
-                        <div className="text-[var(--text-muted)]">Seasonal ETc</div>
-                        <div className="mt-0.5 text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                      <div className="rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-2.5">
+                        <div className="font-sans text-[var(--text-muted)]">Seasonal ETc</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                           {Math.round(telemetry.crop.seasonalETc)} mm
                         </div>
                       </div>
                     </div>
+                  </section>
+
+                  <section
+                    aria-label="Field action summary"
+                    className="hud-card flex-1 rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--surface-glass)] p-4 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                      <h3 className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                        Field Action Summary
+                      </h3>
+                      <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                        {activeHazards} active {activeHazards === 1 ? "alert" : "alerts"}
+                      </span>
+                    </div>
+                    <ul className="space-y-2">
+                      {telemetry.hazards.slice(0, 4).map((h) => (
+                        <li
+                          key={h.id}
+                          className="flex items-start justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-hairline)] bg-[var(--surface-tile)] p-3"
+                        >
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-sans text-xs font-semibold text-[var(--text-primary)]">
+                                {h.title}
+                              </span>
+                              <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                                {h.metric}
+                              </span>
+                            </div>
+                            <p className="font-sans text-xs leading-relaxed text-[var(--text-secondary)]">
+                              {h.detail}
+                            </p>
+                          </div>
+                          <span
+                            className="shrink-0 rounded-[var(--radius-full)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-sans text-xs font-medium capitalize"
+                            style={{
+                              color:
+                                h.severity === "critical"
+                                  ? "var(--status-danger)"
+                                  : h.severity === "warning"
+                                    ? "var(--status-warn)"
+                                    : h.severity === "watch"
+                                      ? "var(--accent)"
+                                      : "var(--status-ok)",
+                            }}
+                          >
+                            {h.severity}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </section>
                 </div>
               </div>

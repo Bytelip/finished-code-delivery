@@ -66,15 +66,15 @@ export function CropPickerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-testid="crop-picker-modal"
-        className="max-w-3xl border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] backdrop-blur-2xl"
+        className="flex max-h-[85vh] w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-6 text-[var(--text-primary)] backdrop-blur-2xl"
       >
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            <Sprout className="size-5 text-[var(--status-ok)]" />
+        <DialogHeader className="shrink-0 pr-10 text-left">
+          <DialogTitle className="flex items-center gap-2 font-sans text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+            <Sprout className="size-5 shrink-0 text-[var(--status-ok)]" />
             <span>Choose / Add Crop Account</span>
           </DialogTitle>
-          <DialogDescription className="font-mono text-xs text-[var(--text-muted)]">
-            Target: {telemetry.meta.regionLabel} · Active Season: {detectedSeason.name} (
+          <DialogDescription className="font-sans text-xs text-[var(--text-muted)]">
+            Target: {telemetry.meta.regionLabel} · Active season: {detectedSeason.name} (
             {detectedSeason.monthRange})
             {detectedSeason.agroClimaticZone
               ? ` · Zone ${detectedSeason.agroClimaticZone.zoneNumber} (${detectedSeason.agroClimaticZone.name})`
@@ -83,7 +83,7 @@ export function CropPickerModal({
         </DialogHeader>
 
         {/* Search + Scope Row */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 min-w-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -93,7 +93,7 @@ export function CropPickerModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search crop by name, local name, botanical name, or season…"
-              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-9 pr-10 font-sans text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-9 pr-10 font-sans text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             />
             {query && (
               <button
@@ -107,7 +107,7 @@ export function CropPickerModal({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs">
+          <div className="flex items-center gap-1.5 shrink-0 font-sans text-xs">
             <button
               type="button"
               aria-pressed={scope === "india"}
@@ -134,7 +134,7 @@ export function CropPickerModal({
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex shrink-0 flex-wrap gap-1.5">
           {["ALL", ...categories].map((cat) => (
             <button
               key={cat}
@@ -149,7 +149,7 @@ export function CropPickerModal({
         </div>
 
         {/* Scrollable Crop Grid */}
-        <div className="grid max-h-[min(56dvh,420px)] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
           {rankedCrops.map(({ crop, alignment, suitability, matchBadge }) => (
             <button
               key={crop.id}
@@ -159,50 +159,49 @@ export function CropPickerModal({
                 onSelectCrop(crop);
                 onOpenChange(false);
               }}
-              className="btn-card group justify-between gap-2"
+              className="btn-card group w-full"
             >
               <div className="flex w-full items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate font-sans text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
-                    {crop.name}
-                  </div>
-                  <div className="truncate font-mono text-xs text-[var(--text-muted)]">
-                    {crop.localName ? `${crop.localName} · ` : ""}
-                    {crop.category}
-                  </div>
-                </div>
+                <span className="min-w-0 font-sans text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                  {crop.name}
+                </span>
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-sans text-xs font-medium"
                   style={{
                     borderColor: alignment.isInSeason
-                      ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
-                      : "color-mix(in srgb, var(--status-warn) 45%, transparent)",
+                      ? "color-mix(in oklab, var(--status-ok) 35%, transparent)"
+                      : "color-mix(in oklab, var(--status-warn) 35%, transparent)",
                     backgroundColor: alignment.isInSeason
-                      ? "color-mix(in srgb, var(--status-ok) 13%, var(--bg-surface))"
-                      : "color-mix(in srgb, var(--status-warn) 13%, var(--bg-surface))",
+                      ? "color-mix(in oklab, var(--status-ok) 12%, var(--bg-surface))"
+                      : "color-mix(in oklab, var(--status-warn) 12%, var(--bg-surface))",
                     color: alignment.isInSeason ? "var(--status-ok)" : "var(--status-warn)",
                   }}
                 >
-                  {alignment.isInSeason && <CheckCircle2 className="size-2.5" />}
+                  {alignment.isInSeason && <CheckCircle2 className="size-3 shrink-0" />}
                   {matchBadge}
                 </span>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+              <div className="w-full font-sans text-xs leading-normal text-[var(--text-muted)]">
+                {crop.localName ? `${crop.localName} · ` : ""}
+                {crop.category}
+              </div>
+
+              <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
                 <span className="inline-flex items-center gap-1">
-                  <Gauge className="size-3 text-[var(--accent)]" />
+                  <Gauge className="size-3 shrink-0 text-[var(--accent)]" />
                   Fit {suitability.score}/100
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Droplets className="size-3 text-[var(--accent)]" />
+                  <Droplets className="size-3 shrink-0 text-[var(--accent)]" />
                   {crop.waterRequirementMm} mm
                 </span>
-                <span>{crop.durationDays}d</span>
+                <span>{crop.durationDays} days</span>
               </div>
             </button>
           ))}
           {rankedCrops.length === 0 && (
-            <div className="col-span-full py-10 text-center font-mono text-xs text-[var(--text-muted)]">
+            <div className="col-span-full py-10 text-center font-sans text-xs text-[var(--text-muted)]">
               No matching crops found for &ldquo;{query}&rdquo;.
             </div>
           )}

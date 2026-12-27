@@ -179,7 +179,7 @@ describe("GlobeViewport", () => {
     const stagePill = container.querySelector('[data-hud-overlay="zoom-stage-pill"]');
     expect(stagePill).not.toBeNull();
     // Default mode in jsdom fallback is 2D Field GIS (Stage 4, Mercator)
-    expect(stagePill?.textContent).toContain("2D TACTICAL MAP");
+    expect(stagePill?.textContent).toContain("2D Tactical Map");
   });
 
   it("smoothly triggers projection transition when Target Farm and Full Orbit are clicked", () => {

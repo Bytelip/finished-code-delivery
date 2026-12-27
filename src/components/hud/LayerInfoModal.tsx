@@ -35,11 +35,11 @@ export function LayerInfoModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/60 p-4 sm:p-6 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-[var(--radius-lg)] bg-[var(--bg-surface)] backdrop-blur-2xl border border-[var(--border-subtle)] p-6 text-center text-[var(--text-primary)] shadow-2xl animate-in zoom-in-95 duration-200 select-none"
+        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-center text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-2xl animate-in zoom-in-95 duration-200 select-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Icon Button */}
