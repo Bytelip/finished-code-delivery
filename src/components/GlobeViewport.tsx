@@ -51,7 +51,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { MAP_LAYERS, type AgroTelemetry, type MapLayer } from "@/types/agroSpace";
+import {
+  MAP_LAYERS,
+  type AgroTelemetry,
+  type MapLayer,
+  type SpatialEvent,
+} from "@/types/agroSpace";
 import {
   GIBS_LAYER_CONFIG,
   SATELLITE_LAYERS_CONFIG,
@@ -90,6 +95,7 @@ import {
 } from "@/lib/orbitalZoom";
 import type { ZoomEarthLayerId } from "@/types/zoomEarthLayers";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import { sharedWebGLContextManager } from "@/lib/webglContextManager";
 
 export { GIBS_LAYER_CONFIG, SATELLITE_LAYERS_CONFIG };
 export const TELEMETRY_TABS = MAP_LAYERS;
@@ -210,20 +216,6 @@ interface LeafletBundle {
       iconAnchor?: [number, number];
     }) => unknown;
   };
-}
-
-/** Check if WebGL context can be created in current browser environment */
-function hasWebGLSupport(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
 }
 
 /** Safe Error Boundary for 3D WebGL Globe to catch GPU context creation errors */
@@ -397,6 +389,29 @@ function renderFarmReticle3DMarker(
   `;
 }
 
+function renderNasaEventPin(event: SpatialEvent): string {
+  const color =
+    event.kind === "storm"
+      ? "#f87171"
+      : event.kind === "flood"
+        ? "#38bdf8"
+        : "#fbbf24";
+  const source = `NASA ${event.source}${event.origin === "simulated" ? " · SIM" : ""}`;
+  const detail =
+    event.distanceKm == null ? event.title : `${event.title} · ${event.distanceKm} km`;
+
+  return `
+    <div class="orbital-event-pin-wrap">
+      <span class="orbital-event-pin" style="--event-pin-color:${color}">
+        <span class="orbital-event-pin-core"></span>
+      </span>
+      <span class="orbital-event-tooltip">
+        <strong>${escapeHtml(source)}</strong><br />${escapeHtml(detail)}
+      </span>
+    </div>
+  `;
+}
+
 export interface MyCropMapSummary {
   cropName: string;
   cycleLabel: string;
@@ -554,7 +569,7 @@ export function GlobeViewport({
   // Safe client-side dynamic loading of WebGL & Leaflet to keep SSR 100% deterministic
   useEffect(() => {
     setMounted(true);
-    const hasGL = hasWebGLSupport();
+    const hasGL = sharedWebGLContextManager.supportsWebGL();
     setWebGLSupported(hasGL);
     if (!hasGL) {
       setViewMode("2d");
@@ -723,9 +738,14 @@ export function GlobeViewport({
     ];
 
     if (hazardsVisible) {
+      const spatialEvents = telemetry.spatialEvents ?? [];
+      const hasStormPins = spatialEvents.some((event) => event.kind === "storm");
+      const hasFirePins = spatialEvents.some(
+        (event) => event.kind === "wildfire" || event.kind === "hotspot",
+      );
       for (const h of hazards) {
         if (hazardFilter !== "all" && h.type !== hazardFilter) continue;
-        if (h.type === "cyclone") {
+        if (h.type === "cyclone" && !hasStormPins) {
           list.push({
             id: `hazard-${h.id || "cyclone"}`,
             lat: lat + 3.2,
@@ -733,7 +753,7 @@ export function GlobeViewport({
             priority: 1,
             html: renderCyclone3DMarker(`CYCLONE TRACK • ${h.metric || "115 km/h"}`),
           });
-        } else if (h.type === "fire-smoke") {
+        } else if (h.type === "fire-smoke" && !hasFirePins) {
           list.push({
             id: `hazard-${h.id || "fire"}`,
             lat: lat + 0.08,
@@ -751,6 +771,23 @@ export function GlobeViewport({
           });
         }
       }
+
+      for (const event of spatialEvents) {
+        const filterType =
+          event.kind === "storm"
+            ? "cyclone"
+            : event.kind === "flood"
+              ? "flood"
+              : "fire";
+        if (hazardFilter !== "all" && hazardFilter !== filterType) continue;
+        list.push({
+          id: `nasa-event-${event.id}`,
+          lat: event.lat,
+          lng: event.lon,
+          priority: 0,
+          html: renderNasaEventPin(event),
+        });
+      }
     }
 
     return list;
@@ -764,6 +801,7 @@ export function GlobeViewport({
     hazardsVisible,
     hazardFilter,
     myCropSummary,
+    telemetry.spatialEvents,
   ]);
   // Target reticle + hazard markers drawn on the 3D satellite globe
   const globeMarkers = useMemo<OrbitalGlobeMarker[]>(
@@ -1183,36 +1221,11 @@ export function GlobeViewport({
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-32 -right-32 size-96 rounded-full bg-emerald-500/10 blur-[130px] z-10"
       />
-
-      {/* Aerospace Tactical Corner Frame Ticks & Animated Sci-Fi Reticle */}
-      <div className="pointer-events-none absolute inset-0 z-10 border border-cyan/25">
-        <span className="absolute top-2 left-2 size-3 border-t-2 border-l-2 border-cyan-400" />
-        <span className="absolute top-2 right-2 size-3 border-t-2 border-r-2 border-cyan-400" />
-        <span className="absolute bottom-2 left-2 size-3 border-b-2 border-l-2 border-cyan-400" />
-        <span className="absolute bottom-2 right-2 size-3 border-b-2 border-r-2 border-cyan-400" />
-
-        {/* Center Sci-Fi Orbital Targeting Reticle */}
-        <div
-          data-hud-overlay="reticle"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-24 pointer-events-none flex items-center justify-center select-none opacity-80"
-        >
-          {/* Rotating outer dashed ring */}
-          <div className="absolute inset-0 rounded-full border border-dashed border-cyan-400/50 animate-spin-slow" />
-          {/* Inner concentric ring */}
-          <div className="absolute inset-3 rounded-full border border-cyan-400/30" />
-          {/* 4 Precision Rangefinder Tick Marks */}
-          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-0.5 bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-0.5 bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
-          <span className="absolute -left-1 top-1/2 -translate-y-1/2 w-0.5 h-2 bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
-          <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-0.5 h-2 bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
-          {/* Crosshair lines */}
-          <div className="absolute top-0 bottom-0 left-1/2 w-px bg-cyan-400/40" />
-          <div className="absolute left-0 right-0 top-1/2 h-px bg-cyan-400/40" />
-          {/* Pulsing center target beacon */}
-          <span className="size-2 rounded-full bg-cyan-300 animate-ping opacity-75" />
-          <span className="size-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
-        </div>
-      </div>
+      <div
+        aria-hidden="true"
+        className="orbital-atmosphere-halo pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+        style={{ opacity: viewMode === "3d" ? 1 - globeFlatness : 0 }}
+      />
       {/* ---------------- 3D ORBITAL SATELLITE GLOBE (MAPLIBRE GLOBE + ESRI IMAGERY + NASA GIBS) ---------------- */}
       {viewMode === "3d" && GlobeComponent && mounted && webGLSupported ? (
         <SafeGlobeErrorBoundary
@@ -1682,7 +1695,7 @@ export function GlobeViewport({
       {/* Slim right-edge view, zoom, and location controls */}
       <div
         data-hud-overlay="zoom-controls"
-        className="pointer-events-auto absolute right-3 top-3 z-30 flex w-11 flex-col items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
+        className="pointer-events-auto absolute right-3 top-3 z-30 flex w-11 flex-col items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
       >
         <div
           data-tour="view-toggle-dock"
@@ -1715,7 +1728,7 @@ export function GlobeViewport({
             variant="toggle"
             aria-label="2D Field GIS View"
             aria-pressed={viewMode === "2d"}
-            title="2D Field GIS View"
+            title="Switch to Low-GPU / 2D mode"
             className={cn(
               "size-8 rounded-xl p-0",
               viewMode === "2d"

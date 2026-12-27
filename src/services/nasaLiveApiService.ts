@@ -18,6 +18,7 @@ import {
   type PlantHealth,
   type PowerDailyPoint,
   type Severity,
+  type SpatialEvent,
   type SoilMoisturePoint,
   type TelemetryInput,
   type WaterBudgetStage,
@@ -279,6 +280,26 @@ export interface EonetHazardResult {
   wildfires: Array<{ title: string; distKm: number; id: string; lat: number; lon: number }>;
   droughts: Array<{ title: string; distKm: number; id: string }>;
   dustHaze: Array<{ title: string; distKm: number; id: string }>;
+}
+
+function eonetSpatialEvents(result: EonetHazardResult): SpatialEvent[] {
+  return [
+    ...result.cyclones.map((event) => ({ ...event, kind: "storm" as const })),
+    ...result.floods.map((event) => ({ ...event, kind: "flood" as const })),
+    ...result.wildfires.map((event) => ({ ...event, kind: "wildfire" as const })),
+  ]
+    .sort((a, b) => a.distKm - b.distKm)
+    .slice(0, 18)
+    .map((event) => ({
+      id: `eonet-${event.id}`,
+      source: "EONET",
+      kind: event.kind,
+      title: event.title,
+      lat: event.lat,
+      lon: event.lon,
+      distanceKm: Math.round(event.distKm),
+      origin: "live",
+    }));
 }
 
 export async function fetchEonetHazards(lat: number, lon: number, signal?: AbortSignal): Promise<EonetHazardResult> {
@@ -647,6 +668,7 @@ export async function fetchLiveTelemetry(
         signals.firmsHotspots50km = Math.max(signals.firmsHotspots50km, eonetResult.value.wildfires.filter((fire) => fire.distKm <= 50).length);
         signals.live.push("fire-smoke");
         activeFeeds.push("NASA EONET v3");
+        telemetry = { ...telemetry, spatialEvents: eonetSpatialEvents(eonetResult.value) };
       } else if (options.signal?.aborted) throw eonetResult.reason;
       else failedFeeds.push("NASA EONET v3");
       if (quakeResult.status === "fulfilled") {
@@ -909,6 +931,7 @@ export async function fetchLiveTelemetry(
     waterBudget: fallback.waterBudget,
     hazards,
     hazardSignals,
+    spatialEvents: eonetData ? eonetSpatialEvents(eonetData) : (fallback.spatialEvents ?? []),
     granules,
     layers,
     crop: fallback.crop,

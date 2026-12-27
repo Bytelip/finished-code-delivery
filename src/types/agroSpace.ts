@@ -271,6 +271,18 @@ export interface NasaGranule {
   status: "ingested" | "processing" | "stale";
 }
 
+/** Point events that can be pinned on the orbital globe. Mock events stay deterministic. */
+export interface SpatialEvent {
+  id: string;
+  source: "EONET" | "FIRMS";
+  kind: "storm" | "flood" | "wildfire" | "hotspot";
+  title: string;
+  lat: number;
+  lon: number;
+  distanceKm?: number;
+  origin: "live" | "simulated";
+}
+
 export interface LayerReading {
   layer: MapLayer;
   value: number;
@@ -300,6 +312,7 @@ export interface AgroTelemetry {
   waterBudget: WaterBudgetStage[];
   hazards: HazardAlert[];
   hazardSignals: HazardSignals;
+  spatialEvents?: SpatialEvent[];
   granules: NasaGranule[];
   layers: Record<MapLayer, LayerReading>;
   crop: CropRecommendation;

@@ -424,6 +424,136 @@ html.theme-transitioning *::after {
   backdrop-filter: blur(var(--hud-blur, 16px));
   -webkit-backdrop-filter: blur(var(--hud-blur, 16px));
   border-radius: var(--ui-radius-lg, 0.75rem);
+  transform-style: preserve-3d;
+  box-shadow:
+    var(--shadow-hud),
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 5%, transparent);
+}
+
+.orbital-atmosphere-halo::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(62vw, 72vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 62%,
+    color-mix(in srgb, var(--accent) 13%, transparent) 65%,
+    color-mix(in srgb, var(--accent) 20%, transparent) 68%,
+    transparent 74%
+  );
+  content: "";
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 14%, transparent));
+  transform: translate(-50%, -50%);
+}
+
+.orbital-event-pin-wrap {
+  position: relative;
+  width: 24px;
+  height: 31px;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.orbital-event-pin {
+  position: absolute;
+  bottom: 1px;
+  left: 3px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--event-pin-color) 88%, white);
+  border-radius: 50% 50% 50% 4px;
+  background: color-mix(in srgb, var(--event-pin-color) 78%, #111827);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--event-pin-color) 40%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 58%, transparent);
+  transform: rotate(-45deg);
+}
+
+.orbital-event-pin-core {
+  width: 5px;
+  height: 5px;
+  border: 1px solid color-mix(in srgb, white 85%, var(--event-pin-color));
+  border-radius: 50%;
+  background: white;
+  transform: rotate(45deg);
+}
+
+.orbital-event-tooltip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  z-index: 70;
+  display: block;
+  width: max-content;
+  max-width: 240px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--event-pin-color) 55%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  color: var(--text-primary);
+  font: 10px/1.4 var(--font-mono);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(12px);
+  transform: translate(-50%, 3px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.orbital-event-pin-wrap:hover .orbital-event-tooltip,
+.orbital-event-pin-wrap:focus-within .orbital-event-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[data-hud-overlay="layer-switcher"],
+[data-hud-overlay="map-layer-switcher"],
+[data-hud-overlay="time-player-dock"],
+[data-hud-overlay="zoom-controls"],
+[data-hud-overlay="zoom-earth-sidebar"] {
+  transform-style: preserve-3d;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+[data-hud-overlay="layer-switcher"],
+[data-hud-overlay="time-player-dock"] > div,
+[data-hud-overlay="zoom-controls"],
+[data-hud-overlay="zoom-earth-sidebar"] {
+  box-shadow:
+    var(--shadow-hud),
+    inset 0 1px 0 color-mix(in srgb, white 13%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 5%, transparent);
+}
+
+[data-hud-overlay="zoom-controls"] button {
+  border-radius: 9999px;
+  transform: translateZ(2px);
+}
+
+[data-hud-overlay="time-player-dock"] > div > *,
+[data-hud-overlay="map-layer-switcher"] > button,
+[data-hud-overlay="zoom-earth-sidebar"] > div {
+  transform: translateZ(1px);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hud-card:hover,
+  .hud-card-emerald:hover,
+  .hud-card-crimson:hover,
+  [data-hud-overlay="layer-switcher"]:hover,
+  [data-hud-overlay="map-layer-switcher"]:hover,
+  [data-hud-overlay="time-player-dock"]:hover,
+  [data-hud-overlay="zoom-controls"]:hover,
+  [data-hud-overlay="zoom-earth-sidebar"]:hover {
+    transform: perspective(1100px) rotateX(0.45deg) translateY(-1px);
+  }
 }
 
 /* Light-mode HUD contrast safeguards (keeps 3D globe & 2D satellite map canvases crisp and untouched) */

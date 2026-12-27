@@ -8,6 +8,7 @@
 import { memo, useEffect, useRef } from "react";
 import maplibregl, {
   type Map as MaplibreMap,
+  type ImageSource,
   type ProjectionSpecification,
   type RasterTileSource,
   type StyleSpecification,
@@ -30,6 +31,8 @@ import {
   globeProjectionExpression,
   projectionModeForZoom,
 } from "@/lib/orbitalZoom";
+import { sharedWebGLContextManager } from "@/lib/webglContextManager";
+import { paintNightSide } from "@/components/globe/solarTerminator";
 
 export interface OrbitalGlobeApi {
   zoomIn: () => void;
@@ -84,6 +87,9 @@ function buildStyle(p: OrbitalSatelliteGlobeProps): StyleSpecification {
       type: globeProjectionExpression() as unknown as NonNullable<ProjectionSpecification["type"]>,
     },
     sky: {
+      "sky-color": "#0a1725",
+      "horizon-color": "#183953",
+      "sky-horizon-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.2, 4, 0.42, 8, 0.8],
       "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 8, 0],
     },
     sources: {
@@ -142,6 +148,47 @@ function buildStyle(p: OrbitalSatelliteGlobeProps): StyleSpecification {
   };
 }
 
+const NIGHT_TEXTURE_COORDINATES: [[number, number], [number, number], [number, number], [number, number]] = [
+  [-180, 90],
+  [180, 90],
+  [180, -90],
+  [-180, -90],
+];
+
+function installDayNightOverlay(map: MaplibreMap): () => void {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  paintNightSide(canvas, new Date());
+
+  map.addSource("night-terminator", {
+    type: "image",
+    url: canvas.toDataURL("image/png"),
+    coordinates: NIGHT_TEXTURE_COORDINATES,
+  });
+  const source = map.getSource("night-terminator") as ImageSource;
+  map.addLayer(
+    {
+      id: "night-terminator",
+      type: "raster",
+      source: "night-terminator",
+      paint: { "raster-opacity": 1, "raster-fade-duration": 0 },
+    },
+    map.getLayer("roads") ? "roads" : map.getLayer("labels") ? "labels" : undefined,
+  );
+
+  const updateTimer = window.setInterval(() => {
+    paintNightSide(canvas, new Date());
+    source.updateImage({ url: canvas.toDataURL("image/png") });
+  }, 60_000);
+
+  return () => {
+    window.clearInterval(updateTimer);
+    canvas.width = 0;
+    canvas.height = 0;
+  };
+}
+
 function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
@@ -155,6 +202,11 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    const releaseContext = sharedWebGLContextManager.acquire("orbital-satellite-globe");
+    if (!releaseContext) {
+      propsRef.current.onFailure?.();
+      return;
+    }
     const initial = propsRef.current;
     lastTargetRef.current = { lat: initial.lat, lon: initial.lon };
 
@@ -175,14 +227,30 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     } catch (err) {
       console.warn("3D satellite globe unavailable, using 2D map:", err);
       initial.onFailure?.();
+      releaseContext();
       return;
     }
     mapRef.current = map;
+    let removeDayNightOverlay: () => void = () => {};
+    let disposed = false;
 
     // Keep the credits collapsed to the small (i) button so the bottom map dock never covers them.
     map.once("load", () => {
+      if (disposed) return;
       el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      try {
+        removeDayNightOverlay = installDayNightOverlay(map);
+      } catch (err) {
+        console.warn("Day/night terminator overlay unavailable:", err);
+      }
     });
+
+    const globeCanvas = map.getCanvas();
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      propsRef.current.onFailure?.();
+    };
+    globeCanvas.addEventListener("webglcontextlost", onContextLost);
 
     // Missing tiles (ocean gaps, GIBS dates) are expected; keep them out of the error log.
     map.on("error", (e) => {
@@ -276,7 +344,10 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
     }
 
     return () => {
+      disposed = true;
       ro?.disconnect();
+      removeDayNightOverlay();
+      globeCanvas.removeEventListener("webglcontextlost", onContextLost);
       map.off("dataloading", updateTileState);
       map.off("idle", finishTileState);
       if (raf) cancelAnimationFrame(raf);
@@ -284,7 +355,11 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
       markersRef.current = [];
       mapRef.current = null;
       propsRef.current.onReady(null);
-      map.remove();
+      try {
+        map.remove();
+      } finally {
+        releaseContext();
+      }
     };
   }, []);
 
@@ -379,7 +454,11 @@ function OrbitalSatelliteGlobeImpl(props: OrbitalSatelliteGlobeProps) {
           source: "gibs",
           paint: { "raster-opacity": propsRef.current.overlayOpacity, "raster-fade-duration": 200 },
         },
-        map.getLayer("roads") ? "roads" : undefined,
+        map.getLayer("night-terminator")
+          ? "night-terminator"
+          : map.getLayer("roads")
+            ? "roads"
+            : undefined,
       );
     };
     if (map.isStyleLoaded()) apply();
