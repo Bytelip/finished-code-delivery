@@ -92,8 +92,8 @@ export function DashboardSidebar({
       }}
       className={cn(
         isMobile
-          ? "fixed inset-x-0 bottom-0 top-auto z-50 flex h-16 w-full flex-row items-center rounded-t-2xl border-x-0 border-b-0"
-          : "fixed left-3 top-16 bottom-4 z-30 flex shrink-0 flex-col rounded-xl",
+          ? "fixed inset-x-0 bottom-0 top-auto z-50 flex h-16 w-full flex-row items-center rounded-t-[var(--radius-lg)] border-x-0 border-b-0"
+          : "fixed left-3 top-16 bottom-4 z-30 flex shrink-0 flex-col rounded-[var(--radius-lg)]",
         "bg-[var(--bg-glass)] backdrop-blur-2xl border border-[var(--border-subtle)]",
         "shadow-[var(--shadow-hud)]",
         "overflow-hidden select-none",
@@ -112,7 +112,7 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={onToggle}
-            className="relative grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)] shadow-sm hover:brightness-110 transition-all cursor-pointer"
+            className="btn-icon relative border-[var(--accent)]/50 bg-[var(--accent-surface)] text-[var(--accent)]"
             title={collapsed ? "Expand Orbital Dock (Tab / H)" : "Collapse Orbital Dock (Tab / H)"}
             aria-expanded={!collapsed}
             aria-controls="dashboard-sections-nav"
@@ -121,7 +121,7 @@ export function DashboardSidebar({
             }
           >
             <Satellite className="size-4.5 animate-pulse" />
-            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-[var(--radius-full)] bg-emerald-400 shadow-[0_0_8px_#10b981]" />
           </button>
 
           <AnimatePresence>
@@ -134,15 +134,15 @@ export function DashboardSidebar({
                 className="min-w-0"
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate font-sans text-xs font-bold tracking-tight text-foreground">
-                    {<LocalizedText text={"AgroSpace"} />}
+                  <span className="truncate font-sans text-xs font-bold tracking-tight text-[var(--text-primary)]">
+                    <LocalizedText text="AgroSpace" />
                   </span>
-                  <span className="rounded-md bg-cyan-500/20 px-1 py-0.2 font-mono text-xs font-semibold text-cyan-300 uppercase tracking-widest border border-cyan-400/30">
-                    {<LocalizedText text={"v2.4"} />}
+                  <span className="rounded-[var(--radius-sm)] bg-[var(--accent-surface)] px-1 py-0.5 font-mono text-xs font-semibold text-[var(--accent)] border border-[var(--accent)]/30">
+                    <LocalizedText text="v2.4" />
                   </span>
                 </div>
-                <div className="hud-label mt-0.5 truncate text-xs text-cyan-300">
-                  {<LocalizedText text={"SPATIAL OBSERVATORY"} />}
+                <div className="mt-0.5 truncate font-mono text-xs text-[var(--accent)]">
+                  <LocalizedText text="Spatial Observatory" />
                 </div>
               </motion.div>
             )}
@@ -154,12 +154,13 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={onTogglePin}
-            className={cn(
-              "size-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0",
+            aria-pressed={isPinned}
+            aria-label={
               isPinned
-                ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-300"
-                : "border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/5",
-            )}
+                ? "Unpin sidebar (auto-collapse on map drag)"
+                : "Pin sidebar open"
+            }
+            className="btn-icon"
             title={
               isPinned
                 ? "Pinned: Will not auto-collapse on map drag"
@@ -184,11 +185,11 @@ export function DashboardSidebar({
       >
         {!collapsed && !isMobile && (
           <div className="flex items-center justify-between px-2 pb-1 pt-1">
-            <span className="hud-label tracking-widest text-xs text-muted-foreground font-bold">
-              {t("orbital_modules", "ORBITAL MODULES")}
+            <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
+              {t("orbital_modules", "Orbital modules")}
             </span>
-            <span className="font-mono text-xs text-cyan-300">
-              {<LocalizedText text={"[ONLINE]"} />}
+            <span className="font-mono text-xs text-[var(--accent)]">
+              <LocalizedText text="[Online]" />
             </span>
           </div>
         )}
@@ -204,17 +205,13 @@ export function DashboardSidebar({
                 title={collapsed || isMobile ? displayLabel : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-xs font-medium transition-all duration-150 cursor-pointer",
-                  isMobile &&
-                    "h-full min-h-0 flex-col justify-center gap-1 rounded-xl px-1 py-1 text-center",
-                  active
-                    ? "bg-[var(--accent-surface)] text-[var(--accent)] border border-[var(--accent)]/40 shadow-sm"
-                    : "text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--text-primary)] border border-transparent",
+                  "btn-ghost relative w-full justify-start text-left",
+                  isMobile && "h-full flex-col justify-center gap-1 px-1 py-1 text-center",
                   !isMobile && collapsed && "justify-center px-0",
                 )}
               >
                 {active && (
-                  <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-[var(--accent)]" />
+                  <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-[var(--radius-full)] bg-[var(--accent)]" />
                 )}
                 <Icon
                   className={cn(
@@ -235,14 +232,14 @@ export function DashboardSidebar({
 
                 {id === "hazards" && activeHazards > 0 && isMobile && (
                   <span
-                    className="absolute right-[calc(50%-1.1rem)] top-1 size-2 rounded-full bg-crimson shadow-[0_0_8px_#ff2e56]"
+                    className="absolute right-[calc(50%-1.1rem)] top-1 size-2 rounded-[var(--radius-full)] bg-crimson shadow-[0_0_8px_#ff2e56]"
                     aria-label={`${activeHazards} active hazards`}
                   />
                 )}
                 {id === "hazards" && activeHazards > 0 && !isMobile && (
                   <span
                     className={cn(
-                      "grid min-w-4.5 place-items-center rounded-full bg-crimson/25 border border-crimson/60 px-1 py-0.2 font-mono text-xs font-bold text-rose-400 shadow-[0_0_10px_rgba(255,46,86,0.4)] animate-pulse",
+                      "grid min-w-4.5 place-items-center rounded-[var(--radius-full)] bg-crimson/25 border border-crimson/60 px-1 py-0.5 font-mono text-xs font-bold text-[var(--status-danger)] animate-pulse",
                       collapsed ? "absolute right-1 top-1" : "ml-auto",
                     )}
                   >
@@ -253,7 +250,7 @@ export function DashboardSidebar({
 
               {/* Collapsed Instant Tooltip */}
               {collapsed && !isMobile && (
-                <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-mono text-[var(--accent)] shadow-[var(--shadow-hud)] backdrop-blur-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-mono text-[var(--accent)] shadow-[var(--shadow-hud)] backdrop-blur-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   {displayLabel}
                   {id === "hazards" && activeHazards > 0 && ` (${activeHazards} active)`}
                 </div>
@@ -272,11 +269,11 @@ export function DashboardSidebar({
       >
         {!collapsed && (
           <div className="flex items-center justify-between px-2 pb-1 pt-1 shrink-0">
-            <span className="hud-label tracking-widest text-xs text-[var(--text-muted)] font-bold">
-              {t("target_waypoints", "TARGET WAYPOINTS")}
+            <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
+              {t("target_waypoints", "Target waypoints")}
             </span>
             <span className="font-mono text-xs text-[var(--status-ok)]">
-              {<LocalizedText text={"RADAR LOCK"} />}
+              <LocalizedText text="Radar lock" />
             </span>
           </div>
         )}
@@ -287,24 +284,22 @@ export function DashboardSidebar({
             <div key={p.id} className="relative group">
               <button
                 type="button"
+                aria-pressed={active}
                 onClick={() => onPreset(p)}
                 title={
                   collapsed ? `${p.name} [${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}]` : undefined
                 }
                 className={cn(
-                  "relative flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-all duration-150 cursor-pointer",
-                  active
-                    ? "border-emerald-500/60 bg-emerald-500/15 shadow-[0_0_14px_rgba(0,255,157,0.22)]"
-                    : "border-transparent hover:border-cyan-500/40 hover:bg-white/5",
+                  "btn-ghost w-full justify-start px-2 py-1.5 text-left",
                   collapsed && "justify-center px-0",
                 )}
               >
                 <div
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-md border transition-colors",
+                    "grid size-6 shrink-0 place-items-center rounded-[var(--radius-sm)] border transition-colors",
                     active
-                      ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-400"
-                      : "border-border/40 bg-background/40 text-muted-foreground group-hover:text-cyan-300 group-hover:border-cyan-500/50",
+                      ? "border-[var(--status-ok)]/60 bg-[var(--status-ok)]/20 text-[var(--status-ok)]"
+                      : "border-border/40 bg-background/40 text-[var(--text-muted)] group-hover:text-[var(--accent)] group-hover:border-[var(--accent)]/50",
                   )}
                 >
                   <MapPin className="size-3" />
@@ -312,23 +307,23 @@ export function DashboardSidebar({
 
                 {!collapsed && (
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-foreground group-hover:text-foreground">
+                    <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
                       {p.name}
                     </span>
-                    <span className="block font-mono text-xs text-muted-foreground group-hover:text-cyan-300">
+                    <span className="block font-mono text-xs font-normal text-[var(--text-muted)]">
                       [{p.lat.toFixed(2)}°, {p.lon.toFixed(2)}°]
                     </span>
                   </span>
                 )}
 
                 {active && !collapsed && (
-                  <span className="ml-auto size-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#00ff9d] animate-ping-slow shrink-0" />
+                  <span className="ml-auto size-1.5 rounded-[var(--radius-full)] bg-emerald-400 animate-ping-slow shrink-0" />
                 )}
               </button>
 
               {/* Collapsed Instant Tooltip */}
               {collapsed && (
-                <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 rounded-lg bg-[var(--bg-surface)] border border-emerald-500/40 px-2.5 py-1 text-xs font-mono text-[var(--status-ok)] shadow-[var(--shadow-hud)] backdrop-blur-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3.5 z-50 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--status-ok)]/40 px-2.5 py-1 text-xs font-mono text-[var(--status-ok)] shadow-[var(--shadow-hud)] backdrop-blur-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   {p.name} [{p.lat.toFixed(2)}°, {p.lon.toFixed(2)}°]
                 </div>
               )}
@@ -342,7 +337,7 @@ export function DashboardSidebar({
         type="button"
         onClick={onToggle}
         className={cn(
-          "mt-auto flex h-11 items-center justify-between border-t border-[var(--border-subtle)] px-3 text-xs font-mono text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] hover:bg-[var(--accent-surface)] cursor-pointer shrink-0",
+          "btn-ghost mt-auto w-full justify-between rounded-none border-t border-[var(--border-subtle)] px-3 font-mono shrink-0",
           isMobile && "hidden",
         )}
         aria-label={
@@ -358,12 +353,12 @@ export function DashboardSidebar({
             <ChevronsLeft className="size-4 text-[var(--accent)]" />
           )}
           {!collapsed && (
-            <span className="hud-label text-xs">{t("collapse_dock", "Collapse Dock")}</span>
+            <span className="text-xs">{t("collapse_dock", "Collapse Dock")}</span>
           )}
         </div>
         {!collapsed && (
-          <span className="text-xs text-muted-foreground">
-            {<LocalizedText text={"[TAB / H]"} />}
+          <span className="text-xs text-[var(--text-muted)]">
+            <LocalizedText text="[Tab / H]" />
           </span>
         )}
       </button>

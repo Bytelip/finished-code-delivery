@@ -1022,14 +1022,14 @@ export function GlobeViewport({
             : s.label;
       const tone =
         s.id === "orbital"
-          ? { color: "#38BDF8", badgeColor: "bg-sky-500/20 text-cyan-300 border-sky-400/40" }
+          ? { color: "#38BDF8", badgeColor: "bg-sky-500/20 text-[var(--accent)] border-sky-400/40" }
           : s.id === "continental"
-            ? { color: "#06B6D4", badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-400/40" }
+            ? { color: "#06B6D4", badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-400/40" }
             : s.id === "regional"
-              ? { color: "#22D3EE", badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-300/40" }
+              ? { color: "#22D3EE", badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-300/40" }
               : {
                   color: "#10B981",
-                  badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-400/40",
+                  badgeColor: "bg-emerald-500/20 text-[var(--status-ok)] border-emerald-400/40",
                 };
       return {
         stage: s.stage,
@@ -1044,7 +1044,7 @@ export function GlobeViewport({
         label: "2D TACTICAL MAP • FIELD PARCEL GIS",
         detail: `Zoom ${gisZoom} • High-Res`,
         color: "#10B981",
-        badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-400/40",
+        badgeColor: "bg-emerald-500/20 text-[var(--status-ok)] border-emerald-400/40",
       };
     }
     if (gisZoom > 2) {
@@ -1053,7 +1053,7 @@ export function GlobeViewport({
         label: "2D TACTICAL MAP • REGIONAL OVERVIEW",
         detail: `Zoom ${gisZoom}`,
         color: "#06B6D4",
-        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-400/40",
+        badgeColor: "bg-cyan-500/20 text-[var(--accent)] border-cyan-400/40",
       };
     }
     return {
@@ -1061,7 +1061,7 @@ export function GlobeViewport({
       label: "AUTO-HAND-OFF • 3D ORBITAL GLOBE",
       detail: `Zoom ${gisZoom} <= 2`,
       color: "#38BDF8",
-      badgeColor: "bg-sky-500/20 text-cyan-300 border-sky-400/40",
+      badgeColor: "bg-sky-500/20 text-[var(--accent)] border-sky-400/40",
     };
   }, [viewMode, globeZoom, gisZoom]);
 
@@ -1172,7 +1172,7 @@ export function GlobeViewport({
       data-lon={lon}
       data-layer={activeLayer}
       onPointerDown={() => onInteraction?.()}
-      className="relative mx-auto w-full max-w-[1920px] h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-5.25rem)] min-h-[420px] sm:min-h-[460px] max-h-[860px] rounded-xl border border-white/[0.08] bg-[#03060d] overflow-hidden select-none shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] mb-3 sm:mb-4"
+      className="relative mx-auto w-full max-w-[1920px] h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-5.25rem)] min-h-[420px] sm:min-h-[460px] max-h-[860px] rounded-[var(--radius-lg)] border border-white/[0.08] bg-[#03060d] overflow-hidden select-none shadow-[0_24px_60px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] mb-3 sm:mb-4"
     >
       {/* Ambient Radiant Orbital Glows (Google Stitch) */}
       <div
@@ -1252,13 +1252,13 @@ export function GlobeViewport({
 
       {/* ---------------- TARGET LOCKED RETICLE BANNER OVERLAY ---------------- */}
       {targetLockedBanner.visible && (
-        <div className="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-cyan-400/60 bg-slate-950/90 px-4 py-1 backdrop-blur-xl shadow-[0_0_25px_rgba(34,211,238,0.45)] text-xs font-mono animate-in fade-in zoom-in-95 duration-200">
+        <div className="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-[var(--radius-full)] border border-cyan-400/60 bg-slate-950/90 px-4 py-1 backdrop-blur-xl shadow-[0_0_25px_rgba(34,211,238,0.45)] text-xs font-mono animate-in fade-in zoom-in-95 duration-200">
           <span className="relative flex size-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-80" />
-            <span className="relative inline-flex rounded-full size-2 bg-cyan-400" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-[var(--radius-full)] bg-cyan-400 opacity-80" />
+            <span className="relative inline-flex rounded-[var(--radius-full)] size-2 bg-cyan-400" />
           </span>
-          <span className="font-bold text-cyan-300 tracking-wider">
-            {<LocalizedText text={"[ TARGET LOCKED: "} />}
+          <span className="font-bold text-[var(--accent)] tracking-wider">
+            <LocalizedText text="[ Target locked: " />
             {Math.abs(targetLockedBanner.lat).toFixed(4)}° {targetLockedBanner.lat >= 0 ? "N" : "S"}
             , {Math.abs(targetLockedBanner.lon).toFixed(4)}°{" "}
             {targetLockedBanner.lon >= 0 ? "E" : "W"} ]
@@ -1268,7 +1268,7 @@ export function GlobeViewport({
 
       {/* ---------------- 2D FIELD GIS MODE (LEAFLET + NASA GIBS + HAZARDS) ---------------- */}
       {viewMode === "2d" && LeafletComp && mounted ? (
-        <div className="absolute inset-0 z-0 w-full h-full rounded-xl overflow-hidden">
+        <div className="absolute inset-0 z-0 w-full h-full rounded-[var(--radius-lg)] overflow-hidden">
           <LeafletComp.MapContainer
             center={[lat, lon]}
             zoom={gisZoom}
@@ -1394,27 +1394,27 @@ export function GlobeViewport({
               }
             >
               <LeafletComp.Popup className="hud-leaflet-popup">
-                <div className="font-mono text-xs p-1 text-foreground">
-                  <div className="font-bold text-cyan-300 flex items-center gap-1.5">
-                    <Radar className="size-3.5" /> {<LocalizedText text={" FARM PIN RETICLE"} />}
+                <div className="font-mono text-xs p-1 text-[var(--text-primary)]">
+                  <div className="font-bold text-[var(--accent)] flex items-center gap-1.5">
+                    <Radar className="size-3.5" /> <LocalizedText text="Farm pin reticle" />
                   </div>
-                  <div className="mt-1 text-muted-foreground">
-                    {<LocalizedText text={"Lat: "} />}
-                    <span className="text-cyan-300">{lat.toFixed(4)}°</span>{" "}
-                    {<LocalizedText text={" Lon:"} />}{" "}
-                    <span className="text-cyan-300">{lon.toFixed(4)}°</span>
+                  <div className="mt-1 text-[var(--text-muted)]">
+                    <LocalizedText text="Lat: " />
+                    <span className="text-[var(--accent)]">{lat.toFixed(4)}°</span>{" "}
+                    <LocalizedText text=" Lon:" />{" "}
+                    <span className="text-[var(--accent)]">{lon.toFixed(4)}°</span>
                   </div>
                   <div className="mt-1 font-semibold" style={{ color: tone }}>
                     {activeLayer}: {reading.value} {reading.unit}
                   </div>
                   {myCropSummary && (
-                    <div className="mt-1 rounded border border-emerald-400/30 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <div className="mt-1 rounded-[var(--radius-sm)] border border-emerald-400/30 bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-[var(--status-ok)]">
                       {myCropSummary.cropName} · {myCropSummary.suitabilityScore}/100 (
                       {myCropSummary.seasonName})
                     </div>
                   )}
-                  <div className="mt-1 text-xs text-muted-foreground border-t border-border/50 pt-1">
-                    {<LocalizedText text={"Drag pin or click map to reposition field pin."} />}
+                  <div className="mt-1 text-xs text-[var(--text-muted)] border-t border-border/50 pt-1">
+                    <LocalizedText text="Drag pin or click map to reposition field pin." />
                   </div>
                 </div>
               </LeafletComp.Popup>
@@ -1483,33 +1483,33 @@ export function GlobeViewport({
                   }
                 >
                   <LeafletComp.Popup className="hud-leaflet-popup">
-                    <div className="font-mono text-xs p-1 text-foreground max-w-64">
+                    <div className="font-mono text-xs p-1 text-[var(--text-primary)] max-w-64">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold truncate" style={{ color: hazard.color }}>
                           {hazard.name}
                         </span>
                         <span
                           className={cn(
-                            "rounded-md px-1.5 py-0.5 text-xs uppercase font-semibold",
+                            "rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-semibold",
                             hazard.severity === "critical"
-                              ? "bg-crimson/20 text-rose-400 border border-crimson/40"
+                              ? "bg-crimson/20 text-[var(--status-danger)] border border-crimson/40"
                               : hazard.severity === "warning"
-                                ? "bg-amber/20 text-amber-400 border border-amber/40"
-                                : "bg-emerald/20 text-emerald-400 border border-emerald/40",
+                                ? "bg-amber/20 text-[var(--status-warn)] border border-amber/40"
+                                : "bg-emerald/20 text-[var(--status-ok)] border border-emerald/40",
                           )}
                         >
                           {hazard.severity}
                         </span>
                       </div>
-                      <div className="mt-1 font-semibold text-cyan-300 text-xs">
+                      <div className="mt-1 font-semibold text-[var(--accent)] text-xs">
                         {hazard.telemetry}
                       </div>
-                      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                      <p className="mt-1 text-xs text-[var(--text-muted)] leading-relaxed">
                         {hazard.impact}
                       </p>
-                      <div className="mt-2 rounded-md bg-black/40 p-1.5 border border-border/50 text-xs text-emerald-400">
-                        <div className="font-semibold text-emerald-400 uppercase text-xs">
-                          {<LocalizedText text={"Farmer Action Checklist:"} />}
+                      <div className="mt-2 rounded-[var(--radius-sm)] bg-black/40 p-1.5 border border-border/50 text-xs text-[var(--status-ok)]">
+                        <div className="font-semibold text-[var(--status-ok)] text-xs">
+                          <LocalizedText text="Farmer action checklist:" />
                         </div>
                         {hazard.action}
                       </div>
@@ -1559,23 +1559,23 @@ export function GlobeViewport({
           <div
             data-hud-overlay="reticle"
             data-tour="reticle-lock"
-            className="pointer-events-auto w-auto max-w-[calc(100vw-5.5rem)] sm:max-w-xs overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-2 sm:p-2.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
+            className="pointer-events-auto w-auto max-w-[calc(100vw-5.5rem)] sm:max-w-xs overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-2 sm:p-2.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
           >
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[var(--text-primary)]">
               <Radar className="size-3.5 sm:size-4 shrink-0 text-[var(--accent)]" />
               <span className="truncate">Selected Field</span>
               <span
-                className="size-2 shrink-0 rounded-full"
+                className="size-2 shrink-0 rounded-[var(--radius-full)]"
                 style={{ backgroundColor: "var(--status-ok)" }}
               />
             </div>
-            <div className="mt-1 break-words font-mono text-[11px] sm:text-xs font-medium tabular-nums text-[var(--text-primary)]">
+            <div className="mt-1 break-words font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
               {Math.abs(lat).toFixed(4)}° {lat >= 0 ? "N" : "S"} · {Math.abs(lon).toFixed(4)}°{" "}
               {lon >= 0 ? "E" : "W"}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1 font-mono text-[11px] sm:text-xs">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1 font-mono text-xs">
               <span
-                className="rounded-md border px-1.5 py-0.5 tabular-nums font-medium"
+                className="rounded-[var(--radius-sm)] border px-1.5 py-0.5 tabular-nums font-medium"
                 style={{
                   borderColor: "color-mix(in srgb, var(--status-ok) 45%, transparent)",
                   backgroundColor: "color-mix(in srgb, var(--status-ok) 12%, var(--bg-surface))",
@@ -1591,7 +1591,7 @@ export function GlobeViewport({
               {activeLayer !== "NDVI" && (
                 <span
                   data-hud-overlay="layer-readout"
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 tabular-nums text-[var(--accent)] font-medium"
+                  className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 tabular-nums text-[var(--accent)] font-medium"
                 >
                   {activeLayer}{" "}
                   {typeof reading.value === "number"
@@ -1603,7 +1603,7 @@ export function GlobeViewport({
               {myCropSummary && (
                 <span
                   data-hud-overlay="my-crop-reticle-badge"
-                  className="rounded-md border px-1.5 py-0.5 tabular-nums font-medium"
+                  className="rounded-[var(--radius-sm)] border px-1.5 py-0.5 tabular-nums font-medium"
                   style={{
                     borderColor: myCropSummary.isInSeason
                       ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -1672,7 +1672,7 @@ export function GlobeViewport({
           <span className="font-semibold text-[var(--text-primary)]">{zoomStageInfo.label}</span>
           <span className="text-[var(--text-muted)]">{zoomStageInfo.detail}</span>
           {viewMode === "3d" && (
-            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--accent)]">
+            <span className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[var(--accent)]">
               {projectionTag}
             </span>
           )}
@@ -1682,7 +1682,7 @@ export function GlobeViewport({
       {/* Slim right-edge view, zoom, and location controls */}
       <div
         data-hud-overlay="zoom-controls"
-        className="pointer-events-auto absolute right-3 top-3 z-30 flex w-11 flex-col items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
+        className="pointer-events-auto absolute right-3 top-3 z-30 flex w-12 flex-col items-center gap-1 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 shadow-[var(--shadow-hud)] backdrop-blur-xl"
       >
         <div
           data-tour="view-toggle-dock"
@@ -1693,18 +1693,11 @@ export function GlobeViewport({
           <Button
             type="button"
             size="icon"
-            variant="toggle"
+            variant="icon"
             disabled={!webGLSupported}
             aria-label="3D Orbital View"
             aria-pressed={viewMode === "3d"}
             title="3D Orbital View"
-            className={cn(
-              "size-8 rounded-xl p-0",
-              viewMode === "3d"
-                ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-              !webGLSupported && "opacity-50",
-            )}
             onClick={handleSwitchTo3D}
           >
             <GlobeIcon className="size-4" />
@@ -1712,16 +1705,10 @@ export function GlobeViewport({
           <Button
             type="button"
             size="icon"
-            variant="toggle"
+            variant="icon"
             aria-label="2D Field GIS View"
             aria-pressed={viewMode === "2d"}
             title="2D Field GIS View"
-            className={cn(
-              "size-8 rounded-xl p-0",
-              viewMode === "2d"
-                ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-            )}
             onClick={handleSwitchTo2D}
           >
             <MapIcon className="size-4" />
@@ -1729,7 +1716,7 @@ export function GlobeViewport({
         </div>
         <div className="my-0.5 h-px w-full bg-[var(--border-subtle)]" />
         <span
-          className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1 text-center font-mono text-xs font-semibold tabular-nums text-[var(--accent)]"
+          className="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1 text-center font-mono text-xs font-semibold tabular-nums text-[var(--accent)]"
           title={
             viewMode === "3d" ? `Altitude: ${formatAltitude(globeZoom)}` : `Field zoom: ${gisZoom}`
           }
@@ -1739,22 +1726,20 @@ export function GlobeViewport({
         <Button
           type="button"
           size="icon"
-          variant="secondary"
+          variant="icon"
           onClick={handleZoomIn}
           title="Zoom in"
           aria-label="Zoom in"
-          className="size-8 rounded-xl text-[var(--text-primary)] hover:text-[var(--accent)]"
         >
           <Plus className="size-4" />
         </Button>
         <Button
           type="button"
           size="icon"
-          variant="secondary"
+          variant="icon"
           onClick={handleZoomOut}
           title="Zoom out"
           aria-label="Zoom out"
-          className="size-8 rounded-xl text-[var(--text-primary)] hover:text-[var(--accent)]"
         >
           <Minus className="size-4" />
         </Button>
@@ -1762,22 +1747,22 @@ export function GlobeViewport({
         <Button
           type="button"
           size="icon"
-          variant="secondary"
+          variant="icon"
           onClick={handleTargetFarm}
           title="Center on target coordinates"
           aria-label="Locate target coordinates"
-          className="size-8 rounded-xl text-[var(--status-ok)] hover:bg-[var(--accent-surface)]"
+          className="text-[var(--status-ok)]"
         >
           <Crosshair className="size-4" />
         </Button>
         <Button
           type="button"
           size="icon"
-          variant="secondary"
+          variant="icon"
           onClick={handleFullOrbit}
           title="Full orbit"
           aria-label="Reset to full orbit"
-          className="size-8 rounded-xl text-[var(--accent)] hover:bg-[var(--accent-surface)]"
+          className="text-[var(--accent)]"
         >
           <Compass className="size-4" />
         </Button>
@@ -1787,13 +1772,13 @@ export function GlobeViewport({
       <div
         data-hud-overlay="layer-switcher"
         data-tour="nasa-telemetry-dock"
-        className="pointer-events-none absolute bottom-3 left-3 right-3 z-20 pr-12"
+        className="pointer-events-none absolute bottom-3 left-3 right-3 z-20 pr-14"
       >
         {isDockMinimized ? (
           <button
             type="button"
             onClick={() => setIsDockMinimized(false)}
-            className="pointer-events-auto flex h-9 max-w-full items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl cursor-pointer"
+            className="btn-secondary pointer-events-auto max-w-full rounded-[var(--radius-full)] font-mono tabular-nums"
             title="Open map controls (L)"
           >
             <Satellite className="size-4 shrink-0 text-[var(--accent)]" />
@@ -1805,13 +1790,13 @@ export function GlobeViewport({
             <ChevronUp className="size-3.5 shrink-0 text-[var(--text-muted)]" />
           </button>
         ) : (
-          <div className="pointer-events-auto flex w-full min-w-0 max-w-full flex-col gap-1.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 sm:p-2 shadow-[var(--shadow-hud)] backdrop-blur-xl">
+          <div className="pointer-events-auto flex w-full min-w-0 max-w-full flex-col gap-1.5 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-1.5 sm:p-2 shadow-[var(--shadow-hud)] backdrop-blur-xl">
             <div className="flex min-w-0 items-center gap-1.5">
               <div className="flex shrink-0 items-center gap-1.5">
                 <Button
                   type="button"
-                  size="sm"
-                  variant="toggle"
+                  size="pill"
+                  variant="secondary"
                   aria-pressed={hazardsVisible}
                   aria-label={
                     hazardsVisible ? "Turn hazard overlays off" : "Turn hazard overlays on"
@@ -1819,17 +1804,15 @@ export function GlobeViewport({
                   onClick={() => setHazardsVisible((visible) => !visible)}
                   title={hazardsVisible ? "Turn hazard overlays off" : "Turn hazard overlays on"}
                   className={cn(
-                    "h-8 shrink-0 gap-1.5 rounded-full border px-2.5 font-mono text-xs",
-                    hazardsVisible
-                      ? "border-[var(--status-warn)] bg-[var(--bg-surface)] text-[var(--status-warn)] font-semibold"
-                      : "border-[var(--border-subtle)] text-[var(--text-muted)]",
+                    "shrink-0 rounded-[var(--radius-full)] font-mono",
+                    hazardsVisible && "text-[var(--status-warn)]",
                   )}
                 >
                   <AlertTriangle className="size-3.5" />
                   Hazards
                 </Button>
                 {hazardsVisible && (
-                  <span className="hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-xs text-[var(--status-warn)] sm:inline-flex">
+                  <span className="hidden rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-xs text-[var(--status-warn)] sm:inline-flex">
                     {activeMapHazards.length} active
                   </span>
                 )}
@@ -1860,12 +1843,7 @@ export function GlobeViewport({
                       type="button"
                       aria-pressed={hazardFilter === filter}
                       onClick={() => setHazardFilter(filter)}
-                      className={cn(
-                        "snap-start shrink-0 rounded-full border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer",
-                        hazardFilter === filter
-                          ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]",
-                      )}
+                      className="btn-secondary snap-start shrink-0 rounded-[var(--radius-full)] font-mono"
                     >
                       {label}
                     </button>
@@ -1873,7 +1851,7 @@ export function GlobeViewport({
                   <button
                     type="button"
                     onClick={handleFitAllHazards}
-                    className="snap-start shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="btn-secondary snap-start shrink-0 rounded-[var(--radius-full)] font-mono"
                   >
                     Fit All
                   </button>
@@ -1903,7 +1881,7 @@ export function GlobeViewport({
                 onClick={() => setIsDockMinimized(true)}
                 aria-label="Collapse map controls"
                 title="Collapse map controls (L)"
-                className="hidden size-8 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] sm:grid cursor-pointer"
+                className="btn-icon hidden sm:inline-flex"
               >
                 <ChevronDown className="size-4" />
               </button>
@@ -1938,12 +1916,7 @@ export function GlobeViewport({
                       aria-checked={selected}
                       aria-label={label}
                       onClick={() => handleSelectTelemetryLayer(layer)}
-                      className={cn(
-                        "snap-start shrink-0 rounded-full border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer",
-                        selected
-                          ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]",
-                      )}
+                      className="btn-secondary snap-start shrink-0 rounded-[var(--radius-full)] font-mono"
                     >
                       {label}
                     </button>

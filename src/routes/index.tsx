@@ -897,12 +897,21 @@ function AgroSpaceDashboard({
           {tab === "granules" && <GranuleInspector telemetry={telemetry} />}
 
           {/* Clean Unified Footer & Live Telemetry Feed Status */}
-          <footer className="mt-4 flex w-full flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-4 font-mono text-xs text-[var(--text-muted)] shadow-[var(--shadow-hud)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
+          <footer className="mt-4 flex w-full flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-4 font-mono text-xs text-[var(--text-muted)] shadow-[var(--shadow-hud)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-semibold text-[var(--text-primary)]">AgroSpace Nexus</span>
-              <span>·</span>
-              <span>NASA POWER · Open-Meteo 7D · NASA GIBS</span>
-              <span className="hidden sm:inline">·</span>
+              <span aria-hidden="true">·</span>
+              <ul
+                aria-label="Footer telemetry data sources"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                <li>NASA POWER</li>
+                <li aria-hidden="true">·</li>
+                <li>Open-Meteo 7D</li>
+                <li aria-hidden="true">·</li>
+                <li>NASA GIBS</li>
+              </ul>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
               <span className="flex items-center gap-1.5">
                 {isLoadingLive ? (
                   <>
@@ -914,7 +923,7 @@ function AgroSpaceDashboard({
                 ) : liveFetchError || (liveStatus?.failedFeeds?.length ?? 0) > 0 ? (
                   <>
                     <span
-                      className="size-2 rounded-full"
+                      className="size-2 rounded-[var(--radius-full)]"
                       style={{ backgroundColor: "var(--status-warn)" }}
                     />
                     <span className="font-semibold text-[var(--status-warn)]">
@@ -929,7 +938,7 @@ function AgroSpaceDashboard({
                     <button
                       type="button"
                       onClick={() => setLiveRetryTick((n) => n + 1)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                      className="btn-secondary font-mono"
                     >
                       <RefreshCw className="size-3" />
                       <LocalizedText text="Retry" />
@@ -938,7 +947,7 @@ function AgroSpaceDashboard({
                 ) : (
                   <>
                     <span
-                      className="size-2 rounded-full"
+                      className="size-2 rounded-[var(--radius-full)]"
                       style={{ backgroundColor: "var(--status-ok)" }}
                     />
                     <span className="font-semibold text-[var(--status-ok)]">
@@ -948,25 +957,25 @@ function AgroSpaceDashboard({
                 )}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTab("overview")}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="btn-ghost font-mono"
               >
                 <LocalizedText text="Overview" />
               </button>
               <button
                 type="button"
                 onClick={() => setTab("crop-atlas")}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="btn-ghost font-mono"
               >
                 <LocalizedText text="Crop Atlas" />
               </button>
               <button
                 type="button"
                 onClick={() => setShowMissionBriefModal(true)}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="btn-ghost font-mono"
               >
                 <LocalizedText text="Data Guide" />
               </button>

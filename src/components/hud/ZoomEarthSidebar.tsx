@@ -65,7 +65,7 @@ export function ZoomEarthSidebar({
     return (
       <div
         className={cn(
-          "absolute left-3 top-16 md:top-14 z-40 flex items-center gap-1.5 rounded-full bg-[#181C24]/90 backdrop-blur-xl border border-white/15 px-3 py-1.5 text-foreground shadow-2xl transition-all duration-200 cursor-pointer hover:bg-[#181C24]",
+          "absolute left-3 top-16 md:top-14 z-40 flex items-center gap-1.5 rounded-[var(--radius-full)] bg-[#181C24]/90 backdrop-blur-xl border border-white/15 px-3 py-1.5 text-[var(--text-primary)] shadow-2xl transition-all duration-200 cursor-pointer hover:bg-[#181C24]",
           className,
         )}
         onClick={() => setIsCollapsed(false)}
@@ -79,12 +79,13 @@ export function ZoomEarthSidebar({
             e.stopPropagation();
             onOpenInfoModal(activeLayer);
           }}
-          className="p-0.5 rounded-full hover:bg-white/20 text-foreground hover:text-foreground"
+          className="btn-icon border-transparent bg-transparent text-[var(--accent)]"
+          aria-label="Layer Information"
           title="Layer Information"
         >
-          <Info className="size-3 text-cyan-300" />
+          <Info className="size-3.5" />
         </button>
-        <ChevronDown className="size-3.5 text-muted-foreground" />
+        <ChevronDown className="size-3.5 text-[var(--text-muted)]" />
       </div>
     );
   }
@@ -93,28 +94,30 @@ export function ZoomEarthSidebar({
     <div
       data-hud-overlay="zoom-earth-sidebar"
       className={cn(
-        "absolute left-2.5 sm:left-3 top-14 z-40 w-[min(calc(100vw-5rem),14rem)] sm:w-56 rounded-xl bg-[#181C24]/92 backdrop-blur-2xl border border-white/12 shadow-[0_8px_32px_rgba(0,0,0,0.65)] p-2.5 text-foreground select-none transition-all duration-300 max-h-[82vh] overflow-y-auto scrollbar-thin scrollbar-thumb-white/20",
+        "absolute left-2.5 sm:left-3 top-14 z-40 w-[min(calc(100vw-5rem),14rem)] sm:w-56 rounded-[var(--radius-lg)] bg-[#181C24]/92 backdrop-blur-2xl border border-white/12 shadow-[0_8px_32px_rgba(0,0,0,0.65)] p-2.5 text-[var(--text-primary)] select-none transition-all duration-300 max-h-[82vh] overflow-y-auto scrollbar-thin scrollbar-thumb-white/20",
         className,
       )}
     >
       {/* Dashbar Header */}
-      <div className="flex items-center justify-between px-1.5 pb-2 border-b border-white/10 text-xs font-mono font-bold tracking-wider text-foreground">
-        <span className="flex items-center gap-1.5 uppercase text-xs text-cyan-300">
-          <Sparkles className="size-3 text-cyan-300" /> {<LocalizedText text={" MAP LAYERS"} />}
+      <div className="flex items-center justify-between px-1.5 pb-2 border-b border-white/10 text-xs font-mono font-bold text-[var(--text-primary)]">
+        <span className="flex items-center gap-1.5 text-xs text-[var(--accent)]">
+          <Sparkles className="size-3 text-[var(--accent)]" /> <LocalizedText text="Map layers" />
         </span>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onOpenInfoModal(activeLayer)}
-            className="p-1 rounded-lg hover:bg-white/15 text-foreground hover:text-foreground transition-colors"
+            className="btn-icon border-transparent bg-transparent text-[var(--accent)]"
+            aria-label="Layer Scientific Description"
             title="Layer Scientific Description"
           >
-            <Info className="size-3.5 text-cyan-300" />
+            <Info className="size-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setIsCollapsed(true)}
-            className="p-1 rounded-lg hover:bg-white/15 text-foreground hover:text-foreground transition-colors"
+            className="btn-icon border-transparent bg-transparent"
+            aria-label="Collapse Dashbar"
             title="Collapse Dashbar"
           >
             <ChevronUp className="size-3.5" />
@@ -124,53 +127,45 @@ export function ZoomEarthSidebar({
 
       {/* SECTION 1: LIVE MAPS */}
       <div className="mt-2">
-        <div className="px-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
-          {<LocalizedText text={"Live Maps"} />}
+        <div className="px-1.5 text-xs font-mono text-[var(--text-muted)] mb-1">
+          <LocalizedText text="Live maps" />
         </div>
         <div className="space-y-1">
           {/* Satellite */}
           <button
             type="button"
+            aria-pressed={activeLayer === "satellite"}
             onClick={() => handleSelectParent("satellite")}
-            className={cn(
-              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150",
-              activeLayer === "satellite"
-                ? "bg-white/15 border border-white/30 text-foreground font-semibold shadow-inner"
-                : "text-foreground hover:bg-white/5 hover:text-foreground",
-            )}
+            className="btn-ghost w-full justify-between px-2.5"
           >
             <span className="flex items-center gap-2">
-              <Satellite className="size-3.5 text-cyan-300" />{" "}
-              {<LocalizedText text={" Satellite"} />}
+              <Satellite className="size-3.5 text-[var(--accent)]" />{" "}
+              <LocalizedText text="Satellite" />
             </span>
             {activeLayer === "satellite" && (
-              <span className="text-xs text-cyan-300">{<LocalizedText text={"● LIVE"} />}</span>
+              <span className="text-xs text-[var(--accent)]"><LocalizedText text="● Live" /></span>
             )}
           </button>
 
           {/* Radar */}
           <button
             type="button"
+            aria-pressed={activeLayer === "radar"}
             onClick={() => handleSelectParent("radar")}
-            className={cn(
-              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-150",
-              activeLayer === "radar"
-                ? "bg-white/15 border border-white/30 text-foreground font-semibold shadow-inner"
-                : "text-foreground hover:bg-white/5 hover:text-foreground",
-            )}
+            className="btn-ghost w-full justify-between px-2.5"
           >
             <span className="flex items-center gap-2">
-              <Radio className="size-3.5 text-emerald-400" /> {<LocalizedText text={" Radar"} />}
+              <Radio className="size-3.5 text-[var(--status-ok)]" /> <LocalizedText text="Radar" />
             </span>
             {activeLayer === "radar" && (
-              <span className="text-xs text-emerald-400">{<LocalizedText text={"● LIVE"} />}</span>
+              <span className="text-xs text-[var(--status-ok)]"><LocalizedText text="● Live" /></span>
             )}
           </button>
         </div>
       </div>
 
       <div className="mt-3">
-        <div className="px-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">
+        <div className="px-1.5 text-xs font-mono text-[var(--text-muted)] mb-1">
           Forecast &amp; Atmosphere
         </div>
       </div>
@@ -184,11 +179,12 @@ export function ZoomEarthSidebar({
       <div className="mt-3 pt-2 border-t border-white/10">
         <button
           type="button"
+          aria-expanded={isNasaSectionOpen}
           onClick={() => setIsNasaSectionOpen(!isNasaSectionOpen)}
-          className="w-full flex items-center justify-between px-1.5 py-1 text-xs font-mono uppercase tracking-wider text-foreground hover:text-foreground rounded-lg hover:bg-white/5"
+          className="btn-ghost w-full justify-between px-1.5 font-mono"
         >
-          <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-            <Sprout className="size-3" /> {<LocalizedText text={" NASA AGRO ("} />}
+          <span className="flex items-center gap-1.5 text-[var(--status-ok)] font-bold">
+            <Sprout className="size-3" /> <LocalizedText text="NASA Agro (" />
             {MAP_LAYERS.length})
           </span>
           {isNasaSectionOpen ? (
@@ -206,19 +202,15 @@ export function ZoomEarthSidebar({
                 <button
                   key={layer}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2 py-1 rounded-lg text-xs font-sans transition-colors",
-                    isSelected
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-400/40 font-semibold"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
-                  )}
+                  className="btn-ghost w-full justify-between px-2 font-sans"
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
                     <span className="truncate">{meta?.name || layer}</span>
                   </span>
-                  {isSelected && <Check className="size-3 text-emerald-400 shrink-0" />}
+                  {isSelected && <Check className="size-3 text-[var(--status-ok)] shrink-0" />}
                 </button>
               );
             })}
@@ -231,11 +223,12 @@ export function ZoomEarthSidebar({
       <div className="mt-3 pt-2 border-t border-white/10">
         <button
           type="button"
+          aria-expanded={isNasaSectionOpen}
           onClick={() => setIsNasaSectionOpen(!isNasaSectionOpen)}
-          className="w-full flex items-center justify-between px-1.5 py-1 text-xs font-mono uppercase tracking-wider text-foreground hover:text-foreground rounded-lg hover:bg-white/5"
+          className="btn-ghost w-full justify-between px-1.5 font-mono"
         >
-          <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-            <Sprout className="size-3" /> {<LocalizedText text={" NASA AGRO ("} />}
+          <span className="flex items-center gap-1.5 text-[var(--status-ok)] font-bold">
+            <Sprout className="size-3" /> <LocalizedText text="NASA Agro (" />
             {MAP_LAYERS.length})
           </span>
           {isNasaSectionOpen ? (
@@ -254,19 +247,15 @@ export function ZoomEarthSidebar({
                 <button
                   key={layer}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2 py-1 rounded-lg text-xs font-sans transition-colors",
-                    isSelected
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-400/40 font-semibold"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
-                  )}
+                  className="btn-ghost w-full justify-between px-2 font-sans"
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
                     <span className="truncate">{meta?.name || layer}</span>
                   </span>
-                  {isSelected && <Check className="size-3 text-emerald-400 shrink-0" />}
+                  {isSelected && <Check className="size-3 text-[var(--status-ok)] shrink-0" />}
                 </button>
               );
             })}
@@ -322,17 +311,17 @@ export function ForecastAtmospherePanel({
     color: string;
     expandable?: boolean;
   }[] = [
-      { id: "precipitation", label: "Precipitation", icon: CloudRain, color: "text-cyan-300" },
-      { id: "wind", label: "Wind", icon: Wind, color: "text-emerald-400", expandable: true },
+      { id: "precipitation", label: "Precipitation", icon: CloudRain, color: "text-[var(--accent)]" },
+      { id: "wind", label: "Wind", icon: Wind, color: "text-[var(--status-ok)]", expandable: true },
       {
         id: "temperature",
         label: "Temperature",
         icon: Thermometer,
-        color: "text-amber-400",
+        color: "text-[var(--status-warn)]",
         expandable: true,
       },
-      { id: "humidity", label: "Humidity", icon: Droplets, color: "text-sky-300", expandable: true },
-      { id: "pressure", label: "Pressure", icon: Gauge, color: "text-indigo-300" },
+      { id: "humidity", label: "Humidity", icon: Droplets, color: "text-[var(--accent)]", expandable: true },
+      { id: "pressure", label: "Pressure", icon: Gauge, color: "text-[var(--text-secondary)]" },
     ];
   const valueFor = (id: AtmosphereMetricId): number | null => {
     if (!data) return null;
@@ -379,36 +368,36 @@ export function ForecastAtmospherePanel({
             metric?.cadence && metric.cadence !== "daily" ? data?.timestamp : metric?.date;
           const title = `NASA POWER / MERRA-2 · ${info.parameter} · ${info.resolution}. Submitted coordinate ${coordinates.lat.toFixed(3)}, ${coordinates.lon.toFixed(3)}. Observation: ${observation ?? "waiting for a valid value"}. Current value source: ${metric?.source ?? "loading"}.`;
           return (
-            <div key={id} className="overflow-hidden rounded-lg">
+            <div key={id} className="overflow-hidden rounded-[var(--radius-md)]">
               <div
                 className={cn(
-                  "flex items-center gap-1 rounded-lg border px-2 py-1.5 transition-colors",
+                  "flex items-center gap-1 rounded-[var(--radius-md)] border px-2 py-1 transition-colors",
                   active ? "bg-white/15 border-white/30" : "border-transparent hover:bg-white/5",
                 )}
               >
                 <button
                   type="button"
                   onClick={() => select(id)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs"
+                  className="btn-ghost min-w-0 flex-1 justify-start gap-2 px-1 text-left font-normal"
                   title={title}
                   aria-pressed={active}
                 >
                   <Icon className={cn("size-3.5 shrink-0", color)} />
-                  <span className={cn("truncate", active && "font-semibold text-foreground")}>
+                  <span className={cn("truncate", active && "font-semibold text-[var(--text-primary)]")}>
                     {label}
                   </span>
                   {loading ? (
                     <span
-                      className="ml-auto h-3 w-16 animate-pulse rounded bg-white/15"
+                      className="ml-auto h-3 w-16 animate-pulse rounded-[var(--radius-sm)] bg-white/15"
                       aria-label="Loading"
                     />
                   ) : (
-                    <span className="ml-auto whitespace-nowrap font-mono text-xs tabular-nums text-foreground">
+                    <span className="ml-auto whitespace-nowrap font-mono text-xs tabular-nums text-[var(--text-primary)]">
                       {formatted(id)}
                     </span>
                   )}
                   {!loading && (
-                    <span className="rounded bg-black/30 px-1 py-0.5 text-xs text-muted-foreground">
+                    <span className="rounded-[var(--radius-sm)] bg-black/30 px-1 py-0.5 text-xs text-[var(--text-muted)]">
                       {metric?.source === "Open-Meteo"
                         ? "NOW"
                         : metric?.source === "NASA POWER"
@@ -423,9 +412,9 @@ export function ForecastAtmospherePanel({
                   aria-label={`${label} NASA data information`}
                   aria-expanded={infoOpen === id}
                   onClick={() => setInfoOpen(infoOpen === id ? null : id)}
-                  className="rounded p-0.5 text-muted-foreground hover:text-cyan-300"
+                  className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
                 >
-                  <Info className="size-3" />
+                  <Info className="size-3.5" />
                 </button>
                 {expandable && (
                   <button
@@ -433,12 +422,12 @@ export function ForecastAtmospherePanel({
                     aria-label={`${expanded === id ? "Collapse" : "Expand"} ${label} details`}
                     aria-expanded={expanded === id}
                     onClick={() => setExpanded(expanded === id ? null : id)}
-                    className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+                    className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
                   >
                     {expanded === id ? (
-                      <ChevronUp className="size-3" />
+                      <ChevronUp className="size-3.5" />
                     ) : (
-                      <ChevronDown className="size-3" />
+                      <ChevronDown className="size-3.5" />
                     )}
                   </button>
                 )}
@@ -446,9 +435,9 @@ export function ForecastAtmospherePanel({
               {infoOpen === id && (
                 <div
                   role="tooltip"
-                  className="mx-1 rounded-md border border-cyan-400/20 bg-slate-950/95 px-2 py-1.5 text-xs leading-relaxed text-muted-foreground shadow-lg"
+                  className="mx-1 rounded-[var(--radius-sm)] border border-[var(--accent)]/20 bg-[var(--bg-surface)] px-2 py-1.5 text-xs leading-relaxed text-[var(--text-muted)] shadow-lg"
                 >
-                  <b className="text-cyan-300">{info.dataset}</b>
+                  <b className="text-[var(--accent)]">{info.dataset}</b>
                   <br />
                   Parameter: {info.parameter}
                   <br />
@@ -459,7 +448,7 @@ export function ForecastAtmospherePanel({
                 </div>
               )}
               {expanded === id && (
-                <div className="ml-3 border-l-2 border-white/15 bg-black/25 px-2 py-2 text-xs text-muted-foreground">
+                <div className="ml-3 border-l-2 border-white/15 bg-black/25 px-2 py-2 text-xs text-[var(--text-muted)]">
                   {id === "wind" && (
                     <div className="mb-2 flex flex-wrap gap-1">
                       <span className="mr-1 self-center">Height</span>
@@ -467,13 +456,9 @@ export function ForecastAtmospherePanel({
                         <button
                           key={height}
                           type="button"
+                          aria-pressed={windHeight === height}
                           onClick={() => setWindHeight(height)}
-                          className={cn(
-                            "rounded px-1.5 py-0.5",
-                            windHeight === height
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-white/5",
-                          )}
+                          className="btn-secondary font-mono px-2"
                         >
                           {height}
                           {height === "2m" ? " ag surface" : " standard"}
@@ -484,13 +469,9 @@ export function ForecastAtmospherePanel({
                         <button
                           key={selectedUnit}
                           type="button"
+                          aria-pressed={windUnit === selectedUnit}
                           onClick={() => setWindUnit(selectedUnit)}
-                          className={cn(
-                            "rounded px-1.5 py-0.5",
-                            windUnit === selectedUnit
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-white/5",
-                          )}
+                          className="btn-secondary font-mono px-2"
                         >
                           {selectedUnit}
                         </button>
@@ -504,13 +485,9 @@ export function ForecastAtmospherePanel({
                         <button
                           key={selectedUnit}
                           type="button"
+                          aria-pressed={temperatureUnit === selectedUnit}
                           onClick={() => setTemperatureUnit(selectedUnit)}
-                          className={cn(
-                            "rounded px-1.5 py-0.5",
-                            temperatureUnit === selectedUnit
-                              ? "bg-amber-500/20 text-amber-300"
-                              : "bg-white/5",
-                          )}
+                          className="btn-secondary font-mono px-2"
                         >
                           {selectedUnit}
                         </button>
@@ -527,27 +504,27 @@ export function ForecastAtmospherePanel({
                   )}
                   <div className="grid grid-cols-3 gap-1 text-center">
                     <span>
-                      MIN
+                      Min
                       <br />
-                      <b className="text-foreground">
+                      <b className="text-[var(--text-primary)]">
                         {id === "temperature"
                           ? displayStat(data?.temperatureDaily.min ?? null, id)
                           : displayStat(statMetric?.min ?? null, id)}
                       </b>
                     </span>
                     <span>
-                      MAX
+                      Max
                       <br />
-                      <b className="text-foreground">
+                      <b className="text-[var(--text-primary)]">
                         {id === "temperature"
                           ? displayStat(data?.temperatureDaily.max ?? null, id)
                           : displayStat(statMetric?.max ?? null, id)}
                       </b>
                     </span>
                     <span>
-                      7D AVG
+                      7d avg
                       <br />
-                      <b className="text-foreground">
+                      <b className="text-[var(--text-primary)]">
                         {id === "temperature"
                           ? displayStat(data?.temperatureDaily.average ?? null, id)
                           : displayStat(statMetric?.average ?? null, id)}

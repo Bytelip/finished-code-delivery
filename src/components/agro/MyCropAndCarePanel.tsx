@@ -93,7 +93,7 @@ function LevelBadge({ level, label }: { level: SafeguardLevel; label?: string })
     level === "Safeguard Alert" ? ShieldAlert : level === "Caution" ? AlertTriangle : ShieldCheck;
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold"
+      className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold"
       style={{ borderColor: s.border, backgroundColor: s.bg, color: s.color }}
     >
       <Icon className="size-3 shrink-0" />
@@ -221,7 +221,7 @@ export function MyCropAndCarePanel({
       data-testid="my-crop-panel"
       aria-label="My Crop Profile and Daily Maintenance Engine"
       className={cn(
-        "min-w-0 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4",
+        "min-w-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3.5 sm:p-5 shadow-[var(--shadow-hud)] backdrop-blur-xl space-y-4",
         className,
       )}
     >
@@ -230,7 +230,7 @@ export function MyCropAndCarePanel({
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="grid size-8 shrink-0 place-items-center rounded-xl border"
+              className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] border"
               style={{
                 borderColor: "color-mix(in srgb, var(--status-ok) 45%, transparent)",
                 backgroundColor: "color-mix(in srgb, var(--status-ok) 14%, var(--bg-surface))",
@@ -264,7 +264,7 @@ export function MyCropAndCarePanel({
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <span
               data-testid="my-crop-cycle-badge"
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
               style={{
                 borderColor: "color-mix(in srgb, var(--accent) 42%, transparent)",
                 backgroundColor: "color-mix(in srgb, var(--accent) 12%, var(--bg-surface))",
@@ -277,7 +277,7 @@ export function MyCropAndCarePanel({
 
             <span
               data-testid="my-crop-season-badge"
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-0.5 font-mono text-xs font-semibold"
               style={{
                 borderColor: alignment.isInSeason
                   ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -298,7 +298,7 @@ export function MyCropAndCarePanel({
 
             <span
               data-testid="my-crop-suitability-badge"
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] border px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
               style={{
                 borderColor: `color-mix(in srgb, ${suitColor} 45%, transparent)`,
                 backgroundColor: `color-mix(in srgb, ${suitColor} 12%, var(--bg-surface))`,
@@ -320,11 +320,7 @@ export function MyCropAndCarePanel({
             data-testid="toggle-crop-picker"
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((o) => !o)}
-            className="inline-flex h-9 items-center gap-2 rounded-xl px-3.5 font-sans text-xs font-semibold shadow-sm transition-all cursor-pointer"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--primary-foreground)",
-            }}
+            className="btn-primary font-sans"
           >
             <Search className="size-3.5 shrink-0" />
             <span>{pickerOpen ? "Close Crop Picker" : "Change Crop"}</span>
@@ -338,7 +334,7 @@ export function MyCropAndCarePanel({
               disabled={forecastLoading}
               aria-label="Refresh 7-day forecast"
               title={`Source: ${forecastSource}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors cursor-pointer disabled:opacity-50"
+              className="btn-secondary font-mono"
             >
               <RefreshCw
                 className={cn("size-3.5 text-[var(--accent)]", forecastLoading && "animate-spin")}
@@ -353,7 +349,7 @@ export function MyCropAndCarePanel({
       {pickerOpen && (
         <div
           data-testid="crop-picker-drawer"
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4 space-y-3"
+          className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4 space-y-3"
         >
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 min-w-0">
@@ -364,14 +360,14 @@ export function MyCropAndCarePanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search crops (e.g. Ragi, Wheat, Tomato, Groundnut, Kharif)..."
-                className="h-9 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-8 pr-8 font-sans text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+                className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-8 pr-10 font-sans text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear crop search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="btn-icon absolute right-0 top-1/2 -translate-y-1/2 border-transparent bg-transparent"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -381,31 +377,23 @@ export function MyCropAndCarePanel({
             <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs">
               <button
                 type="button"
+                aria-pressed={atlasScope === "india"}
                 onClick={() => {
                   setAtlasScope("india");
                   setCategoryFilter("ALL");
                 }}
-                className={cn(
-                  "rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
-                  atlasScope === "india"
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-                )}
+                className="btn-secondary"
               >
                 India Atlas ({indiaAtlasCount})
               </button>
               <button
                 type="button"
+                aria-pressed={atlasScope === "all"}
                 onClick={() => {
                   setAtlasScope("all");
                   setCategoryFilter("ALL");
                 }}
-                className={cn(
-                  "rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
-                  atlasScope === "all"
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-                )}
+                className="btn-secondary"
               >
                 Global ({MY_CROP_CATALOG.length})
               </button>
@@ -418,13 +406,9 @@ export function MyCropAndCarePanel({
               <button
                 key={cat}
                 type="button"
+                aria-pressed={categoryFilter === cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                  categoryFilter === cat
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)] font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                )}
+                className="btn-secondary rounded-[var(--radius-full)] font-mono"
               >
                 {cat === "ALL" ? `All (${filteredCrops.length})` : cat}
               </button>
@@ -440,23 +424,19 @@ export function MyCropAndCarePanel({
                   key={crop.id}
                   type="button"
                   data-testid={`crop-option-${crop.id}`}
+                  aria-pressed={selected}
                   onClick={() => updateCropId(crop.id)}
-                  className={cn(
-                    "flex flex-col items-start rounded-xl border p-2.5 text-left transition-all cursor-pointer",
-                    selected
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] shadow-sm"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent)]/60",
-                  )}
+                  className="btn-secondary flex-col items-start justify-start p-2.5 text-left"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-semibold text-[var(--text-primary)]">
                       {crop.name}
                     </span>
-                    <span className="shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                       {crop.season}
                     </span>
                   </div>
-                  <div className="mt-1 flex w-full items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                  <div className="mt-1 flex w-full items-center justify-between gap-2 font-mono text-xs font-normal text-[var(--text-muted)]">
                     <span className="truncate">{crop.localName || crop.category}</span>
                     <span className="shrink-0 tabular-nums">{crop.waterRequirementMm}mm</span>
                   </div>
@@ -473,21 +453,21 @@ export function MyCropAndCarePanel({
       )}
 
       {/* Crop Timeline / Planting Date + Growth Stage Controls */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 lg:grid-cols-[minmax(0,220px)_1fr_minmax(0,260px)] lg:items-center">
+      <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 lg:grid-cols-[minmax(0,220px)_1fr_minmax(0,260px)] lg:items-center">
         {/* Planting Date */}
         <div className="space-y-1">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="my-crop-planting-date"
-              className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+              className="font-sans text-xs font-semibold text-[var(--text-secondary)]"
             >
-              Planting Date (Optional)
+              Planting date (optional)
             </label>
             {cropState.plantingDate && (
               <button
                 type="button"
                 onClick={() => updatePlantingDate("")}
-                className="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+                className="btn-ghost px-2 font-sans text-xs text-[var(--accent)]"
               >
                 Clear
               </button>
@@ -498,30 +478,34 @@ export function MyCropAndCarePanel({
             type="date"
             value={cropState.plantingDate}
             onChange={(e) => updatePlantingDate(e.target.value)}
-            className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 font-mono text-xs text-[var(--text-primary)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           />
         </div>
 
         {/* Growth Stage Buttons */}
         <div className="space-y-1 min-w-0">
-          <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Growth Stage ({cropState.plantingDate ? "Override / Auto from date" : "Manual stage"})
-          </span>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Growth stage selector">
+          <label
+            id="my-crop-growth-stage-label"
+            htmlFor="my-crop-growth-stage-active"
+            className="block font-sans text-xs font-semibold text-[var(--text-secondary)]"
+          >
+            Growth stage ({cropState.plantingDate ? "override / auto from date" : "manual stage"})
+          </label>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-labelledby="my-crop-growth-stage-label"
+          >
             {(["Auto", ...GROWTH_STAGES] as const).map((st) => {
               const active = cropState.growthStage === st;
               return (
                 <button
                   key={st}
+                  id={active ? "my-crop-growth-stage-active" : undefined}
                   type="button"
                   aria-pressed={active}
                   onClick={() => updateStage(st)}
-                  className={cn(
-                    "rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer",
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                  )}
+                  className="btn-secondary font-sans"
                 >
                   {st}
                 </button>
@@ -532,7 +516,7 @@ export function MyCropAndCarePanel({
 
         {/* Cycle Progress + Season Care Summary */}
         <div className="space-y-1.5 min-w-0">
-          <div className="flex items-center justify-between font-mono text-[11px]">
+          <div className="flex items-center justify-between font-mono text-xs">
             <span className="text-[var(--text-muted)]">
               Cycle Progress ({cycle.targetDurationDays}d)
             </span>
@@ -540,19 +524,16 @@ export function MyCropAndCarePanel({
               {cycle.progressPct}%
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+          <div className="h-2 w-full overflow-hidden rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
             <div
-              className="h-full rounded-full transition-all duration-300"
+              className="h-full rounded-[var(--radius-full)] transition-all duration-300"
               style={{
                 width: `${Math.max(4, cycle.progressPct)}%`,
                 backgroundColor: alignment.isInSeason ? "var(--status-ok)" : "var(--status-warn)",
               }}
             />
           </div>
-          <p
-            className="truncate font-mono text-[11px] text-[var(--text-muted)]"
-            title={alignment.careNotes[0]}
-          >
+          <p className="font-sans text-xs leading-relaxed text-[var(--text-secondary)]">
             {alignment.careNotes[0]}
           </p>
         </div>
@@ -568,7 +549,7 @@ export function MyCropAndCarePanel({
             </h3>
             <LevelBadge level={activeDayPlan.status} />
           </div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
             <span>
               7d Water Need:{" "}
               <strong className="text-[var(--text-primary)]">
@@ -599,7 +580,7 @@ export function MyCropAndCarePanel({
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {/* Water Card */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                 <Droplets className="size-3.5 text-[var(--accent)]" /> Water & Irrigation
@@ -609,10 +590,10 @@ export function MyCropAndCarePanel({
             <p className="text-xs font-medium leading-relaxed text-[var(--text-primary)]">
               {activeDayPlan.water.action}
             </p>
-            <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {activeDayPlan.water.detail}
             </p>
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">
               <span>ETc: {activeDayPlan.cropWaterNeedMm} mm</span>
               <span>Rain: {activeDayPlan.rainMm} mm</span>
               <span className="font-semibold text-[var(--accent)]">
@@ -622,7 +603,7 @@ export function MyCropAndCarePanel({
           </div>
 
           {/* Temperature Safeguard Card */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                 <Thermometer className="size-3.5 text-[var(--status-warn)]" /> Temperature
@@ -635,10 +616,10 @@ export function MyCropAndCarePanel({
             <p className="text-xs font-medium leading-relaxed text-[var(--text-primary)]">
               {activeDayPlan.temperature.action}
             </p>
-            <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {activeDayPlan.temperature.detail}
             </p>
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">
               <span>Min: {activeDayPlan.tempMinC}°C</span>
               <span>Max: {activeDayPlan.tempMaxC}°C</span>
               <span>
@@ -649,7 +630,7 @@ export function MyCropAndCarePanel({
           </div>
 
           {/* Humidity Safeguard Card */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                 <Wind className="size-3.5 text-[var(--status-ok)]" /> Humidity & Canopy
@@ -662,10 +643,10 @@ export function MyCropAndCarePanel({
             <p className="text-xs font-medium leading-relaxed text-[var(--text-primary)]">
               {activeDayPlan.humidity.action}
             </p>
-            <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {activeDayPlan.humidity.detail}
             </p>
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">
               <span>Mean RH: {activeDayPlan.humidityMeanPct}%</span>
               <span>
                 Safe: {safeguardReport.thresholds.optimalRhMin}–
@@ -678,11 +659,11 @@ export function MyCropAndCarePanel({
 
       {/* Today + 7-Day Daily Card Strip */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Today + 7-Day Safeguard Strip (Click any day to inspect)
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-sans text-xs font-semibold text-[var(--text-secondary)]">
+            Today + 7-day safeguard strip (click any day to inspect)
           </span>
-          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+          <span className="font-mono text-xs text-[var(--text-muted)]">
             {telemetry.meta.regionLabel}
           </span>
         </div>
@@ -695,21 +676,17 @@ export function MyCropAndCarePanel({
               <button
                 key={day.date}
                 type="button"
+                aria-pressed={selected}
                 data-testid={`daily-care-card-${idx}`}
                 onClick={() => setSelectedDayIndex(idx)}
-                className={cn(
-                  "flex flex-col justify-between rounded-xl border p-2.5 text-left transition-all cursor-pointer",
-                  selected
-                    ? "border-[var(--accent)] bg-[var(--accent-surface)] ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]/60",
-                )}
+                className="btn-secondary flex-col items-stretch justify-between p-2.5 text-left font-normal"
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">
                     {day.isToday ? "Today" : day.dayLabel}
                   </span>
                   <span
-                    className="size-2 shrink-0 rounded-full"
+                    className="size-2 shrink-0 rounded-[var(--radius-full)]"
                     style={{ backgroundColor: st.color }}
                     title={day.status}
                   />
@@ -717,14 +694,14 @@ export function MyCropAndCarePanel({
 
                 <div className="mt-1.5">
                   <span
-                    className="inline-block rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                    className="inline-block rounded-[var(--radius-full)] border px-1.5 py-0.5 font-mono text-xs font-semibold"
                     style={{ borderColor: st.border, backgroundColor: st.bg, color: st.color }}
                   >
                     {day.status}
                   </span>
                 </div>
 
-                <div className="mt-2 space-y-0.5 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                <div className="mt-2 space-y-0.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
                   <div className="flex items-center justify-between">
                     <span>Temp</span>
                     <span className="text-[var(--text-primary)] font-semibold">
@@ -744,7 +721,7 @@ export function MyCropAndCarePanel({
                   </div>
                 </div>
 
-                <div className="mt-1.5 truncate border-t border-[var(--border-subtle)] pt-1 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
+                <div className="mt-1.5 truncate border-t border-[var(--border-subtle)] pt-1 font-mono text-xs font-semibold text-[var(--text-primary)]">
                   {day.water.badge}
                 </div>
               </button>
@@ -754,12 +731,12 @@ export function MyCropAndCarePanel({
       </div>
 
       {/* Recharts 7-Day Trend Mini-Chart */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
             7-Day Temperature, Humidity & Water Need Trend
           </span>
-          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+          <span className="font-mono text-xs text-[var(--text-muted)]">
             °C · % RH · mm/day ETc
           </span>
         </div>

@@ -15,7 +15,7 @@
  * Includes multi-language toggle (English | हिंदी | ಕನ್ನಡ) and Print/PDF Farmer Advisory Bulletin.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   Wind,
   Mountain,
@@ -334,22 +334,45 @@ export function HazardAlertCenter({
         {/* Top Header: Title, Feeds, Language Selector & Bulletin Button */}
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-cyan/60 bg-cyan/15 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.35)]">
+            <div className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--accent)]/60 bg-[var(--accent-surface)] text-[var(--accent)] shadow-[0_0_15px_rgba(0,240,255,0.35)]">
               <ShieldAlert className="size-5 drop-shadow-[0_0_6px_#00f0ff]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold tracking-tight text-foreground">
+                <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
                   {localize(t.hazards.matrixTitle)}
-                </h3>
-                <span className="hidden items-center gap-1.5 rounded-md border border-cyan/50 bg-cyan/15 px-2 py-0.5 font-mono text-xs font-bold text-cyan-300 sm:inline-flex shadow-[0_0_8px_rgba(0,240,255,0.2)]">
-                  <Radio className="size-2.5 animate-pulse text-cyan-300" />{" "}
-                  {<LocalizedText text={" 8 FEEDS LIVE"} />}
+                </h2>
+                <span className="hidden items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)]/50 bg-[var(--accent-surface)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--accent)] sm:inline-flex shadow-[0_0_8px_rgba(0,240,255,0.2)]">
+                  <Radio className="size-2.5 animate-pulse text-[var(--accent)]" />{" "}
+                  <LocalizedText text="8 live feeds" />
                 </span>
               </div>
-              <p className="hud-label mt-0.5 text-xs text-cyan-300 tracking-wider">
-                {localize(t.hazards.tacticalSubtitle)}
-              </p>
+              {(() => {
+                const feeds = t.hazards.tacticalSubtitle
+                  .split("·")
+                  .map((item) => item.trim())
+                  .filter(Boolean);
+                return (
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs normal-case tracking-normal text-[var(--accent)]">
+                    <span className="text-[var(--text-muted)]">{localize("Feeds:")}</span>
+                    <ul
+                      aria-label="Active hazard data feeds"
+                      className="flex flex-wrap items-center gap-1.5 normal-case tracking-normal"
+                    >
+                      {feeds.map((feed, idx) => (
+                        <Fragment key={feed}>
+                          {idx > 0 && (
+                            <li aria-hidden="true" className="text-[var(--text-muted)]">
+                              ·
+                            </li>
+                          )}
+                          <li>{localize(feed)}</li>
+                        </Fragment>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -361,9 +384,8 @@ export function HazardAlertCenter({
               size="sm"
               variant="secondary"
               onClick={() => setShowBulletin(true)}
-              className="h-8 border-cyan/40 bg-cyan/10 font-mono text-xs text-cyan-300 hover:bg-cyan/20 hover:text-cyan-300"
             >
-              <FileText className="mr-1.5 size-3.5" />
+              <FileText className="mr-1.5 size-3.5 text-[var(--accent)]" />
               <span>{localize(t.hazards.viewAdvisory)}</span>
             </Button>
           </div>
@@ -375,43 +397,33 @@ export function HazardAlertCenter({
             <Button
               type="button"
               size="sm"
-              variant="toggle"
+              variant="secondary"
               onClick={() => setFilterSeverity("all")}
               aria-pressed={filterSeverity === "all"}
-              className={cn(
-                "rounded-md border px-2 py-1 font-mono text-xs transition-colors",
-                filterSeverity === "all"
-                  ? "border-foreground/30 bg-muted text-foreground font-medium"
-                  : "border-transparent text-muted-foreground hover:bg-muted/50",
-              )}
+              className="rounded-[var(--radius-md)] font-mono"
             >
-              {<LocalizedText text={"All Alerts (8)"} />}
+              <LocalizedText text="All Alerts (8)" />
             </Button>
             {(["critical", "warning", "watch", "nominal"] as Severity[]).map((s) => (
               <Button
                 key={s}
                 type="button"
                 size="sm"
-                variant="toggle"
+                variant="secondary"
                 onClick={() => setFilterSeverity(s)}
                 aria-pressed={filterSeverity === s}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs transition-colors",
-                  filterSeverity === s
-                    ? cn(SEVERITY_STYLES[s].chip, "font-medium ring-1 ring-current")
-                    : "border-transparent text-muted-foreground hover:bg-muted/50",
-                )}
+                className="rounded-[var(--radius-md)] font-mono"
               >
-                <span className={cn("size-2 rounded-full", SEVERITY_STYLES[s].dot)} />
+                <span className={cn("size-2 rounded-[var(--radius-full)]", SEVERITY_STYLES[s].dot)} />
                 <span className="capitalize">{localize(s)}</span>
-                <span className="ml-0.5 rounded-full bg-background/80 px-1.5 py-0.2 text-xs tabular-nums">
+                <span className="ml-0.5 rounded-[var(--radius-full)] bg-background/80 px-1.5 py-0.5 text-xs tabular-nums">
                   {counts[s]}
                 </span>
               </Button>
             ))}
           </div>
 
-          <div className="font-mono text-xs text-muted-foreground">
+          <div className="font-mono text-xs text-[var(--text-muted)]">
             {variant === "summary" ? (
               <LocalizedText text="Top 4 Priority Alerts" />
             ) : (
@@ -440,7 +452,7 @@ export function HazardAlertCenter({
                 key={item.key}
                 data-severity={item.severity}
                 className={cn(
-                  "relative flex flex-col gap-3 rounded-lg border bg-background/60 p-4 transition-all duration-200 backdrop-blur-md overflow-hidden",
+                  "relative flex flex-col gap-3 rounded-[var(--radius-md)] border bg-background/60 p-4 transition-all duration-200 backdrop-blur-md overflow-hidden",
                   style.ring,
                   item.severity === "critical" &&
                     "border-crimson/70 bg-crimson/10 shadow-[0_0_20px_rgba(255,46,86,0.22)]",
@@ -470,17 +482,17 @@ export function HazardAlertCenter({
                     <div className="flex items-start gap-2.5">
                       <div
                         className={cn(
-                          "mt-0.5 grid size-7 shrink-0 place-items-center rounded-md border",
+                          "mt-0.5 grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] border",
                           style.chip,
                         )}
                       >
                         <Icon className="size-4" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-foreground text-sm tracking-tight">
+                        <h3 className="font-semibold text-[var(--text-primary)] text-sm tracking-tight">
                           {localize(item.translation.title)}
-                        </h4>
-                        <div className="hud-label mt-0.5 text-xs text-muted-foreground">
+                        </h3>
+                        <div className="mt-0.5 font-mono text-xs normal-case tracking-normal text-[var(--text-muted)]">
                           {localize(item.source)}
                         </div>
                       </div>
@@ -489,9 +501,9 @@ export function HazardAlertCenter({
                   </div>
 
                   {/* Telemetry Metric Highlight */}
-                  <div className="mt-3 flex flex-col gap-1 rounded-md border border-border/50 bg-background/80 px-3 py-2">
-                    <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      {<LocalizedText text={"TELEMETRY"} />}
+                  <div className="mt-3 flex flex-col gap-1 rounded-[var(--radius-md)] border border-border/50 bg-background/80 px-3 py-2">
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                      <LocalizedText text="Telemetry" />
                     </span>
                     <span
                       className={cn("font-mono text-sm font-semibold tabular-nums", style.text)}
@@ -501,27 +513,27 @@ export function HazardAlertCenter({
                   </div>
 
                   {/* Detail description */}
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {localize(item.detail)}
                   </p>
                 </div>
 
                 {/* Tactical Farmer Mitigation Checklist */}
                 <details className="group mt-2.5 border-t border-border/50 pt-2.5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-mono font-medium text-cyan-300 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 rounded-[var(--radius-md)] text-sm font-mono font-medium text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
                     <span className="flex items-center gap-2">
                       <span>{localize(t.hazards.actionChecklist)}</span>
-                      <span className="rounded-full bg-cyan/10 px-2 py-1 text-xs text-cyan-300">
+                      <span className="rounded-[var(--radius-full)] bg-[var(--accent-surface)] px-2 py-1 text-xs text-[var(--accent)]">
                         {completedCount}/{steps.length} {localize(t.hazards.completed)}
                       </span>
                     </span>
                     {completedCount === steps.length && (
-                      <span className="flex items-center gap-1 font-mono text-xs text-emerald-400">
-                        <Check className="size-3.5" /> {<LocalizedText text={" All Done"} />}
+                      <span className="flex items-center gap-1 font-mono text-xs text-[var(--status-ok)]">
+                        <Check className="size-3.5" /> <LocalizedText text="All Done" />
                       </span>
                     )}
                     <ChevronDown
-                      className="size-4 shrink-0 text-cyan-300 transition-transform group-open:rotate-180"
+                      className="size-4 shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
@@ -537,21 +549,19 @@ export function HazardAlertCenter({
                             aria-pressed={isDone}
                             onClick={() => toggleStep(stepKey)}
                             className={cn(
-                              "flex min-h-11 w-full items-start gap-2 rounded-md border p-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              isDone
-                                ? "border-emerald/30 bg-emerald/5 text-muted-foreground line-through"
-                                : "border-border/40 bg-background/40 text-foreground hover:bg-background/80",
+                              "btn-secondary w-full items-start justify-start p-2.5 text-left text-sm font-normal",
+                              isDone && "line-through text-[var(--text-muted)]",
                             )}
                           >
-                            <span className="mt-0.5 shrink-0 text-cyan-300">
+                            <span className="mt-0.5 shrink-0 text-[var(--accent)]">
                               {isDone ? (
-                                <CheckCircle2 className="size-4 text-emerald-400" />
+                                <CheckCircle2 className="size-4 text-[var(--status-ok)]" />
                               ) : (
-                                <Circle className="size-4 text-muted-foreground" />
+                                <Circle className="size-4 text-[var(--text-muted)]" />
                               )}
                             </span>
                             <span className="flex-1 leading-snug">
-                              <span className="mr-1 font-mono text-xs font-semibold text-muted-foreground">
+                              <span className="mr-1 font-mono text-xs font-semibold text-[var(--text-muted)]">
                                 {idx + 1}.
                               </span>
                               {localize(step)}
@@ -661,29 +671,31 @@ export function FarmerAdvisoryModal({
     >
       {/* Modal Card */}
       <div
-        className="relative my-auto w-full max-w-4xl rounded-xl border border-cyan/40 bg-card p-6 shadow-2xl printable-bulletin"
+        className="relative my-auto w-full max-w-4xl rounded-[var(--radius-lg)] border border-[var(--accent)]/40 bg-card p-6 shadow-2xl printable-bulletin"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Floating Close & Print Actions (Hidden in Print View) */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3 no-print">
-          <span className="hud-label text-cyan-300">{localize(b.officialSubtitle)}</span>
+          <span className="font-mono text-xs normal-case tracking-normal text-[var(--accent)]">
+            {localize(b.officialSubtitle)}
+          </span>
 
           <div className="flex items-center gap-2">
             <Button
               type="button"
               size="sm"
+              variant="primary"
               onClick={handlePrint}
-              className="h-8 bg-cyan text-black hover:bg-cyan/90 font-mono text-xs font-semibold"
             >
               <Printer className="mr-1.5 size-3.5" />
               {localize(b.printAction)}
             </Button>
             <Button
               type="button"
-              size="sm"
-              variant="secondary"
+              size="icon"
+              variant="icon"
               onClick={onClose}
-              className="h-8 border-border/60 text-xs"
+              aria-label={t.hazards.close}
             >
               <X className="size-4" />
             </Button>
@@ -691,25 +703,25 @@ export function FarmerAdvisoryModal({
         </div>
 
         {/* ---------------- OFFICIAL BULLETIN PRINTABLE CONTENT ---------------- */}
-        <div className="space-y-6 printable-paper text-foreground">
+        <div className="space-y-6 printable-paper text-[var(--text-primary)]">
           {/* Official Emblem & Header */}
-          <div className="border-b-2 border-primary/40 pb-4">
+          <div className="border-b-2 border-[var(--accent)]/40 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="grid size-12 place-items-center rounded-lg border-2 border-primary bg-primary/10 text-primary">
+                <div className="grid size-12 place-items-center rounded-[var(--radius-md)] border-2 border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]">
                   <ShieldAlert className="size-7" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight text-foreground">
+                  <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                     {localize(b.officialTitle)}
                   </h2>
-                  <p className="font-mono text-xs text-muted-foreground">
+                  <p className="font-mono text-xs text-[var(--text-muted)]">
                     {localize(b.governmentAuth)}
                   </p>
                 </div>
               </div>
-              <div className="text-right font-mono text-xs text-muted-foreground">
-                <div className="font-semibold text-primary">{localize(b.bulletinRef)}</div>
+              <div className="text-right font-mono text-xs text-[var(--text-muted)]">
+                <div className="font-semibold text-[var(--accent)]">{localize(b.bulletinRef)}</div>
                 <div>
                   {new Date().toLocaleDateString(
                     `${language}-${language === "zh" ? "CN" : language === "ar" ? "SA" : language === "ru" ? "RU" : language === "ja" ? "JP" : language === "ko" ? "KR" : language === "de" ? "DE" : language === "fr" ? "FR" : language === "es" ? "ES" : "IN"}`,
@@ -717,93 +729,91 @@ export function FarmerAdvisoryModal({
                   )}
                 </div>
                 <div>
-                  {<LocalizedText text={"GPS: "} />}
+                  <LocalizedText text="GPS: " />
                   {lat.toFixed(4)}
-                  {<LocalizedText text={"°N, "} />}
+                  <LocalizedText text="°N, " />
                   {lon.toFixed(4)}
-                  {<LocalizedText text={"°E"} />}
+                  <LocalizedText text="°E" />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Location & Field Health Vitals Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg border border-border/60 bg-background/40 p-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[var(--radius-md)] border border-border/60 bg-background/40 p-4">
             <div>
-              <div className="hud-label text-xs">{localize(t.hud.climateZone)}</div>
+              <div className="font-mono text-xs text-[var(--text-muted)]">{localize(t.hud.climateZone)}</div>
               <div className="font-semibold text-sm">{region}</div>
-              <div className="font-mono text-xs text-muted-foreground">
+              <div className="font-mono text-xs text-[var(--text-muted)]">
                 <LocalizedText text={climateZone} />
               </div>
-              <div className="font-mono text-xs text-primary mt-0.5">
-                {<LocalizedText text={"Zone: "} />}
+              <div className="font-mono text-xs text-[var(--accent)] mt-0.5">
+                <LocalizedText text="Zone: " />
                 {zoneInfo.zoneDisplay} · {zoneInfo.worldRegion}
               </div>
             </div>
             <div>
-              <div className="hud-label text-xs">{localize(t.hud.recommendedCrop)}</div>
-              <div className="font-semibold text-sm text-emerald-400">
+              <div className="font-mono text-xs text-[var(--text-muted)]">{localize(t.hud.recommendedCrop)}</div>
+              <div className="font-semibold text-sm text-[var(--status-ok)]">
                 <LocalizedText text={cropTranslated} />
               </div>
-              <div className="font-mono text-xs text-muted-foreground">
-                {<LocalizedText text={"Est. "} />}
-                {yieldEst} {<LocalizedText text={" T/ha"} />}
+              <div className="font-mono text-xs text-[var(--text-muted)]">
+                <LocalizedText text="Est. " />
+                {yieldEst} <LocalizedText text=" T/ha" />
               </div>
             </div>
             <div>
-              <div className="hud-label text-xs">{localize(t.hud.fieldHealth)}</div>
-              <div className="font-mono text-xl font-bold text-emerald-400">
+              <div className="font-mono text-xs text-[var(--text-muted)]">{localize(t.hud.fieldHealth)}</div>
+              <div className="font-mono text-xl font-bold text-[var(--status-ok)]">
                 {healthScore}
-                <span className="text-xs text-muted-foreground">/100</span>
+                <span className="text-xs text-[var(--text-muted)]">/100</span>
               </div>
-              <div className="font-mono text-xs text-muted-foreground">
-                {<LocalizedText text={"NASA Satellite Ingest"} />}
+              <div className="font-mono text-xs text-[var(--text-muted)]">
+                <LocalizedText text="NASA Satellite Ingest" />
               </div>
             </div>
             <div>
-              <div className="hud-label text-xs">{localize(t.hud.borewellYield)}</div>
-              <div className="font-mono text-sm font-semibold text-cyan-300">
-                {borewellFlow.toLocaleString()} {<LocalizedText text={" LPH"} />}
+              <div className="font-mono text-xs text-[var(--text-muted)]">{localize(t.hud.borewellYield)}</div>
+              <div className="font-mono text-sm font-semibold text-[var(--accent)]">
+                {borewellFlow.toLocaleString()} <LocalizedText text=" LPH" />
               </div>
-              <div className="font-mono text-xs text-muted-foreground">
-                {<LocalizedText text={"Deficit: "} />}
-                {deficit} {<LocalizedText text={" mm"} />}
+              <div className="font-mono text-xs text-[var(--text-muted)]">
+                <LocalizedText text="Deficit: " />
+                {deficit} <LocalizedText text=" mm" />
               </div>
             </div>
           </div>
 
           {/* Top 5 Climate-Resilient Recommended Crops (600-Crop Atlas) */}
-          <div className="rounded-lg border border-border/60 bg-background/30 p-4">
+          <div className="rounded-[var(--radius-md)] border border-border/60 bg-background/30 p-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-2 mb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-cyan-300" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-primary">
-                  {
-                    <LocalizedText
-                      text={"Top 5 Climate-Resilient Recommended Crops (Global Atlas 600)"}
-                    />
-                  }
+                <Sparkles className="size-4 text-[var(--accent)]" />
+                <h3 className="text-xs font-bold text-[var(--accent)]">
+                  <LocalizedText
+                    text="Top 5 climate-resilient recommended crops (Global Atlas 600)"
+                  />
                 </h3>
               </div>
-              <span className="font-mono text-xs text-muted-foreground">
-                {<LocalizedText text={"ZONAL SUITABILITY ENGINE · GEO-RESOLVED"} />}
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                <LocalizedText text="Zonal suitability engine · Geo-resolved" />
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-border/40 text-xs text-muted-foreground uppercase">
+                  <tr className="border-b border-border/40 text-xs text-[var(--text-muted)]">
                     <th className="py-1.5 px-2">#</th>
                     <th className="py-1.5 px-2">
-                      {<LocalizedText text={"Crop & Botanical Name"} />}
+                      <LocalizedText text="Crop & Botanical Name" />
                     </th>
-                    <th className="py-1.5 px-2">{<LocalizedText text={"Category"} />}</th>
-                    <th className="py-1.5 px-2">{<LocalizedText text={"Suitability"} />}</th>
-                    <th className="py-1.5 px-2">{<LocalizedText text={"Water Need"} />}</th>
-                    <th className="py-1.5 px-2">{<LocalizedText text={"Cycle"} />}</th>
+                    <th className="py-1.5 px-2"><LocalizedText text="Category" /></th>
+                    <th className="py-1.5 px-2"><LocalizedText text="Suitability" /></th>
+                    <th className="py-1.5 px-2"><LocalizedText text="Water Need" /></th>
+                    <th className="py-1.5 px-2"><LocalizedText text="Cycle" /></th>
                     <th className="py-1.5 px-2">
-                      {<LocalizedText text={"Key Resilience Trait"} />}
+                      <LocalizedText text="Key Resilience Trait" />
                     </th>
                   </tr>
                 </thead>
@@ -812,20 +822,20 @@ export function FarmerAdvisoryModal({
                     const color = getCropSuitabilityColor(c.adjustedScore);
                     return (
                       <tr key={c.id} className="hover:bg-white/5 transition-colors">
-                        <td className="py-2 px-2 font-bold text-muted-foreground">{idx + 1}</td>
+                        <td className="py-2 px-2 font-bold text-[var(--text-muted)]">{idx + 1}</td>
                         <td className="py-2 px-2">
-                          <span className="font-bold text-foreground text-xs">{c.name}</span>
-                          <span className="block text-xs italic text-muted-foreground">
+                          <span className="font-bold text-[var(--text-primary)] text-xs">{c.name}</span>
+                          <span className="block text-xs italic text-[var(--text-muted)]">
                             {c.botanicalName}
                           </span>
                         </td>
-                        <td className="py-2 px-2 text-muted-foreground text-xs capitalize">
+                        <td className="py-2 px-2 text-[var(--text-muted)] text-xs capitalize">
                           <LocalizedText text={c.category} />
                         </td>
                         <td className="py-2 px-2">
                           <span
                             className={cn(
-                              "inline-block rounded-md px-2 py-0.5 font-bold text-xs",
+                              "inline-block rounded-[var(--radius-sm)] px-2 py-0.5 font-bold text-xs",
                               color.text,
                               color.bg,
                               color.border,
@@ -835,13 +845,13 @@ export function FarmerAdvisoryModal({
                             {c.adjustedScore}/100
                           </span>
                         </td>
-                        <td className="py-2 px-2 text-cyan-300 font-semibold">
-                          {c.waterRequirementMm} {<LocalizedText text={" mm"} />}
+                        <td className="py-2 px-2 text-[var(--accent)] font-semibold">
+                          {c.waterRequirementMm} <LocalizedText text=" mm" />
                         </td>
-                        <td className="py-2 px-2 text-muted-foreground">
-                          {c.durationDays} {<LocalizedText text={" days"} />}
+                        <td className="py-2 px-2 text-[var(--text-muted)]">
+                          {c.durationDays} <LocalizedText text=" days" />
                         </td>
-                        <td className="py-2 px-2 text-muted-foreground text-xs max-w-[200px] truncate">
+                        <td className="py-2 px-2 text-[var(--text-muted)] text-xs max-w-[200px]">
                           <LocalizedText text={c.agronomicNotes || "High zonal resilience"} />
                         </td>
                       </tr>
@@ -854,7 +864,7 @@ export function FarmerAdvisoryModal({
 
           {/* Tactical Hazard Alerts & Action Checklists */}
           <div>
-            <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-primary">
+            <h3 className="mb-3 text-sm font-bold text-[var(--accent)]">
               {localize(b.hazardMitigationMatrix)}
             </h3>
 
@@ -867,20 +877,20 @@ export function FarmerAdvisoryModal({
                   <div
                     key={item.key}
                     className={cn(
-                      "rounded-lg border p-3.5",
+                      "rounded-[var(--radius-md)] border p-3.5",
                       style.ring,
                       item.severity === "critical" ? "bg-crimson/5" : "bg-background/40",
                     )}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-muted-foreground">
+                        <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
                           {idx + 1}.
                         </span>
                         <h4 className="font-semibold text-sm">
                           {localize(item.translation.title)}
                         </h4>
-                        <span className="font-mono text-xs text-muted-foreground">
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
                           ({localize(item.source)})
                         </span>
                       </div>
@@ -892,13 +902,13 @@ export function FarmerAdvisoryModal({
                       </div>
                     </div>
 
-                    <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
+                    <p className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
                       {localize(item.detail)}
                     </p>
 
                     {/* Mitigation Checklist */}
                     <div className="mt-3">
-                      <div className="font-mono text-xs font-semibold text-primary mb-1.5">
+                      <div className="font-mono text-xs font-semibold text-[var(--accent)] mb-1.5">
                         {localize(t.hazards.actionChecklist)}:
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -908,17 +918,17 @@ export function FarmerAdvisoryModal({
                             <div
                               key={sIdx}
                               className={cn(
-                                "flex items-start gap-1.5 rounded-md border p-1.5 text-xs",
+                                "flex items-start gap-1.5 rounded-[var(--radius-sm)] border p-1.5 text-xs",
                                 isDone
-                                  ? "border-emerald/40 bg-emerald/5 text-emerald-400 font-medium"
+                                  ? "border-emerald/40 bg-emerald/5 text-[var(--status-ok)] font-medium"
                                   : "border-border/30 bg-background/50",
                               )}
                             >
                               <span className="mt-0.5 shrink-0">
                                 {isDone ? (
-                                  <Check className="size-3 text-emerald-400 font-bold" />
+                                  <Check className="size-3 text-[var(--status-ok)] font-bold" />
                                 ) : (
-                                  <span className="block size-2.5 rounded-md border border-muted-foreground" />
+                                  <span className="block size-2.5 rounded-[var(--radius-sm)] border border-[var(--text-muted)]" />
                                 )}
                               </span>
                               <span className="leading-snug">{localize(st)}</span>
@@ -934,29 +944,29 @@ export function FarmerAdvisoryModal({
           </div>
 
           {/* Official Endorsement & Signatures Section */}
-          <div className="border-t-2 border-primary/30 pt-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono text-xs text-muted-foreground">
+          <div className="border-t-2 border-[var(--accent)]/30 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono text-xs text-[var(--text-muted)]">
               <div className="border-t border-dashed border-border/80 pt-2">
                 <div className="h-8" />
-                <div className="font-medium text-foreground">
+                <div className="font-medium text-[var(--text-primary)]">
                   {localize(b.signatures.officerTitle)}
                 </div>
               </div>
               <div className="border-t border-dashed border-border/80 pt-2">
                 <div className="h-8" />
-                <div className="font-medium text-foreground">
+                <div className="font-medium text-[var(--text-primary)]">
                   {localize(b.signatures.leadAgronomist)}
                 </div>
               </div>
               <div className="border-t border-dashed border-border/80 pt-2">
                 <div className="h-8" />
-                <div className="font-medium text-foreground">
+                <div className="font-medium text-[var(--text-primary)]">
                   {localize(b.signatures.farmerAcknowledgment)}
                 </div>
               </div>
               <div className="border-t border-dashed border-border/80 pt-2">
                 <div className="h-8" />
-                <div className="font-medium text-foreground">
+                <div className="font-medium text-[var(--text-primary)]">
                   {localize(b.signatures.dateStamped)}
                 </div>
               </div>

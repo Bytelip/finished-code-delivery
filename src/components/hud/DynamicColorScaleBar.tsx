@@ -44,7 +44,7 @@ export function DynamicColorScaleBar({
     <div
       data-hud-overlay="dynamic-color-scale"
       className={cn(
-        "pointer-events-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-2 text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl select-none transition-all duration-200",
+        "pointer-events-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-2 text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl select-none transition-all duration-200",
         className,
       )}
     >
@@ -54,18 +54,18 @@ export function DynamicColorScaleBar({
           <span>{meta.emoji}</span>
           <span>{isWetBulb ? "Wet-Bulb Heat Stress" : scale.title}</span>
         </span>
-        <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+        <span className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--accent)]">
           {unit}
         </span>
       </div>
 
       {/* Gradient Bar */}
-      <div className="relative h-2.5 w-44 sm:w-52 overflow-hidden rounded-full border border-[var(--border-subtle)]">
+      <div className="relative h-2.5 w-44 sm:w-52 overflow-hidden rounded-[var(--radius-full)] border border-[var(--border-subtle)]">
         <div className="h-full w-full" style={{ background: gradient }} />
       </div>
 
       {/* Stop Labels */}
-      <div className="mt-1 flex w-44 sm:w-52 justify-between px-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+      <div className="mt-1 flex w-44 sm:w-52 justify-between px-0.5 font-mono text-xs text-[var(--text-muted)]">
         {stops.map((stop, idx) => (
           <span
             key={idx}
@@ -81,9 +81,9 @@ export function DynamicColorScaleBar({
 
       {/* Optional Hover / Live Value Tag */}
       {hoverValue !== undefined && hoverValue !== null && (
-        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-1.5 font-mono text-xs text-[var(--text-muted)]">
           <LocalizedText text="Live reading:" />
-          <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-bold text-[var(--accent)] tabular-nums">
+          <span className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-bold text-[var(--accent)] tabular-nums">
             {hoverValue} {unit}
           </span>
         </div>

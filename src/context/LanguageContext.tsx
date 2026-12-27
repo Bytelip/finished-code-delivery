@@ -825,7 +825,7 @@ const NATIVE_DICTIONARY: Record<string, Partial<Record<LanguageCode, string>>> =
 
   // Decision Engine
   ai_decision_engine: {
-    en: "AI Agronomic & Climate Decision Engine",
+    en: "AI agronomic & climate decision engine",
     kn: "ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ ಕೃಷಿ & ಹವಾಮಾನ ನಿರ್ಧಾರ ಯಂತ್ರ",
     hi: "AI कृषि एवं जलवायु निर्णय प्रणाली",
     ta: "AI வேளாண்மை & காலநிலை முடிவு இயந்திரம்",
@@ -915,6 +915,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const saved = localStorage.getItem(STORAGE_LANG_KEY) as LanguageCode | null;
         if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) {
           setLanguageState(saved);
+          document.documentElement.lang = saved;
+          document.documentElement.dir = saved === "ar" ? "rtl" : "ltr";
         }
         const cached = localStorage.getItem(TRANSLATION_CACHE_KEY);
         if (cached) {

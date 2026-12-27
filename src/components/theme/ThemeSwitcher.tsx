@@ -68,13 +68,11 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          size="sm"
+          variant="secondary"
+          size="pill"
           className={cn(
-            variant === "compact"
-              ? "h-7 px-2 rounded-full border gap-1.5"
-              : "h-7 px-2.5 text-xs font-mono font-semibold tracking-wide rounded-full border transition-all duration-200 flex items-center gap-1.5",
-            "cursor-pointer select-none",
-            "bg-[var(--bg-surface)] hover:bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-subtle)] shadow-sm",
+            variant === "compact" ? "px-2.5 gap-1.5" : "px-3 gap-1.5 font-mono",
+            "select-none",
             className,
           )}
           title={`Active Theme: ${currentConfig.name} (${mode === "dark" ? "Dark" : "Light"})`}
@@ -97,15 +95,15 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 p-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-xl z-[250] text-[var(--text-primary)]"
+        className="w-72 p-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-[var(--radius-lg)] z-[250] text-[var(--text-primary)]"
       >
-        <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
+        <DropdownMenuLabel className="px-2 py-1.5 text-xs font-mono text-[var(--text-muted)] flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <Palette className="size-3.5 text-[var(--accent)]" />
-            <LocalizedText text="Theme Presets" />
+            <LocalizedText text="Theme presets" />
           </span>
-          <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--accent-surface)] text-[var(--accent)]">
-            {mode === "dark" ? "DARK" : "LIGHT"}
+          <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-semibold bg-[var(--accent-surface)] text-[var(--accent)]">
+            {mode === "dark" ? "Dark" : "Light"}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1" />
@@ -118,7 +116,7 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
                 key={item.id}
                 onClick={() => setTheme(item.id)}
                 className={cn(
-                  "flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors text-xs",
+                  "flex items-center justify-between px-2.5 py-2 rounded-[var(--radius-md)] cursor-pointer transition-colors text-xs",
                   isSelected
                     ? "bg-[var(--accent-surface)] text-[var(--text-primary)] font-semibold border border-[var(--accent)]/45"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent",
@@ -134,7 +132,7 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
                     <span className="truncate text-xs text-[var(--text-primary)] font-semibold">
                       {item.name}
                     </span>
-                    <span className="text-[11px] text-[var(--text-muted)] truncate">
+                    <span className="text-xs text-[var(--text-muted)] truncate">
                       {item.badge}
                     </span>
                   </div>
@@ -149,8 +147,8 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
         {savedCustomThemes.length > 0 && (
           <>
             <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1.5" />
-            <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-              Saved Custom Themes
+            <div className="px-2 py-1 text-xs font-mono text-[var(--text-muted)]">
+              Saved custom themes
             </div>
             <div className="space-y-1 max-h-36 overflow-y-auto">
               {savedCustomThemes.map((saved) => {
@@ -162,7 +160,7 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
                     key={saved.id}
                     onClick={() => applySavedCustomTheme(saved.id)}
                     className={cn(
-                      "flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs",
+                      "flex items-center justify-between px-2.5 py-1.5 rounded-[var(--radius-md)] cursor-pointer text-xs",
                       active
                         ? "bg-[var(--accent-surface)] text-[var(--text-primary)] font-semibold border border-[var(--accent)]/45"
                         : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 border border-transparent",
@@ -183,7 +181,7 @@ export function ThemeSwitcher({ className, variant = "navbar" }: ThemeSwitcherPr
         <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1.5" />
         <DropdownMenuItem
           onClick={() => setIsStudioOpen(true)}
-          className="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs font-semibold bg-[var(--accent-surface)] text-[var(--accent)] hover:brightness-110"
+          className="flex items-center justify-between px-2.5 py-2 rounded-[var(--radius-md)] cursor-pointer text-xs font-semibold bg-[var(--accent-surface)] text-[var(--accent)] hover:brightness-110"
         >
           <span className="flex items-center gap-2">
             <SlidersHorizontal className="size-3.5" />
@@ -220,7 +218,7 @@ export function ThemeSettingsCard() {
           <Palette className="size-3.5 text-[var(--accent)]" />
           <LocalizedText text="Interface Appearance & Theme" />
         </span>
-        <span className="text-[11px] font-mono text-[var(--text-muted)]">
+        <span className="text-xs font-mono text-[var(--text-muted)]">
           4 Themes · {mode === "dark" ? "Dark" : "Light"} Mode
         </span>
       </div>
@@ -234,12 +232,7 @@ export function ThemeSettingsCard() {
               type="button"
               onClick={() => setTheme(item.id)}
               aria-pressed={isSelected}
-              className={cn(
-                "flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer",
-                isSelected
-                  ? "bg-[var(--accent-surface)] border-[var(--accent)] ring-1 ring-[var(--accent)]"
-                  : "bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--accent)]/60",
-              )}
+              className="btn-secondary flex-col items-start gap-2 p-3 text-left font-normal"
             >
               <div className="flex items-center justify-between w-full gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -253,7 +246,7 @@ export function ThemeSettingsCard() {
                   </span>
                 </div>
                 {isSelected && (
-                  <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--primary-foreground)]">
+                  <span className="flex size-4 shrink-0 items-center justify-center rounded-[var(--radius-full)] bg-[var(--accent)] text-[var(--text-inverse)]">
                     <Check className="size-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -263,8 +256,8 @@ export function ThemeSettingsCard() {
                 {item.description}
               </p>
 
-              <div className="mt-auto pt-1 flex items-center justify-between w-full text-[11px] font-mono text-[var(--text-muted)]">
-                <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-[var(--border-subtle)] text-[var(--text-primary)]">
+              <div className="mt-auto pt-1 flex items-center justify-between w-full text-xs font-mono text-[var(--text-muted)]">
+                <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-black/5 dark:bg-white/5 border border-[var(--border-subtle)] text-[var(--text-primary)]">
                   {item.badge}
                 </span>
                 <span>{mode === "dark" ? "Dark" : "Light"}</span>
@@ -275,14 +268,14 @@ export function ThemeSettingsCard() {
       </div>
 
       {/* Custom Theme Studio & Saved Themes Actions */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
+      <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.03] p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <SlidersHorizontal className="size-3.5 text-[var(--accent)]" />
               <LocalizedText text="Custom Theme Studio" />
             </div>
-            <div className="text-[11px] text-[var(--text-muted)]">
+            <div className="text-xs text-[var(--text-muted)]">
               <LocalizedText text="Customize colors, glass blur, corner roundness & WCAG contrast." />
             </div>
           </div>
@@ -291,7 +284,7 @@ export function ThemeSettingsCard() {
               <button
                 type="button"
                 onClick={resetCustomConfig}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="btn-secondary font-mono"
               >
                 <RotateCcw className="size-3" /> Reset
               </button>
@@ -299,7 +292,7 @@ export function ThemeSettingsCard() {
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--primary-foreground)] shadow-sm hover:brightness-110 transition-all cursor-pointer"
+              className="btn-primary font-mono"
             >
               <Palette className="size-3.5" />
               <LocalizedText text="Customize Theme…" />
@@ -317,13 +310,9 @@ export function ThemeSettingsCard() {
                 <button
                   key={saved.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => applySavedCustomTheme(saved.id)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-all cursor-pointer",
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--text-primary)]"
-                      : "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                  )}
+                  className="btn-secondary rounded-[var(--radius-full)]"
                 >
                   <ThemeSwatch primary={p} secondary={s} size={12} />
                   <span>{saved.name}</span>

@@ -98,18 +98,14 @@ export function TimePlayerPill({
       className={cn("pointer-events-auto flex flex-wrap items-center gap-2 select-none", className)}
     >
       {/* Center Player Pill */}
-      <div className="flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-2 py-1 text-xs font-mono text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl">
+      <div className="flex flex-wrap items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-2 py-1 text-xs font-mono text-[var(--text-primary)] shadow-[var(--shadow-hud)] backdrop-blur-xl">
         {/* Play / Pause Button */}
         <button
           type="button"
           onClick={onTogglePlay}
           aria-label={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
           title={isPlaying ? "Pause Timeline Animation" : "Play Timeline Animation"}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full shadow-sm transition-all cursor-pointer"
-          style={{
-            backgroundColor: "var(--accent)",
-            color: "var(--primary-foreground)",
-          }}
+          className="btn-primary size-9 min-w-9 rounded-[var(--radius-full)] p-0"
         >
           {isPlaying ? (
             <Pause className="size-3.5 fill-current" />
@@ -124,7 +120,7 @@ export function TimePlayerPill({
           onClick={handlePrev}
           aria-label="Step Backward"
           title="Step Backward"
-          className="grid size-7 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
         >
           <SkipBack className="size-3.5" />
         </button>
@@ -145,7 +141,7 @@ export function TimePlayerPill({
           onClick={handleNext}
           aria-label="Step Forward"
           title="Step Forward"
-          className="grid size-7 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="btn-icon border-transparent bg-transparent text-[var(--text-muted)]"
         >
           <SkipForward className="size-3.5" />
         </button>
@@ -153,7 +149,7 @@ export function TimePlayerPill({
         {/* Optional Date Scrubber Jump */}
         {onCustomDateChange && (
           <label
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] cursor-pointer hover:border-[var(--accent)]"
+            className="hidden sm:inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-muted)] cursor-pointer hover:border-[var(--accent)]"
             title="Scrub season clock to any date"
           >
             <Calendar className="size-3 text-[var(--accent)]" />
@@ -162,7 +158,7 @@ export function TimePlayerPill({
               aria-label="Scrub timeline to specific date"
               value={customDate ?? ""}
               onChange={(e) => onCustomDateChange(e.target.value)}
-              className="w-[6.75rem] bg-transparent font-mono text-[11px] text-[var(--text-primary)] outline-none"
+              className="w-[7.25rem] bg-transparent font-mono text-xs text-[var(--text-primary)] outline-none"
             />
           </label>
         )}
@@ -171,20 +167,21 @@ export function TimePlayerPill({
         <button
           type="button"
           onClick={handleJumpLive}
+          aria-pressed={isLive}
           title="Jump to Live System Clock"
-          className="flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase transition-all cursor-pointer"
-          style={{
-            borderColor: isLive
-              ? "color-mix(in srgb, var(--status-ok) 50%, transparent)"
-              : "var(--border-subtle)",
-            backgroundColor: isLive
-              ? "color-mix(in srgb, var(--status-ok) 15%, var(--bg-surface))"
-              : "var(--bg-surface)",
-            color: isLive ? "var(--status-ok)" : "var(--text-muted)",
-          }}
+          className="btn-secondary rounded-[var(--radius-full)] font-mono"
+          style={
+            isLive
+              ? {
+                  borderColor: "color-mix(in srgb, var(--status-ok) 50%, transparent)",
+                  backgroundColor: "color-mix(in srgb, var(--status-ok) 15%, var(--bg-surface))",
+                  color: "var(--status-ok)",
+                }
+              : undefined
+          }
         >
           <span
-            className={cn("size-1.5 rounded-full", isLive && "animate-pulse")}
+            className={cn("size-1.5 rounded-[var(--radius-full)]", isLive && "animate-pulse")}
             style={{
               backgroundColor: isLive ? "var(--status-ok)" : "var(--text-muted)",
             }}
@@ -194,7 +191,7 @@ export function TimePlayerPill({
       </div>
 
       {showModelBadge && (
-        <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-1 text-xs font-mono text-[var(--text-muted)] shadow-sm backdrop-blur-md">
+        <div className="hidden lg:flex items-center gap-1.5 rounded-[var(--radius-full)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 py-1 text-xs font-mono text-[var(--text-muted)] shadow-sm backdrop-blur-md">
           <Layers className="size-3 text-[var(--accent)]" />
           <LocalizedText text="NASA GIBS · Open-Meteo 7D" />
         </div>

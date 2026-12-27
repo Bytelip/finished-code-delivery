@@ -14,12 +14,12 @@ const tone = (s: number) =>
 
 const text = (s: number) =>
   s >= 75
-    ? "text-emerald-400 drop-shadow-[0_0_6px_#00ff9d]"
+    ? "text-[var(--status-ok)]"
     : s >= 55
-      ? "text-cyan-300 drop-shadow-[0_0_6px_#00f0ff]"
+      ? "text-[var(--accent)]"
       : s >= 35
-        ? "text-amber-400 drop-shadow-[0_0_6px_#ffb700]"
-        : "text-rose-400 drop-shadow-[0_0_6px_#ff2e56]";
+        ? "text-[var(--status-warn)]"
+        : "text-[var(--status-danger)]";
 
 export function PlantPillarList({ health }: { health: PlantHealth }) {
   return (
@@ -32,10 +32,10 @@ export function PlantPillarList({ health }: { health: PlantHealth }) {
         {health.pillars.map((p) => (
           <li
             key={p.key}
-            className="min-w-0 overflow-hidden rounded-lg border border-border/30 bg-background/40 p-2.5 backdrop-blur-sm transition-all hover:border-cyan/40 hover:bg-background/60"
+            className="min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-border/30 bg-background/40 p-2.5 backdrop-blur-sm transition-all hover:border-cyan/40 hover:bg-background/60"
           >
             <div className="flex items-baseline justify-between gap-2 sm:gap-3 min-w-0">
-              <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+              <span className="min-w-0 truncate text-sm font-semibold text-[var(--text-primary)]">
                 <LocalizedText text={p.label} />
               </span>
               <span
@@ -45,20 +45,20 @@ export function PlantPillarList({ health }: { health: PlantHealth }) {
                 )}
               >
                 {Math.round(p.score)}
-                <span className="text-xs font-normal text-muted-foreground">/100</span>
+                <span className="text-xs font-normal text-[var(--text-muted)]">/100</span>
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/60 border border-border/30">
+            <div className="mt-2 h-2 overflow-hidden rounded-[var(--radius-full)] bg-muted/60 border border-border/30">
               <div
-                className={cn("h-full rounded-full transition-all duration-500", tone(p.score))}
+                className={cn("h-full rounded-[var(--radius-full)] transition-all duration-500", tone(p.score))}
                 style={{ width: `${p.score}%` }}
               />
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 font-mono text-xs text-[var(--text-muted)]">
               <span className="min-w-0 break-words">
                 <LocalizedText text={p.note} />
               </span>
-              <span className="truncate text-cyan-300 font-semibold max-w-full">
+              <span className="truncate text-[var(--accent)] font-semibold max-w-full">
                 <LocalizedText text={p.source} />
               </span>
             </div>

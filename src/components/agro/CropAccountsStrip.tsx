@@ -30,7 +30,7 @@ export function CropAccountsStrip({
     <div
       data-testid="crop-accounts-strip"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3 shadow-[var(--shadow-hud)] backdrop-blur-xl sm:flex-row sm:items-center",
+        "flex w-full min-w-0 flex-col gap-2.5 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-3 shadow-[var(--shadow-hud)] backdrop-blur-xl sm:flex-row sm:items-center",
         className,
       )}
     >
@@ -39,11 +39,7 @@ export function CropAccountsStrip({
         type="button"
         data-testid="choose-add-crop-btn"
         onClick={onOpenPicker}
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 font-sans text-xs sm:text-sm font-semibold shadow-sm transition-all hover:brightness-105 cursor-pointer"
-        style={{
-          backgroundColor: "var(--accent)",
-          color: "var(--primary-foreground)",
-        }}
+        className="btn-primary shrink-0 px-4 font-sans sm:text-sm"
       >
         <Sprout className="size-4 shrink-0" />
         <span>+ Choose / Add Crop</span>
@@ -69,19 +65,19 @@ export function CropAccountsStrip({
               <div
                 key={acc.id}
                 data-testid={`crop-account-card-${acc.id}`}
-                className="group flex shrink-0 items-stretch rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all hover:border-[var(--accent)]"
+                className="group flex shrink-0 items-stretch rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all hover:border-[var(--accent)]"
               >
                 <button
                   type="button"
                   onClick={() => onOpenAccount(acc.id)}
-                  className="flex min-w-[13.5rem] max-w-[17rem] flex-col gap-1 px-3 py-2 text-left cursor-pointer"
+                  className="btn-ghost flex min-w-[13.5rem] max-w-[17rem] flex-col items-stretch justify-start gap-1 px-3 py-2 text-left font-normal"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-sans text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                       {acc.cropName}
                     </span>
                     <span
-                      className="shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                      className="shrink-0 rounded-[var(--radius-full)] border px-1.5 py-0.5 font-mono text-xs font-semibold"
                       style={{
                         borderColor: alignment.isInSeason
                           ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -93,7 +89,7 @@ export function CropAccountsStrip({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                  <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
                       <Calendar className="size-3 shrink-0" />
                       {cycle.dayNumber > 0 ? `Day ${cycle.dayNumber}` : `Pre-sow`} · {cycle.stage}
@@ -102,7 +98,7 @@ export function CropAccountsStrip({
                     <span>{acc.acres} Acres</span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[var(--text-muted)]">
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
                     <span className="inline-flex min-w-0 items-center gap-1 truncate">
                       <MapPin className="size-2.5 shrink-0" />
                       <span className="truncate">{acc.regionLabel}</span>
@@ -119,7 +115,7 @@ export function CropAccountsStrip({
                     e.stopPropagation();
                     onDeleteAccount(acc.id);
                   }}
-                  className="grid w-8 shrink-0 place-items-center border-l border-[var(--border-subtle)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-canvas)] hover:text-[var(--status-danger)] cursor-pointer rounded-r-xl"
+                  className="btn-icon h-auto rounded-none rounded-r-[var(--radius-md)] border-y-0 border-r-0 border-l border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] hover:text-[var(--status-danger)]"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

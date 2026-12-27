@@ -93,14 +93,14 @@ export function CropPickerModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search crop by name, local name, botanical name, or season…"
-              className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-9 pr-9 font-sans text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
+              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-9 pr-10 font-sans text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             />
             {query && (
               <button
                 type="button"
                 aria-label="Clear modal search"
                 onClick={() => setQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="btn-icon absolute right-0.5 top-1/2 -translate-y-1/2 border-transparent bg-transparent text-[var(--text-muted)]"
               >
                 <X className="size-4" />
               </button>
@@ -110,31 +110,23 @@ export function CropPickerModal({
           <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs">
             <button
               type="button"
+              aria-pressed={scope === "india"}
               onClick={() => {
                 setScope("india");
                 setCategory("ALL");
               }}
-              className={cn(
-                "rounded-xl border px-3 py-2 transition-colors cursor-pointer",
-                scope === "india"
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-              )}
+              className="btn-secondary font-mono"
             >
               India Atlas ({indiaAtlasCount})
             </button>
             <button
               type="button"
+              aria-pressed={scope === "all"}
               onClick={() => {
                 setScope("all");
                 setCategory("ALL");
               }}
-              className={cn(
-                "rounded-xl border px-3 py-2 transition-colors cursor-pointer",
-                scope === "all"
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]",
-              )}
+              className="btn-secondary font-mono"
             >
               Global ({MY_CROP_CATALOG.length})
             </button>
@@ -147,13 +139,9 @@ export function CropPickerModal({
             <button
               key={cat}
               type="button"
+              aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
-              className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer",
-                category === cat
-                  ? "border-[var(--accent)] bg-[var(--accent-surface)] font-semibold text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-              )}
+              className="btn-secondary rounded-[var(--radius-full)] font-mono"
             >
               {cat === "ALL" ? `All (${crops.length})` : cat}
             </button>
@@ -171,20 +159,20 @@ export function CropPickerModal({
                 onSelectCrop(crop);
                 onOpenChange(false);
               }}
-              className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-surface)] cursor-pointer"
+              className="btn-secondary group flex-col items-stretch justify-between p-3 text-left font-normal"
             >
               <div className="flex w-full items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate font-sans text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                     {crop.name}
                   </div>
-                  <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                  <div className="truncate font-mono text-xs text-[var(--text-muted)]">
                     {crop.localName ? `${crop.localName} · ` : ""}
                     {crop.category}
                   </div>
                 </div>
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-mono text-xs font-semibold"
                   style={{
                     borderColor: alignment.isInSeason
                       ? "color-mix(in srgb, var(--status-ok) 45%, transparent)"
@@ -200,7 +188,7 @@ export function CropPickerModal({
                 </span>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 font-mono text-xs text-[var(--text-muted)] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <Gauge className="size-3 text-[var(--accent)]" />
                   Fit {suitability.score}/100

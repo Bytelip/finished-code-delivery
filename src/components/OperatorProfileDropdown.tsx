@@ -61,8 +61,8 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
         title="Sign in to AgroSpace"
         className={
           compact
-            ? `grid size-8 place-items-center rounded-full border border-[var(--accent)]/45 bg-[var(--accent-surface)] font-mono text-xs font-bold text-[var(--accent)] shadow-sm hover:border-[var(--accent)] transition-all cursor-pointer ${className}`
-            : `flex items-center gap-2.5 rounded-xl border border-[var(--accent)]/45 bg-[var(--accent-surface)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--accent)] shadow-sm hover:border-[var(--accent)] transition-all cursor-pointer ${className}`
+            ? `btn-icon border-[var(--accent)]/45 bg-[var(--accent-surface)] font-mono font-bold text-[var(--accent)] ${className}`
+            : `btn-secondary font-mono text-[var(--accent)] ${className}`
         }
       >
         {compact ? (
@@ -89,14 +89,14 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 pr-3 text-left shadow-sm backdrop-blur-xl hover:border-[var(--accent)] transition-all cursor-pointer"
+        className="btn-secondary p-1.5 pr-3 text-left"
         aria-label="Operator Profile Quick Menu"
         aria-expanded={isOpen}
       >
         {/* Avatar Initials with Glow */}
         <div className="relative">
           <div
-            className="flex size-8 items-center justify-center rounded-lg font-mono text-xs font-black text-muted-foreground shadow-md"
+            className="flex size-8 items-center justify-center rounded-[var(--radius-md)] font-mono text-xs font-black text-[var(--text-inverse)] shadow-md"
             style={{
               background: `linear-gradient(135deg, ${avatarColor}, #ffffff)`,
               boxShadow: `0 0 12px ${avatarColor}88`,
@@ -105,7 +105,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
             {initial}
           </div>
           {/* Green Online Status Dot */}
-          <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-[var(--bg-surface)] bg-[var(--status-ok)]" />
+          <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-[var(--radius-full)] border-2 border-[var(--bg-surface)] bg-[var(--status-ok)]" />
         </div>
 
         {/* Display Name & Role Badge */}
@@ -114,8 +114,8 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
             <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)] max-w-[120px]">
               {profile.fullName}
             </span>
-            <span className="rounded-md bg-emerald-500/15 border border-emerald-500/40 px-1.5 py-0.2 font-mono text-xs font-bold text-[var(--status-ok)]">
-              {<LocalizedText text={"VERIFIED"} />}
+            <span className="rounded-[var(--radius-sm)] bg-emerald-500/15 border border-emerald-500/40 px-1.5 py-0.5 font-mono text-xs font-bold text-[var(--status-ok)]">
+              <LocalizedText text="Verified" />
             </span>
           </div>
           <div className="flex items-center gap-1 font-mono text-xs text-[var(--accent)]">
@@ -133,12 +133,12 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
 
       {/* Glassmorphic Dropdown Quick-Menu */}
       {isOpen && (
-        <div className="absolute right-0 top-full z-[1000] mt-2 w-72 sm:w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-hud)] backdrop-blur-2xl animate-in fade-in slide-in-from-top-2 duration-150 text-[var(--text-primary)]">
+        <div className="absolute right-0 top-full z-[1000] mt-2 w-72 sm:w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-hud)] backdrop-blur-2xl animate-in fade-in slide-in-from-top-2 duration-150 text-[var(--text-primary)]">
           {/* Top User Identity Card */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04] p-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.04] p-3">
             <div className="flex items-center gap-3">
               <div
-                className="flex size-10 items-center justify-center rounded-xl font-mono text-base font-black text-slate-900 shadow-md"
+                className="flex size-10 items-center justify-center rounded-[var(--radius-md)] font-mono text-base font-black text-[var(--text-inverse)] shadow-md"
                 style={{
                   background: `linear-gradient(135deg, ${avatarColor}, #ffffff)`,
                   boxShadow: `0 0 14px ${avatarColor}88`,
@@ -151,7 +151,7 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                   <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">
                     {profile.fullName}
                   </span>
-                  <span className="rounded-md bg-emerald-500/15 border border-emerald-500/40 px-1 py-0.2 font-mono text-xs font-bold text-[var(--status-ok)]">
+                  <span className="rounded-[var(--radius-sm)] bg-emerald-500/15 border border-emerald-500/40 px-1 py-0.5 font-mono text-xs font-bold text-[var(--status-ok)]">
                     {profile.role}
                   </span>
                 </div>
@@ -165,10 +165,10 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-xs font-mono">
               <span className="flex items-center gap-1 text-[var(--status-ok)] font-semibold">
                 <ShieldCheck className="size-3 text-[var(--status-ok)]" />
-                {<LocalizedText text={"GMAIL VERIFIED"} />}
+                <LocalizedText text="Gmail verified" />
               </span>
               <span className="text-[var(--text-muted)]">
-                {<LocalizedText text={"Via "} />}
+                <LocalizedText text="Via " />
                 {profile.provider}
               </span>
             </div>
@@ -183,15 +183,15 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                 setIsOpen(false);
                 onOpenSettings();
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-mono text-xs text-[var(--text-primary)] hover:bg-[var(--accent-surface)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
             >
               <Settings className="size-4 text-[var(--accent)]" />
               <div>
                 <div className="font-semibold text-[var(--text-primary)]">
-                  {<LocalizedText text={"Operator Profile & Settings"} />}
+                  <LocalizedText text="Operator Profile & Settings" />
                 </div>
-                <div className="text-xs text-[var(--text-muted)]">
-                  {<LocalizedText text={"Preferences, role, and telemetry HUD"} />}
+                <div className="text-xs font-normal text-[var(--text-muted)]">
+                  <LocalizedText text="Preferences, role, and telemetry HUD" />
                 </div>
               </div>
             </button>
@@ -207,19 +207,19 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                   onOpenSettings();
                 }
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-mono text-xs text-[var(--text-primary)] hover:bg-[var(--accent-surface)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
             >
               <MapPin className="size-4 text-[var(--status-ok)]" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {<LocalizedText text={"Home Base Station"} />}
+                    <LocalizedText text="Home Base Station" />
                   </span>
                   <span className="text-xs text-[var(--status-ok)] font-bold">
-                    {<LocalizedText text={"RADAR LOCK"} />}
+                    <LocalizedText text="Radar lock" />
                   </span>
                 </div>
-                <div className="truncate text-xs text-[var(--text-muted)]">
+                <div className="truncate text-xs font-normal text-[var(--text-muted)]">
                   {homeBase} [{homeCoords.lat.toFixed(2)}°, {homeCoords.lon.toFixed(2)}°]
                 </div>
               </div>
@@ -232,15 +232,15 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
                 setIsOpen(false);
                 onOpenSettings();
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-mono text-xs text-[var(--text-primary)] hover:bg-[var(--accent-surface)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              className="btn-ghost w-full justify-start gap-3 px-3 py-2 text-left font-mono"
             >
               <Bell className="size-4 text-[var(--status-warn)]" />
               <div>
                 <div className="font-semibold text-[var(--text-primary)]">
-                  {<LocalizedText text={"API Keys & Hazard Alerts"} />}
+                  <LocalizedText text="API Keys & Hazard Alerts" />
                 </div>
-                <div className="text-xs text-[var(--text-muted)]">
-                  {<LocalizedText text={"EONET cyclone, USGS quake, drought"} />}
+                <div className="text-xs font-normal text-[var(--text-muted)]">
+                  <LocalizedText text="EONET cyclone, USGS quake, drought" />
                 </div>
               </div>
             </button>
@@ -256,10 +256,10 @@ export const OperatorProfileDropdown: React.FC<OperatorProfileDropdownProps> = (
               setIsOpen(false);
               onSignOut();
             }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-mono text-xs text-[var(--status-danger)] hover:bg-rose-500/15 transition-colors cursor-pointer"
+            className="btn-ghost w-full justify-start gap-2.5 px-3 py-2 font-mono text-[var(--status-danger)]"
           >
-            <LogOut className="size-3.5 text-rose-400" />
-            <span>{<LocalizedText text={"Sign Out Operator Clearance"} />}</span>
+            <LogOut className="size-3.5 text-[var(--status-danger)]" />
+            <span><LocalizedText text="Sign Out Operator Clearance" /></span>
           </button>
         </div>
       )}

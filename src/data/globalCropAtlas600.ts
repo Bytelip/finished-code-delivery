@@ -442,25 +442,25 @@ export function evaluateCrop600Suitability(
   const adjustedScore = Math.max(5, Math.min(100, Math.round(score * 10) / 10));
 
   let suitabilityTier: EvaluatedCrop600["suitabilityTier"];
-  let tierColorHex = "#10B981";
-  let tierBadgeClass = "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+  let tierColorHex = "var(--status-ok)";
+  let tierBadgeClass = "bg-[var(--status-ok)]/15 text-[var(--status-ok)] border-[var(--status-ok)]/40";
 
   if (hardFilterViolation || adjustedScore < 35) {
     suitabilityTier = "UNSUITABLE / HIGH RISK";
-    tierColorHex = "#EF4444";
-    tierBadgeClass = "bg-rose-500/15 text-rose-400 border-rose-500/40";
+    tierColorHex = "var(--status-danger)";
+    tierBadgeClass = "bg-[var(--status-danger)]/15 text-[var(--status-danger)] border-[var(--status-danger)]/40";
   } else if (adjustedScore >= 75) {
     suitabilityTier = "OPTIMAL / VERY HIGH";
-    tierColorHex = "#10B981";
-    tierBadgeClass = "bg-emerald-500/15 text-emerald-400 border-emerald-500/40";
+    tierColorHex = "var(--status-ok)";
+    tierBadgeClass = "bg-[var(--status-ok)]/15 text-[var(--status-ok)] border-[var(--status-ok)]/40";
   } else if (adjustedScore >= 55) {
     suitabilityTier = "FAVOURABLE / HIGH";
-    tierColorHex = "#06B6D4";
-    tierBadgeClass = "bg-cyan-500/15 text-cyan-300 border-cyan-500/40";
+    tierColorHex = "var(--accent)";
+    tierBadgeClass = "bg-[var(--accent)]/15 text-[var(--accent)] border-[var(--accent)]/40";
   } else {
     suitabilityTier = "MODERATE / CONDITIONAL";
-    tierColorHex = "#F59E0B";
-    tierBadgeClass = "bg-amber-500/15 text-amber-400 border-amber-500/40";
+    tierColorHex = "var(--status-warn)";
+    tierBadgeClass = "bg-[var(--status-warn)]/15 text-[var(--status-warn)] border-[var(--status-warn)]/40";
   }
 
   return {
@@ -486,35 +486,35 @@ export function getCropSuitabilityColor(score: number): {
     return {
       hex: "#10B981",
       label: "OPTIMAL / VERY HIGH",
-      bg: "bg-emerald-500/15",
-      text: "text-emerald-400",
-      border: "border-emerald-500/40",
+      bg: "bg-[var(--status-ok)]/15",
+      text: "text-[var(--status-ok)]",
+      border: "border-[var(--status-ok)]/40",
     };
   }
   if (score >= 55) {
     return {
       hex: "#84CC16",
       label: "FAVOURABLE / HIGH",
-      bg: "bg-lime-500/15",
-      text: "text-emerald-400",
-      border: "border-lime-500/40",
+      bg: "bg-[var(--accent)]/15",
+      text: "text-[var(--accent)]",
+      border: "border-[var(--accent)]/40",
     };
   }
   if (score >= 35) {
     return {
       hex: "#F59E0B",
       label: "MODERATE / CONDITIONAL",
-      bg: "bg-amber-500/15",
-      text: "text-amber-400",
-      border: "border-amber-500/40",
+      bg: "bg-[var(--status-warn)]/15",
+      text: "text-[var(--status-warn)]",
+      border: "border-[var(--status-warn)]/40",
     };
   }
   return {
     hex: "#EF4444",
     label: "UNSUITABLE / HIGH RISK",
-    bg: "bg-rose-500/15",
-    text: "text-rose-400",
-    border: "border-rose-500/40",
+    bg: "bg-[var(--status-danger)]/15",
+    text: "text-[var(--status-danger)]",
+    border: "border-[var(--status-danger)]/40",
   };
 }
 

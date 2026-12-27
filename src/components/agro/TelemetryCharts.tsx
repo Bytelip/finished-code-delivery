@@ -151,7 +151,7 @@ export function SoilMoistureChart({ data, depth }: { data: AgroTelemetry["soil"]
       subtitle="SMAP L4 · % saturation profile"
       icon={<Droplets />}
       right={
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-right font-mono text-xs leading-tight">
+        <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-right font-mono text-xs leading-tight">
           <div className="font-bold text-[var(--accent)]">
             {<LocalizedText text={"BOREWELL "} />}
             {depth} {<LocalizedText text={" m"} />}
