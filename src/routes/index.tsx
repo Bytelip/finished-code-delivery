@@ -30,6 +30,7 @@ import {
   CROP_ACCOUNTS_EVENT,
   createCropAccount,
   deleteCropAccount,
+  getActiveCropAccountId,
   loadCropAccounts,
   type CropAccount,
 } from "@/services/cropAccountsService";
@@ -592,20 +593,33 @@ function AgroSpaceDashboard({
     [selectedMyCrop, telemetry],
   );
 
+  const activeCropAccount = useMemo(() => {
+    const activeId = getActiveCropAccountId(user?.id);
+    return cropAccounts.find((account) => account.id === activeId) ?? cropAccounts[0] ?? null;
+  }, [cropAccounts, user?.id]);
+
   const myCropMapSummary = useMemo(
     () => ({
-      cropName: selectedMyCrop.name,
+      cropName: activeCropAccount?.cropName ?? selectedMyCrop.name,
       cycleLabel: myCropCycle.stageBadgeLabel,
       seasonName: detectedSeason.name,
       isInSeason: myCropAlignment.isInSeason,
       suitabilityScore: myCropSuitability.score,
+      acres: activeCropAccount?.acres ?? 1,
+      fieldLat: activeCropAccount?.lat ?? lat,
+      fieldLon: activeCropAccount?.lon ?? lon,
+      healthScore: telemetry.plantHealth.overall,
     }),
     [
+      activeCropAccount,
       selectedMyCrop.name,
       myCropCycle.stageBadgeLabel,
       detectedSeason.name,
       myCropAlignment.isInSeason,
       myCropSuitability.score,
+      lat,
+      lon,
+      telemetry.plantHealth.overall,
     ],
   );
 

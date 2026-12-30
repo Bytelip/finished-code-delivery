@@ -230,7 +230,7 @@ export interface MapLayerSwitcherProps {
   onToggleLabels?: (show: boolean) => void;
   enable3dTerrain?: boolean;
   onToggle3dTerrain?: (enable: boolean) => void;
-  viewMode?: "3d" | "2d";
+  viewMode?: "3d" | "terrain" | "2d";
   coordinates?: { lat: number; lon: number };
   compact?: boolean;
   className?: string;
@@ -413,7 +413,7 @@ export function MapLayerSwitcher({
               </div>
               <div className="flex items-center gap-1">
                 <span className="rounded-[var(--radius-sm)] bg-[var(--accent-surface)] border border-[var(--accent)]/30 px-1.5 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">
-                  {viewMode === "3d" ? "3D" : "2D"}
+                  {viewMode === "terrain" ? "Field" : viewMode === "3d" ? "3D" : "2D"}
                 </span>
                 <button
                   type="button"
@@ -478,7 +478,7 @@ export function MapLayerSwitcher({
                   className="size-3.5 rounded-[var(--radius-sm)] border-white/20 bg-slate-900 accent-[var(--status-ok)] cursor-pointer"
                 />
                 <Box className="size-3 text-[var(--status-ok)]" />
-                <span><LocalizedText text="3D Terrain Relief Mesh" /></span>
+                <span><LocalizedText text="3D Field Terrain Mesh" /></span>
               </label>
             </div>
           </motion.div>
@@ -500,7 +500,11 @@ export function MapLayerSwitcher({
           type="button"
           aria-pressed={isSelected}
           onClick={() => handleSelectOption(opt)}
-          className="btn-ghost w-full justify-between text-left"
+          className={
+            isSelected
+              ? "btn-primary w-full justify-between text-left"
+              : "btn-secondary w-full justify-between text-left"
+          }
         >
           <div className="flex items-center gap-2 truncate">
             <span className="text-sm shrink-0">{opt.emoji}</span>{" "}
@@ -552,7 +556,11 @@ export function MapLayerSwitcher({
                     onStyleChange(opt.id);
                     onSubOptionChange?.(sub.id);
                   }}
-                  className="btn-ghost w-full justify-start text-left"
+                  className={
+                    isSubSelected
+                      ? "btn-primary w-full justify-start text-left"
+                      : "btn-secondary w-full justify-start text-left"
+                  }
                   title={sub.description}
                 >
                   <span className="flex items-center gap-1.5 truncate">

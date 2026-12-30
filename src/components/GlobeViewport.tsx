@@ -46,6 +46,7 @@ import {
   EyeOff,
   Compass,
   Satellite,
+  Mountain,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -96,6 +97,7 @@ import {
 } from "@/lib/regionLabels";
 import type { ZoomEarthLayerId } from "@/types/zoomEarthLayers";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
+import { sharedWebGLContextManager } from "@/lib/webglContextManager";
 
 export { GIBS_LAYER_CONFIG, SATELLITE_LAYERS_CONFIG };
 export const TELEMETRY_TABS = MAP_LAYERS;
@@ -223,20 +225,6 @@ interface LeafletBundle {
       iconAnchor?: [number, number];
     }) => unknown;
   };
-}
-
-/** Check if WebGL context can be created in current browser environment */
-function hasWebGLSupport(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
-    );
-  } catch {
-    return false;
-  }
 }
 
 /** Safe Error Boundary for 3D WebGL Globe to catch GPU context creation errors */
@@ -426,6 +414,10 @@ export interface MyCropMapSummary {
   seasonName: string;
   isInSeason: boolean;
   suitabilityScore: number;
+  acres?: number;
+  fieldLat?: number;
+  fieldLon?: number;
+  healthScore?: number;
 }
 
 export interface GlobeViewportProps {
@@ -462,7 +454,7 @@ export function GlobeViewport({
   const activeSatelliteConfig: SatelliteLayerMeta =
     SATELLITE_LAYERS_CONFIG[activeLayer] || SATELLITE_LAYERS_CONFIG.NDVI;
 
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "terrain" | "2d">("3d");
   const [mounted, setMounted] = useState(false);
   const [webGLSupported, setWebGLSupported] = useState(false);
   const [globeModule, setGlobeModule] = useState<ComponentType<OrbitalSatelliteGlobeProps> | null>(
@@ -496,6 +488,30 @@ export function GlobeViewport({
   const [basemapSubOption, setBasemapSubOption] = useState<SubOptionId>("satellite_live");
   const [showLabels, setShowLabels] = useState(true);
   const [enable3dTerrain, setEnable3dTerrain] = useState(true);
+  const fieldTerrain = useMemo(
+    () => ({
+      lat: myCropSummary?.fieldLat ?? lat,
+      lon: myCropSummary?.fieldLon ?? lon,
+      acres: myCropSummary?.acres ?? 1,
+      cropName: myCropSummary?.cropName ?? "Field",
+      healthScore:
+        myCropSummary?.healthScore ?? myCropSummary?.suitabilityScore ?? telemetry.plantHealth.overall,
+      basemapStyle,
+    }),
+    [
+      basemapStyle,
+      lat,
+      lon,
+      myCropSummary?.acres,
+      myCropSummary?.cropName,
+      myCropSummary?.fieldLat,
+      myCropSummary?.fieldLon,
+      myCropSummary?.healthScore,
+      myCropSummary?.suitabilityScore,
+      telemetry.plantHealth.overall,
+    ],
+  );
+  const activeFieldTerrain = viewMode === "terrain" && enable3dTerrain ? fieldTerrain : null;
 
   useEffect(() => {
     if (activeBasemapStyle) setBasemapStyle(activeBasemapStyle);
@@ -577,7 +593,7 @@ export function GlobeViewport({
   // Safe client-side dynamic loading of WebGL & Leaflet to keep SSR 100% deterministic
   useEffect(() => {
     setMounted(true);
-    const hasGL = hasWebGLSupport();
+    const hasGL = sharedWebGLContextManager.supportsWebGL();
     setWebGLSupported(hasGL);
     if (!hasGL) {
       setViewMode("2d");
@@ -902,7 +918,7 @@ export function GlobeViewport({
   }, [mapHazardsList, hazardsVisible, hazardFilter]);
 
   // Shared zoom level for the slider: MapLibre globe zoom in 3D, Leaflet zoom in 2D
-  const currentZoomLevel = viewMode === "3d" ? globeZoom : gisZoom;
+  const currentZoomLevel = viewMode === "2d" ? gisZoom : globeZoom;
 
   const lastAutoTransitionRef = useRef(0);
 
@@ -917,8 +933,15 @@ export function GlobeViewport({
   // Explicit view switchers: the globe keeps its last zoom, 2D inherits a field-level zoom
   const handleSwitchTo3D = useCallback(() => {
     if (!webGLSupported) return;
+    globeApiRef.current?.setPitch(0);
     setViewMode("3d");
   }, [webGLSupported]);
+
+  const handleSwitchToTerrain = useCallback(() => {
+    if (!webGLSupported || !enable3dTerrain) return;
+    handleGlobeZoom(15);
+    setViewMode("terrain");
+  }, [enable3dTerrain, handleGlobeZoom, webGLSupported]);
 
   const handleSwitchTo2D = useCallback(() => {
     const z = globeApiRef.current?.getZoom() ?? globeZoomRef.current;
@@ -942,7 +965,7 @@ export function GlobeViewport({
   }, [webGLSupported, handleGlobeZoom]);
 
   const handleZoomIn = useCallback(() => {
-    if (viewMode === "3d") {
+    if (viewMode !== "2d") {
       globeApiRef.current?.zoomIn();
     } else {
       leafletMapRef.current?.zoomIn?.(1, { animate: true });
@@ -950,7 +973,7 @@ export function GlobeViewport({
   }, [viewMode]);
 
   const handleZoomOut = useCallback(() => {
-    if (viewMode === "3d") {
+    if (viewMode !== "2d") {
       globeApiRef.current?.zoomOut();
       return;
     }
@@ -979,8 +1002,14 @@ export function GlobeViewport({
         handleZoomOut();
       } else if (e.key === "r" || e.key === "R") {
         e.preventDefault();
-        if (viewMode === "3d") {
-          globeApiRef.current?.flyTo(lat, lon, GLOBE_FLY_TO_MIN_ZOOM);
+        if (viewMode !== "2d") {
+          const target = viewMode === "terrain" ? fieldTerrain : { lat, lon };
+          globeApiRef.current?.flyTo(
+            target.lat,
+            target.lon,
+            GLOBE_FLY_TO_MIN_ZOOM,
+            viewMode === "terrain" ? 58 : 0,
+          );
           toast.info(<LocalizedText text="Target camera reset" />);
         } else {
           leafletMapRef.current?.flyTo?.([lat, lon], 13, { animate: true, duration: 0.8 });
@@ -993,12 +1022,13 @@ export function GlobeViewport({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleZoomIn, handleZoomOut, viewMode, lat, lon]);
+  }, [fieldTerrain, handleZoomIn, handleZoomOut, viewMode, lat, lon]);
 
   // Quick Action: Target Farm (Z:15)
   const handleTargetFarm = () => {
-    if (viewMode === "3d") {
-      globeApiRef.current?.flyTo(lat, lon, 15);
+    if (viewMode !== "2d") {
+      const target = viewMode === "terrain" ? fieldTerrain : { lat, lon };
+      globeApiRef.current?.flyTo(target.lat, target.lon, 15);
     } else {
       leafletMapRef.current?.flyTo?.([lat, lon], 15, { animate: true, duration: 1.2 });
       setGisZoom(15);
@@ -1007,7 +1037,10 @@ export function GlobeViewport({
 
   // Quick Action: Full Orbit
   const handleFullOrbit = () => {
-    if (viewMode === "3d") {
+    if (viewMode === "terrain") {
+      globeApiRef.current?.flyTo(lat, lon, GLOBE_DEFAULT_ZOOM, 0);
+      setViewMode("3d");
+    } else if (viewMode === "3d") {
       globeApiRef.current?.flyTo(lat, lon, GLOBE_DEFAULT_ZOOM);
     } else {
       handleAutoTransitionTo3D();
@@ -1034,6 +1067,15 @@ export function GlobeViewport({
 
   // 4-Stage Zoom HUD Status Information
   const zoomStageInfo = useMemo(() => {
+    if (viewMode === "terrain") {
+      return {
+        stage: "Field preview",
+        label: "3D Field Terrain",
+        detail: `${fieldTerrain.acres.toLocaleString()} acres · crop health ${Math.round(fieldTerrain.healthScore)}%`,
+        color: "#10B981",
+        badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-400/40",
+      };
+    }
     if (viewMode === "3d") {
       const s = orbitalStageForZoom(globeZoom);
       const mode = projectionModeForZoom(globeZoom);
@@ -1086,7 +1128,7 @@ export function GlobeViewport({
       color: "#38BDF8",
       badgeColor: "bg-[var(--surface-glass)] text-[var(--accent)] border-[var(--border-hairline)]",
     };
-  }, [viewMode, globeZoom, gisZoom]);
+  }, [fieldTerrain.acres, fieldTerrain.healthScore, viewMode, globeZoom, gisZoom]);
 
   // Fit All Hazards in 2D View
   const handleFitAllHazards = () => {
@@ -1237,7 +1279,7 @@ export function GlobeViewport({
         </div>
       </div>
       {/* ---------------- 3D ORBITAL SATELLITE GLOBE (MAPLIBRE GLOBE + ESRI IMAGERY + NASA GIBS) ---------------- */}
-      {viewMode === "3d" && GlobeComponent && mounted && webGLSupported ? (
+      {viewMode !== "2d" && GlobeComponent && mounted && webGLSupported ? (
         <SafeGlobeErrorBoundary
           fallback={graticuleGridFallback}
           onFailure={() => setViewMode("2d")}
@@ -1247,22 +1289,23 @@ export function GlobeViewport({
                 sphere flattens into the 2D field map and returns on zoom-out. */}
             <div
               className="cosmic-starfield-canvas transition-opacity duration-500"
-              style={{ opacity: 1 - globeFlatness }}
+              style={{ opacity: viewMode === "terrain" ? 0 : 1 - globeFlatness }}
             >
               <div className="cosmic-stars-1" />
               <div className="cosmic-stars-2" />
               <div className="cosmic-stars-3" />
             </div>
             <GlobeComponent
-              lat={lat}
-              lon={lon}
-              initialZoom={globeZoomRef.current}
+              lat={activeFieldTerrain?.lat ?? lat}
+              lon={activeFieldTerrain?.lon ?? lon}
+              initialZoom={viewMode === "terrain" ? 15 : globeZoomRef.current}
               basemapStyle={basemapStyle}
               showLabels={showLabels}
               overlayUrl={gibsTileUrl}
               overlayMaxZoom={gibsMaxZoom}
               overlayOpacity={opacity / 100}
               markers={globeMarkers}
+              fieldTerrain={activeFieldTerrain}
               onPick={onPick}
               onZoom={handleGlobeZoom}
               onLoading={setTilesLoading}
@@ -1552,7 +1595,7 @@ export function GlobeViewport({
 
       {/* ---------------- SSR & ENGINE LOADING FALLBACK GRID ---------------- */}
       {(!mounted ||
-        (viewMode === "3d" && (!GlobeComponent || !webGLSupported)) ||
+        (viewMode !== "2d" && (!GlobeComponent || !webGLSupported)) ||
         (viewMode === "2d" && !LeafletComp)) &&
         graticuleGridFallback}
 
@@ -1563,8 +1606,8 @@ export function GlobeViewport({
         windStreamlinesActive={basemapStyle === "wind"}
         centerLat={lat}
         centerLon={lon}
-        zoomLevel={viewMode === "3d" ? Math.round(globeZoom) : gisZoom}
-        viewMode={viewMode}
+        zoomLevel={viewMode === "2d" ? gisZoom : Math.round(globeZoom)}
+        viewMode={viewMode === "2d" ? "2d" : "3d"}
       />
 
       {/* Top non-overlapping map overlay row: Left stack (Selected Field + Dynamic Color Scale), Center Stage Pill */}
@@ -1735,6 +1778,18 @@ export function GlobeViewport({
             type="button"
             size="icon"
             variant="icon"
+            disabled={!webGLSupported || !enable3dTerrain}
+            aria-label="3D Field Terrain View"
+            aria-pressed={viewMode === "terrain"}
+            title="3D Field Terrain View"
+            onClick={handleSwitchToTerrain}
+          >
+            <Mountain className="size-4" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="icon"
             aria-label="2D Field GIS View"
             aria-pressed={viewMode === "2d"}
             title="2D Field GIS View"
@@ -1749,10 +1804,10 @@ export function GlobeViewport({
           title={
             viewMode === "3d"
               ? `Altitude: ${formatAltitude(globeZoom)}`
-              : `Field zoom: ${gisZoom.toFixed(1)}`
+              : `Field zoom: ${viewMode === "terrain" ? globeZoom.toFixed(1) : gisZoom.toFixed(1)}`
           }
         >
-          Z:{viewMode === "3d" ? globeZoom.toFixed(1) : currentZoomLevel.toFixed(1)}
+          Z:{viewMode === "2d" ? currentZoomLevel.toFixed(1) : globeZoom.toFixed(1)}
         </span>
         <Button
           type="button"
@@ -1825,7 +1880,7 @@ export function GlobeViewport({
                 <Button
                   type="button"
                   size="pill"
-                  variant="secondary"
+                  variant={showLabels ? "primary" : "secondary"}
                   aria-pressed={showLabels}
                   aria-label={showLabels ? "Hide region and state labels" : "Show region and state labels"}
                   onClick={() => setShowLabels((visible) => !visible)}
@@ -1842,7 +1897,7 @@ export function GlobeViewport({
                 <Button
                   type="button"
                   size="pill"
-                  variant="secondary"
+                  variant={hazardsVisible ? "primary" : "secondary"}
                   aria-pressed={hazardsVisible}
                   aria-label={
                     hazardsVisible ? "Turn hazard overlays off" : "Turn hazard overlays on"
@@ -1888,7 +1943,10 @@ export function GlobeViewport({
                       type="button"
                       aria-pressed={hazardFilter === filter}
                       onClick={() => setHazardFilter(filter)}
-                      className="btn-secondary snap-start shrink-0"
+                      className={cn(
+                        hazardFilter === filter ? "btn-primary" : "btn-secondary",
+                        "snap-start shrink-0",
+                      )}
                     >
                       {label}
                     </button>
@@ -1915,7 +1973,13 @@ export function GlobeViewport({
                   showLabels={showLabels}
                   onToggleLabels={setShowLabels}
                   enable3dTerrain={enable3dTerrain}
-                  onToggle3dTerrain={setEnable3dTerrain}
+                  onToggle3dTerrain={(enabled) => {
+                    setEnable3dTerrain(enabled);
+                    if (!enabled && viewMode === "terrain") {
+                      globeApiRef.current?.setPitch(0);
+                      setViewMode("3d");
+                    }
+                  }}
                   viewMode={viewMode}
                   coordinates={{ lat, lon }}
                   compact
@@ -1961,7 +2025,10 @@ export function GlobeViewport({
                       aria-checked={selected}
                       aria-label={label}
                       onClick={() => handleSelectTelemetryLayer(layer)}
-                      className="btn-secondary snap-start shrink-0"
+                      className={cn(
+                        selected ? "btn-primary" : "btn-secondary",
+                        "snap-start shrink-0",
+                      )}
                     >
                       {label}
                     </button>

@@ -74,7 +74,11 @@ export function LanguageSelector({
                     setLanguage(l.code);
                     setOpen(false);
                   }}
-                  className="btn-ghost w-full justify-between"
+              className={
+                isSelected
+                  ? "btn-primary w-full justify-between"
+                  : "btn-secondary w-full justify-between"
+              }
                 >
                   <div className="flex items-center gap-2 truncate">
                     <span className="text-sm">{l.flag}</span>

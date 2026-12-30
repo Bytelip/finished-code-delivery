@@ -382,7 +382,7 @@ export function MyCropAndCarePanel({
                   setAtlasScope("india");
                   setCategoryFilter("ALL");
                 }}
-                className="btn-secondary"
+                className={atlasScope === "india" ? "btn-primary" : "btn-secondary"}
               >
                 India Atlas ({indiaAtlasCount})
               </button>
@@ -393,7 +393,7 @@ export function MyCropAndCarePanel({
                   setAtlasScope("all");
                   setCategoryFilter("ALL");
                 }}
-                className="btn-secondary"
+                className={atlasScope === "all" ? "btn-primary" : "btn-secondary"}
               >
                 Global ({MY_CROP_CATALOG.length})
               </button>
@@ -408,7 +408,7 @@ export function MyCropAndCarePanel({
                 type="button"
                 aria-pressed={categoryFilter === cat}
                 onClick={() => setCategoryFilter(cat)}
-                className="btn-secondary"
+                className={categoryFilter === cat ? "btn-primary" : "btn-secondary"}
               >
                 {cat === "ALL" ? `All (${filteredCrops.length})` : cat}
               </button>

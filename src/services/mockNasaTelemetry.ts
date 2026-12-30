@@ -17,6 +17,7 @@ import {
   type Scenario,
   type Season,
   type Severity,
+  type SpatialEvent,
   type SoilMoisturePoint,
   type TelemetryInput,
   type WaterBudgetStage,
@@ -662,6 +663,33 @@ export function generateTelemetry(raw: TelemetryInput): AgroTelemetry {
   const { stages, crop } = generateWaterBudget(power, soil, c, input);
   const hazardSignals = generateHazardSignals(power, soil, layers, c, input, rng);
   const hazards = buildHazardAlerts(hazardSignals);
+  const spatialEvents: SpatialEvent[] = [];
+  const nearLat = (offset: number) => clamp(input.lat + offset, -85, 85);
+  const nearLon = (offset: number) => ((input.lon + offset + 540) % 360) - 180;
+  if (hazardSignals.stormDistKm !== null) {
+    spatialEvents.push({
+      id: `mock-eonet-storm-${input.lat.toFixed(2)}-${input.lon.toFixed(2)}`,
+      source: "EONET",
+      kind: "storm",
+      title: hazardSignals.stormName,
+      lat: nearLat(3.2),
+      lon: nearLon(4.5),
+      distanceKm: hazardSignals.stormDistKm,
+      origin: "simulated",
+    });
+  }
+  if (hazardSignals.firmsHotspots50km > 0) {
+    spatialEvents.push({
+      id: `mock-firms-hotspot-${input.lat.toFixed(2)}-${input.lon.toFixed(2)}`,
+      source: "FIRMS",
+      kind: "hotspot",
+      title: `${hazardSignals.firmsHotspots50km} hotspot(s) within 50 km`,
+      lat: nearLat(0.08),
+      lon: nearLon(-0.06),
+      distanceKm: 8,
+      origin: "simulated",
+    });
+  }
   const granules = generateGranules(input, rng);
   const passIdx =
     hashString(`${Math.round(input.lat)}|${Math.round(input.lon)}|${input.scenario}`) %
@@ -684,6 +712,7 @@ export function generateTelemetry(raw: TelemetryInput): AgroTelemetry {
     waterBudget: stages,
     hazards,
     hazardSignals,
+    spatialEvents,
     granules,
     layers,
     crop,

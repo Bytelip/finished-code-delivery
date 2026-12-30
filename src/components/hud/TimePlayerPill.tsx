@@ -180,7 +180,10 @@ export function TimePlayerPill({
           onClick={handleJumpLive}
           aria-pressed={isLive}
           title="Jump to Live System Clock"
-          className="btn-secondary shrink-0 whitespace-nowrap"
+          className={cn(
+            isLive ? "btn-primary" : "btn-secondary",
+            "shrink-0 whitespace-nowrap",
+          )}
         >
           <span
             className={cn("size-1.5 rounded-[var(--radius-full)]", isLive && "animate-pulse")}

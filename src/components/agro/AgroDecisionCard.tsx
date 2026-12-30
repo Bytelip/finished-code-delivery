@@ -499,7 +499,7 @@ export function AgroDecisionCard({
                 <Button
                   type="button"
                   size="sm"
-                  variant="secondary"
+                  variant="primary"
                   aria-pressed="true"
                   onClick={() => setSelectedCropId(activeCrop.id)}
                   className="relative z-10 max-w-full flex-wrap justify-start whitespace-normal text-left"
@@ -593,7 +593,7 @@ export function AgroDecisionCard({
                     key={pill.id}
                     type="button"
                     size="pill"
-                    variant="secondary"
+                    variant={isSelected ? "primary" : "secondary"}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(pill.id)}
                     className="whitespace-nowrap shrink-0"

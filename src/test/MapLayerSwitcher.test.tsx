@@ -73,7 +73,7 @@ describe("MapLayerSwitcher", () => {
     fireEvent.click(labelsCheckbox);
     expect(onToggleLabels).toHaveBeenCalledWith(false);
 
-    const terrainCheckbox = screen.getByLabelText(/3D Terrain Relief Mesh/i);
+    const terrainCheckbox = screen.getByLabelText(/3D Field Terrain Mesh/i);
     fireEvent.click(terrainCheckbox);
     expect(onToggle3dTerrain).toHaveBeenCalledWith(false);
   });

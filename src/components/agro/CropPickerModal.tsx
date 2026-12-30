@@ -115,7 +115,7 @@ export function CropPickerModal({
                 setScope("india");
                 setCategory("ALL");
               }}
-              className="btn-secondary"
+              className={scope === "india" ? "btn-primary" : "btn-secondary"}
             >
               India Atlas ({indiaAtlasCount})
             </button>
@@ -126,7 +126,7 @@ export function CropPickerModal({
                 setScope("all");
                 setCategory("ALL");
               }}
-              className="btn-secondary"
+              className={scope === "all" ? "btn-primary" : "btn-secondary"}
             >
               Global ({MY_CROP_CATALOG.length})
             </button>
@@ -141,7 +141,7 @@ export function CropPickerModal({
               type="button"
               aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
-              className="btn-secondary"
+              className={category === cat ? "btn-primary" : "btn-secondary"}
             >
               {cat === "ALL" ? `All (${crops.length})` : cat}
             </button>
@@ -159,14 +159,14 @@ export function CropPickerModal({
                 onSelectCrop(crop);
                 onOpenChange(false);
               }}
-              className="btn-card group w-full"
+              className="btn-card group flex flex-col items-stretch justify-start text-left h-auto min-h-[88px] w-full p-3 gap-1.5 whitespace-normal"
             >
-              <div className="flex w-full items-start justify-between gap-2">
-                <span className="min-w-0 font-sans text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+              <div className="flex w-full items-start justify-between gap-2 leading-snug">
+                <span className="min-w-0 flex-1 whitespace-normal font-sans text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                   {crop.name}
                 </span>
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-sans text-xs font-medium"
+                  className="inline-flex max-w-[48%] shrink-0 items-center gap-1 rounded-[var(--radius-full)] border px-2 py-0.5 font-sans text-xs font-medium leading-snug whitespace-normal"
                   style={{
                     borderColor: alignment.isInSeason
                       ? "color-mix(in oklab, var(--status-ok) 35%, transparent)"
@@ -182,12 +182,12 @@ export function CropPickerModal({
                 </span>
               </div>
 
-              <div className="w-full font-sans text-xs leading-normal text-[var(--text-muted)]">
+              <div className="w-full whitespace-normal font-sans text-xs leading-snug text-[var(--text-muted)]">
                 {crop.localName ? `${crop.localName} · ` : ""}
                 {crop.category}
               </div>
 
-              <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+              <div className="mt-1.5 flex w-full flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2 font-mono text-xs leading-snug text-[var(--text-secondary)] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <Gauge className="size-3 shrink-0 text-[var(--accent)]" />
                   Fit {suitability.score}/100

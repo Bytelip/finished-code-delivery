@@ -136,7 +136,11 @@ export function ZoomEarthSidebar({
             type="button"
             aria-pressed={activeLayer === "satellite"}
             onClick={() => handleSelectParent("satellite")}
-            className="btn-ghost w-full justify-between"
+            className={
+              activeLayer === "satellite"
+                ? "btn-primary w-full justify-between"
+                : "btn-secondary w-full justify-between"
+            }
           >
             <span className="flex items-center gap-2">
               <Satellite className="size-3.5 text-[var(--accent)]" />{" "}
@@ -152,7 +156,11 @@ export function ZoomEarthSidebar({
             type="button"
             aria-pressed={activeLayer === "radar"}
             onClick={() => handleSelectParent("radar")}
-            className="btn-ghost w-full justify-between"
+            className={
+              activeLayer === "radar"
+                ? "btn-primary w-full justify-between"
+                : "btn-secondary w-full justify-between"
+            }
           >
             <span className="flex items-center gap-2">
               <Radio className="size-3.5 text-[var(--status-ok)]" /> <LocalizedText text="Radar" />
@@ -204,7 +212,11 @@ export function ZoomEarthSidebar({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className="btn-ghost w-full justify-between"
+                  className={
+                    isSelected
+                      ? "btn-primary w-full justify-between"
+                      : "btn-secondary w-full justify-between"
+                  }
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
@@ -249,7 +261,11 @@ export function ZoomEarthSidebar({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectParent(layer)}
-                  className="btn-ghost w-full justify-between"
+                  className={
+                    isSelected
+                      ? "btn-primary w-full justify-between"
+                      : "btn-secondary w-full justify-between"
+                  }
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span>{meta?.emoji || "🌱"}</span>
@@ -378,7 +394,10 @@ export function ForecastAtmospherePanel({
                 <button
                   type="button"
                   onClick={() => select(id)}
-                  className="btn-ghost min-w-0 flex-1 justify-start gap-2 text-left"
+                  className={cn(
+                    active ? "btn-primary" : "btn-secondary",
+                    "min-w-0 flex-1 justify-start gap-2 text-left",
+                  )}
                   title={title}
                   aria-pressed={active}
                 >
@@ -458,7 +477,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={windHeight === height}
                           onClick={() => setWindHeight(height)}
-                          className="btn-secondary"
+                          className={windHeight === height ? "btn-primary" : "btn-secondary"}
                         >
                           {height}
                           {height === "2m" ? " ag surface" : " standard"}
@@ -471,7 +490,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={windUnit === selectedUnit}
                           onClick={() => setWindUnit(selectedUnit)}
-                          className="btn-secondary"
+                          className={windUnit === selectedUnit ? "btn-primary" : "btn-secondary"}
                         >
                           {selectedUnit}
                         </button>
@@ -487,7 +506,7 @@ export function ForecastAtmospherePanel({
                           type="button"
                           aria-pressed={temperatureUnit === selectedUnit}
                           onClick={() => setTemperatureUnit(selectedUnit)}
-                          className="btn-secondary"
+                          className={temperatureUnit === selectedUnit ? "btn-primary" : "btn-secondary"}
                         >
                           {selectedUnit}
                         </button>

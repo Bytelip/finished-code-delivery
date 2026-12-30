@@ -1010,7 +1010,7 @@ export function CommandBar({
                     role="radio"
                     aria-checked={season === s}
                     onClick={() => onSeason(s)}
-                    className="btn-ghost"
+                    className={season === s ? "btn-primary" : "btn-secondary"}
                   >
                     {s}
                   </button>

@@ -205,7 +205,8 @@ export function DashboardSidebar({
                 title={collapsed || isMobile ? displayLabel : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "btn-ghost relative w-full justify-start text-left",
+                  active ? "btn-primary" : "btn-secondary",
+                  "relative w-full justify-start text-left",
                   isMobile && "h-full flex-col justify-center gap-1 text-center",
                   !isMobile && collapsed && "justify-center",
                 )}
@@ -290,7 +291,8 @@ export function DashboardSidebar({
                   collapsed ? `${p.name} [${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}]` : undefined
                 }
                 className={cn(
-                  "btn-ghost w-full justify-start text-left",
+                  active ? "btn-primary" : "btn-secondary",
+                  "w-full justify-start text-left",
                   collapsed && "justify-center",
                 )}
               >

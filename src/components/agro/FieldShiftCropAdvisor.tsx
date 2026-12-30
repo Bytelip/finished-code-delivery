@@ -401,7 +401,7 @@ export function FieldShiftCropAdvisor({
                         data-id={tab}
                         type="button"
                         size="pill"
-                        variant="ghost"
+                        variant={isSelected ? "primary" : "secondary"}
                         aria-pressed={isSelected}
                         onClick={() => setSeasonFilter(tab)}
                       >
