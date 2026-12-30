@@ -74,7 +74,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             />
           }
         </p>
-        {errorMessage && (
+        {import.meta.env.DEV && errorMessage && (
           <div className="mt-4 p-3 rounded-[var(--radius-md)] bg-red-950/40 border border-red-500/20 text-xs font-mono text-[var(--status-danger)] text-left overflow-auto max-h-32">
             {errorMessage}
           </div>
@@ -148,13 +148,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, type: "image/x-icon" },
-    ],
-    scripts: [
-      {
-        src: "https://accounts.google.com/gsi/client",
-        async: true,
-        defer: true,
-      },
     ],
   }),
   shellComponent: RootShell,

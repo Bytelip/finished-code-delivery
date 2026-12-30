@@ -29,7 +29,7 @@ export default defineConfig({
     server: {
       host: "0.0.0.0",
       port: 8080,
-      allowedHosts: true,
+      allowedHosts: ["localhost", "127.0.0.1", ".lovable.dev", ".lovableproject.com", ".gptengineer.app"],
     },
     build: {
       chunkSizeWarningLimit: 2500,

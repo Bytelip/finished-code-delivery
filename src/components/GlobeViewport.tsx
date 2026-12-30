@@ -300,6 +300,7 @@ interface GlobeHtmlMarkerItem {
 
 /* ---------------- 3D SLEEK CIRCULAR HAZARD MARKERS WITH INTERACTIVE HOVER TOOLTIPS ---------------- */
 function renderCyclone3DMarker(metricText = "CYCLONE TRACK • 115 km/h"): string {
+  const safeMetric = escapeHtml(metricText);
   return `
     <div class="group relative flex items-center justify-center cursor-pointer select-none" style="transform:translate(-50%,-50%); width:46px; height:46px;">
       <div style="position:absolute; inset:2px; border-radius:var(--radius-full); border:1.5px dashed rgba(239,68,68,0.75); box-shadow:0 0 12px rgba(239,68,68,0.3); pointer-events:none;"></div>
@@ -318,7 +319,7 @@ function renderCyclone3DMarker(metricText = "CYCLONE TRACK • 115 km/h"): strin
       <div class="hazard-tooltip pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200" style="position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); white-space:nowrap; z-index:70;">
         <div style="display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:var(--radius-sm); background:rgba(9,13,22,0.95); border:1px solid #EF4444; color:var(--text-primary); font-family:var(--font-mono); font-size:12px; font-weight:700; box-shadow:0 0 16px rgba(239,68,68,0.6), 0 4px 14px rgba(0,0,0,0.9); backdrop-filter:blur(8px);">
           <span style="display:inline-block; width:6px; height:6px; border-radius:var(--radius-full); background:#EF4444; box-shadow:0 0 6px #EF4444;"></span>
-          <span>${metricText}</span>
+          <span>${safeMetric}</span>
         </div>
       </div>
     </div>
@@ -326,6 +327,7 @@ function renderCyclone3DMarker(metricText = "CYCLONE TRACK • 115 km/h"): strin
 }
 
 function renderFire3DMarker(metricText = "FIRMS FIRE • 42 MW"): string {
+  const safeMetric = escapeHtml(metricText);
   return `
     <div class="group relative flex items-center justify-center cursor-pointer select-none" style="transform:translate(-50%,-50%); width:44px; height:44px;">
       <div style="position:absolute; inset:2px; border-radius:var(--radius-full); border:1.5px dashed rgba(245,158,11,0.75); box-shadow:0 0 12px rgba(245,158,11,0.3); pointer-events:none;"></div>
@@ -345,7 +347,7 @@ function renderFire3DMarker(metricText = "FIRMS FIRE • 42 MW"): string {
       <div class="hazard-tooltip pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200" style="position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); white-space:nowrap; z-index:70;">
         <div style="display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:var(--radius-sm); background:rgba(9,13,22,0.95); border:1px solid #F59E0B; color:var(--text-primary); font-family:var(--font-mono); font-size:12px; font-weight:700; box-shadow:0 0 16px rgba(245,158,11,0.6), 0 4px 14px rgba(0,0,0,0.9); backdrop-filter:blur(8px);">
           <span style="display:inline-block; width:6px; height:6px; border-radius:var(--radius-full); background:#F59E0B; box-shadow:0 0 6px #F59E0B;"></span>
-          <span>${metricText}</span>
+          <span>${safeMetric}</span>
         </div>
       </div>
     </div>
@@ -353,6 +355,7 @@ function renderFire3DMarker(metricText = "FIRMS FIRE • 42 MW"): string {
 }
 
 function renderSeismic3DMarker(metricText = "USGS EPICENTER • M4.6"): string {
+  const safeMetric = escapeHtml(metricText);
   return `
     <div class="group relative flex items-center justify-center cursor-pointer select-none" style="transform:translate(-50%,-50%); width:44px; height:44px;">
       <div style="position:absolute; inset:4px; border-radius:var(--radius-full); border:1.5px solid #10B981; animation:sonarRipple 2s ease-out infinite; pointer-events:none;"></div>
@@ -364,7 +367,7 @@ function renderSeismic3DMarker(metricText = "USGS EPICENTER • M4.6"): string {
       <div class="hazard-tooltip pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200" style="position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); white-space:nowrap; z-index:70;">
         <div style="display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:var(--radius-sm); background:rgba(9,13,22,0.95); border:1px solid #10B981; color:var(--text-primary); font-family:var(--font-mono); font-size:12px; font-weight:700; box-shadow:0 0 16px rgba(16,185,129,0.6), 0 4px 14px rgba(0,0,0,0.9); backdrop-filter:blur(8px);">
           <span style="display:inline-block; width:6px; height:6px; border-radius:var(--radius-full); background:#10B981; box-shadow:0 0 6px #10B981;"></span>
-          <span>${metricText}</span>
+          <span>${safeMetric}</span>
         </div>
       </div>
     </div>
@@ -376,7 +379,14 @@ function escapeHtml(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function safeHexColor(value: string | undefined, fallback = "#06b6d4"): string {
+  return typeof value === "string" && /^#[0-9a-fA-F]{3,8}$/.test(value.trim())
+    ? value.trim()
+    : fallback;
 }
 
 function renderFarmReticle3DMarker(
@@ -1452,39 +1462,42 @@ export function GlobeViewport({
                 )}
 
                 {/* Tactical Animated Hazard Marker */}
-                <LeafletComp.Marker
-                  position={[hazard.lat, hazard.lon]}
-                  icon={
-                    new LeafletComp.L.DivIcon({
-                      className: "hazard-marker",
-                      html: `
-                        <div style="position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                          <span style="position:absolute; inset:0; border-radius:var(--radius-full); border:2px dashed ${hazard.color}; opacity:0.85; animation:spin 8s linear infinite;"></span>
-                          <span style="position:absolute; inset:3px; border-radius:var(--radius-full); background:${hazard.color}25; border:1.5px solid ${hazard.color}; animation:ping 2.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
-                          <span style="position:relative; width:26px; height:26px; border-radius:var(--radius-full); background:#090D16; border:2px solid ${hazard.color}; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px ${hazard.color}; font-size:14px;">
-                            ${
-                              hazard.type === "cyclone"
-                                ? `🌀`
-                                : hazard.type === "fire"
-                                  ? `🔥`
-                                  : hazard.type === "earthquake"
-                                    ? `⚡`
-                                    : hazard.type === "wind"
-                                      ? `💨`
-                                      : `🌊`
-                            }
-                          </span>
-                        </div>
-                      `,
-                      iconSize: [36, 36],
-                      iconAnchor: [18, 18],
-                    })
-                  }
-                >
-                  <LeafletComp.Popup className="hud-leaflet-popup">
-                    <div className="font-mono text-xs p-1 text-[var(--text-primary)] max-w-64">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold truncate" style={{ color: hazard.color }}>
+                {(() => {
+                  const safeColor = safeHexColor(hazard.color);
+                  return (
+                    <LeafletComp.Marker
+                      position={[hazard.lat, hazard.lon]}
+                      icon={
+                        new LeafletComp.L.DivIcon({
+                          className: "hazard-marker",
+                          html: `
+                            <div style="position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                              <span style="position:absolute; inset:0; border-radius:var(--radius-full); border:2px dashed ${safeColor}; opacity:0.85; animation:spin 8s linear infinite;"></span>
+                              <span style="position:absolute; inset:3px; border-radius:var(--radius-full); background:${safeColor}25; border:1.5px solid ${safeColor}; animation:ping 2.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
+                              <span style="position:relative; width:26px; height:26px; border-radius:var(--radius-full); background:#090D16; border:2px solid ${safeColor}; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px ${safeColor}; font-size:14px;">
+                                ${
+                                  hazard.type === "cyclone"
+                                    ? `🌀`
+                                    : hazard.type === "fire"
+                                      ? `🔥`
+                                      : hazard.type === "earthquake"
+                                        ? `⚡`
+                                        : hazard.type === "wind"
+                                          ? `💨`
+                                          : `🌊`
+                                }
+                              </span>
+                            </div>
+                          `,
+                          iconSize: [36, 36],
+                          iconAnchor: [18, 18],
+                        })
+                      }
+                    >
+                      <LeafletComp.Popup className="hud-leaflet-popup">
+                        <div className="font-mono text-xs p-1 text-[var(--text-primary)] max-w-64">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold truncate" style={{ color: safeColor }}>
                           {hazard.name}
                         </span>
                         <span
@@ -1515,6 +1528,8 @@ export function GlobeViewport({
                     </div>
                   </LeafletComp.Popup>
                 </LeafletComp.Marker>
+                  );
+                })()}
               </Fragment>
             ))}
 

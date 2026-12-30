@@ -157,7 +157,7 @@ export function friendlyAuthError(message: string | undefined): string {
     m.includes("token not found")
   )
     return "Incorrect verification code. Please double-check the 6 digits sent to your email.";
-  return message || "Something went wrong. Please try again.";
+  return "Something went wrong. Please try again.";
 }
 
 async function loadProfileRow(user: User): Promise<ProfileRow | null> {
@@ -194,7 +194,11 @@ export async function saveProfile(profile: UserProfile): Promise<AuthOutcome> {
     .from("profiles")
     .update(rowFromProfile(profile))
     .eq("id", data.user.id);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) {
+    console.error("[Profile] Failed to update profile:", error.code ?? "unknown");
+    return { ok: false, error: "Could not save your profile. Please try again." };
+  }
+  return { ok: true };
 }
 
 export async function signUpWithEmail(

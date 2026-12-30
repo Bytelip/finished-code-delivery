@@ -101,9 +101,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [droughtAlerts, setDroughtAlerts] = useState(savedNotifications.droughtAlerts);
   const [emailAlerts, setEmailAlerts] = useState(savedNotifications.emailAlerts);
 
-  // Security & API Keys
-  const [nasaApiKey, setNasaApiKey] = useState(profile.apiKeys?.nasaApiKey || "");
-
   const handleUseCurrentCoords = () => {
     setHomeLat(Number(currentLat.toFixed(4)));
     setHomeLon(Number(currentLon.toFixed(4)));
@@ -135,9 +132,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         usgsQuakeAlerts,
         droughtAlerts,
         emailAlerts,
-      },
-      apiKeys: {
-        nasaApiKey: nasaApiKey.trim(),
       },
     };
 
@@ -641,22 +635,15 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <div className="space-y-4">
                 <TwoFactorSettingsCard />
 
-                <div>
-                  <label className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                    {<LocalizedText text={"Custom NASA Earthdata API Key (Optional)"} />}
-                  </label>
-                  <input
-                    type="password"
-                    value={nasaApiKey}
-                    onChange={(e) => setNasaApiKey(e.target.value)}
-                    placeholder="Enter NASA CMR / GIBS token for extended rate limits"
-                    className="w-full rounded-[var(--radius-lg)] border border-white/12 bg-white/[0.04] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] focus:border-cyan-400 focus:outline-none"
-                  />
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
+                <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-black/5 dark:bg-white/[0.02] p-4 space-y-1">
+                  <div className="font-sans text-xs font-semibold text-[var(--text-primary)]">
+                    {<LocalizedText text={"NASA Telemetry Credentials"} />}
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)]">
                     {
                       <LocalizedText
                         text={
-                          "Leave blank to use default public NASA GIBS & POWER community endpoints."
+                          "Protected NASA tokens are managed exclusively on the server and are never stored in your browser. Public NASA GIBS & POWER community endpoints work without an API key."
                         }
                       />
                     }

@@ -171,6 +171,8 @@ export function setActiveCropAccountId(
 ): void {
   const uid = resolveScopedUserId(explicitUserId);
   if (!uid) return;
+  const current = readUserStorageRaw("active_crop", uid);
+  if ((accountId ?? null) === (current ?? null)) return;
   if (accountId) {
     writeUserStorageRaw("active_crop", accountId, uid);
   } else {

@@ -56,7 +56,6 @@ export interface UserProfile {
     emailAlerts: boolean;
   };
   callsign?: string | undefined;
-  apiKeys?: { nasaApiKey?: string };
   verifiedAt?: string | undefined;
 }
 
@@ -129,8 +128,10 @@ export const saveStoredUser = (user: UserProfile | null) => {
       localStorage.removeItem("agro_operator");
       localStorage.removeItem("agro_user_profile");
     } else {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      localStorage.setItem("agro_user_profile", JSON.stringify(user));
+      // Never persist secret API keys into browser localStorage
+      const { apiKeys: _stripped, ...safeUser } = user as UserProfile & { apiKeys?: unknown };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeUser));
+      localStorage.setItem("agro_user_profile", JSON.stringify(safeUser));
       localStorage.setItem(
         "agro_operator",
         JSON.stringify({ email: user.email, provider: user.provider }),

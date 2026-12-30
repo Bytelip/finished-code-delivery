@@ -503,7 +503,7 @@ export function MapLayerSwitcher({
           className="btn-ghost w-full justify-between text-left"
         >
           <div className="flex items-center gap-2 truncate">
-            <span className="text-sm shrink-0">{opt.emoji}</span>
+            <span className="text-sm shrink-0">{opt.emoji}</span>{" "}
             <span className="truncate">
               <LocalizedText text={opt.label} />
             </span>

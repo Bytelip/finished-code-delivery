@@ -63,7 +63,7 @@ export function friendlyMfaError(message: string | undefined): string {
   if (m.includes("too many") || m.includes("rate limit")) {
     return "Too many attempts. Please wait a minute before trying again.";
   }
-  return message || "Something went wrong with two-factor authentication. Please try again.";
+  return "Something went wrong with two-factor authentication. Please try again.";
 }
 
 function mapFactor(factor: Factor): MfaFactorInfo {
